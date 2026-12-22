@@ -271,5 +271,20 @@ namespace DiGi.Node.UI.Constants
         /// The time by which the question of an uninstall is answered, counted from the start of the uninstall. The installer ends the program after 60 seconds, and the rest is for deleting.
         /// </summary>
         public static readonly TimeSpan UninstallLimit = TimeSpan.FromSeconds(45);
+
+        /// <summary>
+        /// The pause between two looks for an update (09 §5). Up to a tenth is added at random, so that the machines do not all ask at once.
+        /// </summary>
+        public static readonly TimeSpan UpdateCheck = TimeSpan.FromHours(4);
+
+        /// <summary>
+        /// The first pause after a look for an update that failed, doubled with every failure in a row.
+        /// </summary>
+        public static readonly TimeSpan FirstUpdateRetry = TimeSpan.FromMinutes(1);
+
+        /// <summary>
+        /// The longest pause after a look for an update that failed.
+        /// </summary>
+        public static readonly TimeSpan LongestUpdateRetry = TimeSpan.FromHours(1);
     }
 }

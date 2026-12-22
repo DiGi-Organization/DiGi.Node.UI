@@ -4856,6 +4856,124 @@ public ulong Mask { get; }
 #### Property Value
 [System\.UInt64](https://learn.microsoft.com/en-us/dotnet/api/system.uint64 'System\.UInt64')
 
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient'></a>
+
+## NodeReleaseClient Class
+
+Reads the release files from the server \(09 §4\)\. Nothing it returns is trusted: the signature and the hashes are checked by the caller\.
+
+```csharp
+internal sealed class NodeReleaseClient
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeReleaseClient
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.NodeReleaseClient(System.Net.Http.HttpClient,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+
+## NodeReleaseClient\(HttpClient, Nullable\<TimeSpan\>, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+
+Initializes a new instance of the [NodeReleaseClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeReleaseClient 'DiGi\.Node\.UI\.Classes\.NodeReleaseClient') class\.
+
+```csharp
+public NodeReleaseClient(System.Net.Http.HttpClient httpClient, System.Nullable<System.TimeSpan> stall=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.NodeReleaseClient(System.Net.Http.HttpClient,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).httpClient'></a>
+
+`httpClient` [System\.Net\.Http\.HttpClient](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient 'System\.Net\.Http\.HttpClient')
+
+The client, whose base address is the folder with the release files\. It must not follow redirects or unpack an answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.NodeReleaseClient(System.Net.Http.HttpClient,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).stall'></a>
+
+`stall` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+How long an answer may go without a byte, or null for [DownloadStall](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.Timing.DownloadStall 'DiGi\.Node\.UI\.Constants\.Timing\.DownloadStall')\.
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.NodeReleaseClient(System.Net.Http.HttpClient,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+How to wait between two tries, or null for the real wait\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.DownloadAsync(string,string,long,System.Action_int_,System.Threading.CancellationToken)'></a>
+
+## NodeReleaseClient\.DownloadAsync\(string, string, long, Action\<int\>, CancellationToken\) Method
+
+Downloads a file\. A broken download goes on where it stopped\.
+
+```csharp
+public System.Threading.Tasks.Task DownloadAsync(string fileName, string path, long size, System.Action<int>? progress, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.DownloadAsync(string,string,long,System.Action_int_,System.Threading.CancellationToken).fileName'></a>
+
+`fileName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The plain name of the file\.
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.DownloadAsync(string,string,long,System.Action_int_,System.Threading.CancellationToken).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+Where it is written; a file there is replaced\.
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.DownloadAsync(string,string,long,System.Action_int_,System.Threading.CancellationToken).size'></a>
+
+`size` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The size the file must have\. A longer answer is refused at its first byte too many\.
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.DownloadAsync(string,string,long,System.Action_int_,System.Threading.CancellationToken).progress'></a>
+
+`progress` [System\.Action&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')
+
+Told the percentage, 0 to 100, or null\.
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.DownloadAsync(string,string,long,System.Action_int_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the download\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+The file could not be downloaded\.
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.IndexAsync(System.Threading.CancellationToken)'></a>
+
+## NodeReleaseClient\.IndexAsync\(CancellationToken\) Method
+
+Reads the signed index of the newest release\.
+
+```csharp
+public System.Threading.Tasks.Task<string?> IndexAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.IndexAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The text of the index, or null when the server has none yet\.
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+The server gave no usable answer\.
+
 <a name='DiGi.Node.UI.Classes.NodeRemovalFlow'></a>
 
 ## NodeRemovalFlow Class
@@ -5952,40 +6070,46 @@ public class NodeTrayApplicationContext : DiGi.UI.Windows.Classes.TrayApplicatio
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Forms\.ApplicationContext](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.applicationcontext 'System\.Windows\.Forms\.ApplicationContext') → [DiGi\.UI\.Windows\.Classes\.TrayApplicationContext&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.ui.windows.classes.trayapplicationcontext-1 'DiGi\.UI\.Windows\.Classes\.TrayApplicationContext\`1')[MainWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.MainWindow 'DiGi\.Node\.UI\.Windows\.MainWindow')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.ui.windows.classes.trayapplicationcontext-1 'DiGi\.UI\.Windows\.Classes\.TrayApplicationContext\`1') → NodeTrayApplicationContext
 ### Constructors
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster)'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_)'></a>
 
-## NodeTrayApplicationContext\(string, bool, Func\<NodeSession,Func\<NodeSettingOptions\>,INodeWorkerHost\>, INodeToaster\) Constructor
+## NodeTrayApplicationContext\(string, bool, Func\<NodeSession,Func\<NodeSettingOptions\>,INodeWorkerHost\>, INodeToaster, Func\<NodeUpdater\>\) Constructor
 
 Initializes a new instance of the [NodeTrayApplicationContext](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayApplicationContext 'DiGi\.Node\.UI\.Classes\.NodeTrayApplicationContext') class: it reads the data folder, builds the tray, applies Start with Windows and, for a paired machine, starts the connection to the server and the heartbeat\. A second start and a blocked start do none of this\.
 
 ```csharp
-public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, System.Func<DiGi.Node.UI.Classes.NodeSession,System.Func<DiGi.Node.UI.Classes.NodeSettingOptions>,DiGi.Node.UI.Interfaces.INodeWorkerHost?>? func_NodeWorkerHost=null, DiGi.Node.UI.Interfaces.INodeToaster? nodeToaster=null);
+public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, System.Func<DiGi.Node.UI.Classes.NodeSession,System.Func<DiGi.Node.UI.Classes.NodeSettingOptions>,DiGi.Node.UI.Interfaces.INodeWorkerHost?>? func_NodeWorkerHost=null, DiGi.Node.UI.Interfaces.INodeToaster? nodeToaster=null, System.Func<DiGi.Node.UI.Classes.NodeUpdater?>? func_NodeUpdater=null);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster).dataDirectory'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_).dataDirectory'></a>
 
 `dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The data folder that holds the settings and the identity\.
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster).showWindowOnStartup'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_).showWindowOnStartup'></a>
 
 `showWindowOnStartup` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the window is shown: true for a start by the user, false for a start by Windows\.
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster).func_NodeWorkerHost'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_).func_NodeWorkerHost'></a>
 
 `func_NodeWorkerHost` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[NodeSession](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession 'DiGi\.Node\.UI\.Classes\.NodeSession')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[INodeWorkerHost](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
 
 Creates the part that runs packages, from the session and the current settings, or null when this version has none\. It is called once, not for a second or blocked start, and the host ends with this context\.
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster).nodeToaster'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_).nodeToaster'></a>
 
 `nodeToaster` [INodeToaster](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeToaster 'DiGi\.Node\.UI\.Interfaces\.INodeToaster')
 
 Shows the toasts of the events, or null for none\. The application disposes it through this context\.
+
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_).func_NodeUpdater'></a>
+
+`func_NodeUpdater` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[NodeUpdater](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeUpdater 'DiGi\.Node\.UI\.Classes\.NodeUpdater')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
+
+Creates what looks for updates, or null when nothing does\. It is called once, not for a second or blocked start, and the updater ends with this context\.
 ### Methods
 
 <a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.GetHoverText()'></a>
@@ -6266,6 +6390,325 @@ Asks on the calling thread whether the downloaded scripts and tools stay, given 
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 True when nothing that had to go is left on this computer\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager'></a>
+
+## NodeUpdateManager Class
+
+Velopack's download with our checks inside it\. They cannot come afterwards: at the end of a download Velopack replaces `Update.exe` with the one in the package, whether the package is right or not\.
+
+```csharp
+internal sealed class NodeUpdateManager : Velopack.UpdateManager
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [Velopack\.UpdateManager](https://learn.microsoft.com/en-us/dotnet/api/velopack.updatemanager 'Velopack\.UpdateManager') → NodeUpdateManager
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.NodeUpdateManager(Velopack.Sources.IUpdateSource,DiGi.Node.Classes.NodeReleaseIndex,Velopack.Locators.IVelopackLocator)'></a>
+
+## NodeUpdateManager\(IUpdateSource, NodeReleaseIndex, IVelopackLocator\) Constructor
+
+Initializes a new instance of the [NodeUpdateManager](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeUpdateManager 'DiGi\.Node\.UI\.Classes\.NodeUpdateManager') class\.
+
+```csharp
+public NodeUpdateManager(Velopack.Sources.IUpdateSource updateSource, DiGi.Node.Classes.NodeReleaseIndex nodeReleaseIndex, Velopack.Locators.IVelopackLocator velopackLocator);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.NodeUpdateManager(Velopack.Sources.IUpdateSource,DiGi.Node.Classes.NodeReleaseIndex,Velopack.Locators.IVelopackLocator).updateSource'></a>
+
+`updateSource` [Velopack\.Sources\.IUpdateSource](https://learn.microsoft.com/en-us/dotnet/api/velopack.sources.iupdatesource 'Velopack\.Sources\.IUpdateSource')
+
+Where the feed and the packages come from\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.NodeUpdateManager(Velopack.Sources.IUpdateSource,DiGi.Node.Classes.NodeReleaseIndex,Velopack.Locators.IVelopackLocator).nodeReleaseIndex'></a>
+
+`nodeReleaseIndex` [DiGi\.Node\.Classes\.NodeReleaseIndex](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodereleaseindex 'DiGi\.Node\.Classes\.NodeReleaseIndex')
+
+The signed index the packages are compared with\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.NodeUpdateManager(Velopack.Sources.IUpdateSource,DiGi.Node.Classes.NodeReleaseIndex,Velopack.Locators.IVelopackLocator).velopackLocator'></a>
+
+`velopackLocator` [Velopack\.Locators\.IVelopackLocator](https://learn.microsoft.com/en-us/dotnet/api/velopack.locators.ivelopacklocator 'Velopack\.Locators\.IVelopackLocator')
+
+Where this application is installed\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.CleanPackagesExcept(string)'></a>
+
+## NodeUpdateManager\.CleanPackagesExcept\(string\) Method
+
+Removes what a download left behind\. After a download that failed, the package of the installed version stays: Velopack would delete it, and the next update could not be a delta\.
+
+```csharp
+protected override void CleanPackagesExcept(string? assetToKeep);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.CleanPackagesExcept(string).assetToKeep'></a>
+
+`assetToKeep` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The package that was to be downloaded\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.DownloadAndApplyDeltaUpdates(Velopack.UpdateInfo,string,System.Action_int_,System.Threading.CancellationToken)'></a>
+
+## NodeUpdateManager\.DownloadAndApplyDeltaUpdates\(UpdateInfo, string, Action\<int\>, CancellationToken\) Method
+
+Rebuilds the package from deltas and compares it with the index\. One that differs is refused here, and Velopack then downloads the full package instead\.
+
+```csharp
+protected override System.Threading.Tasks.Task DownloadAndApplyDeltaUpdates(Velopack.UpdateInfo updates, string targetFile, System.Action<int> progress, System.Threading.CancellationToken cancelToken);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.DownloadAndApplyDeltaUpdates(Velopack.UpdateInfo,string,System.Action_int_,System.Threading.CancellationToken).updates'></a>
+
+`updates` [Velopack\.UpdateInfo](https://learn.microsoft.com/en-us/dotnet/api/velopack.updateinfo 'Velopack\.UpdateInfo')
+
+The packages\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.DownloadAndApplyDeltaUpdates(Velopack.UpdateInfo,string,System.Action_int_,System.Threading.CancellationToken).targetFile'></a>
+
+`targetFile` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+Where the rebuilt package is written\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.DownloadAndApplyDeltaUpdates(Velopack.UpdateInfo,string,System.Action_int_,System.Threading.CancellationToken).progress'></a>
+
+`progress` [System\.Action&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')
+
+Told the percentage\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.DownloadAndApplyDeltaUpdates(Velopack.UpdateInfo,string,System.Action_int_,System.Threading.CancellationToken).cancelToken'></a>
+
+`cancelToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the download\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.VerifyPackageChecksumAsync(Velopack.VelopackAsset,string)'></a>
+
+## NodeUpdateManager\.VerifyPackageChecksumAsync\(VelopackAsset, string\) Method
+
+Checks a downloaded package against the feed, and a full one also against the index\.
+
+```csharp
+protected override System.Threading.Tasks.Task VerifyPackageChecksumAsync(Velopack.VelopackAsset release, string? filePathOverride=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.VerifyPackageChecksumAsync(Velopack.VelopackAsset,string).release'></a>
+
+`release` [Velopack\.VelopackAsset](https://learn.microsoft.com/en-us/dotnet/api/velopack.velopackasset 'Velopack\.VelopackAsset')
+
+The package in the feed\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateManager.VerifyPackageChecksumAsync(Velopack.VelopackAsset,string).filePathOverride'></a>
+
+`filePathOverride` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The file, or null for the place of the package\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater'></a>
+
+## NodeUpdater Class
+
+Looks for a newer version, downloads it in the background and checks it \(09 §5\)\. It installs nothing\.
+
+It needs neither a pairing nor a working sandbox: a release that repairs a machine has to reach it.
+
+```csharp
+public sealed class NodeUpdater : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeUpdater
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.NodeUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,Velopack.Locators.IVelopackLocator,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+
+## NodeUpdater\(HttpClient, IEnumerable\<PackageKey\>, IVelopackLocator, Nullable\<TimeSpan\>, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+
+Initializes a new instance of the [NodeUpdater](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeUpdater 'DiGi\.Node\.UI\.Classes\.NodeUpdater') class\.
+
+```csharp
+public NodeUpdater(System.Net.Http.HttpClient httpClient, System.Collections.Generic.IEnumerable<DiGi.Node.Classes.PackageKey> packageKeys, Velopack.Locators.IVelopackLocator velopackLocator, System.Nullable<System.TimeSpan> stall=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.NodeUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,Velopack.Locators.IVelopackLocator,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).httpClient'></a>
+
+`httpClient` [System\.Net\.Http\.HttpClient](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient 'System\.Net\.Http\.HttpClient')
+
+The client of the release files, whose base address is the folder with them\. It must not follow redirects or unpack an answer, and is disposed with this object\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.NodeUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,Velopack.Locators.IVelopackLocator,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).packageKeys'></a>
+
+`packageKeys` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.Node\.Classes\.PackageKey](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagekey 'DiGi\.Node\.Classes\.PackageKey')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The release keys compiled into the application\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.NodeUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,Velopack.Locators.IVelopackLocator,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).velopackLocator'></a>
+
+`velopackLocator` [Velopack\.Locators\.IVelopackLocator](https://learn.microsoft.com/en-us/dotnet/api/velopack.locators.ivelopacklocator 'Velopack\.Locators\.IVelopackLocator')
+
+Where this application is installed\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.NodeUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,Velopack.Locators.IVelopackLocator,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).stall'></a>
+
+`stall` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+How long an answer may go without a byte, or null for the usual time\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.NodeUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,Velopack.Locators.IVelopackLocator,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+How to wait, or null for the real wait\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.ReadyVersion'></a>
+
+## NodeUpdater\.ReadyVersion Property
+
+Gets the version that is downloaded and checked, or null when there is none\.
+
+```csharp
+public string? ReadyVersion { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.CheckAsync(System.Threading.CancellationToken)'></a>
+
+## NodeUpdater\.CheckAsync\(CancellationToken\) Method
+
+Looks for an update once and downloads it\.
+
+```csharp
+public System.Threading.Tasks.Task<bool> CheckAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.CheckAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the work\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when there is nothing more to do now; false when it should be tried again soon\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.Dispose()'></a>
+
+## NodeUpdater\.Dispose\(\) Method
+
+Performs application\-defined tasks associated with freeing, releasing, or resetting unmanaged resources\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.Request(string)'></a>
+
+## NodeUpdater\.Request\(string\) Method
+
+Looks for an update soon, because the server names a version \(`latestVersion` of the heartbeat, or the minimum of a 426\)\. Each version is asked for once; the pause after a failure stays as it is\.
+
+```csharp
+public void Request(string? version);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.Request(string).version'></a>
+
+`version` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The version\. One that is not newer than what is installed or ready is ignored\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.RunAsync(System.Threading.CancellationToken)'></a>
+
+## NodeUpdater\.RunAsync\(CancellationToken\) Method
+
+Looks for updates until it is cancelled: now, every four hours, and when [Request\(string\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeUpdater.Request(string) 'DiGi\.Node\.UI\.Classes\.NodeUpdater\.Request\(string\)') asks for it\.
+
+```csharp
+public System.Threading.Tasks.Task RunAsync(System.Threading.CancellationToken cancellationToken);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.RunAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that ends it\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')
+### Events
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.Changed'></a>
+
+## NodeUpdater\.Changed Event
+
+Raised on a background thread when a version is ready\.
+
+```csharp
+public event EventHandler? Changed;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateSource'></a>
+
+## NodeUpdateSource Class
+
+Gives Velopack the feed of an index whose signature was checked before, and the packages in it\. Velopack's own sources trust the feed as it comes, accept a package without SHA\-256 and follow a file name to any address\.
+
+```csharp
+internal sealed class NodeUpdateSource : Velopack.Sources.IUpdateSource
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeUpdateSource
+
+Implements [Velopack\.Sources\.IUpdateSource](https://learn.microsoft.com/en-us/dotnet/api/velopack.sources.iupdatesource 'Velopack\.Sources\.IUpdateSource')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateSource.NodeUpdateSource(DiGi.Node.UI.Classes.NodeReleaseClient,DiGi.Node.Classes.NodeReleaseIndex)'></a>
+
+## NodeUpdateSource\(NodeReleaseClient, NodeReleaseIndex\) Constructor
+
+Initializes a new instance of the [NodeUpdateSource](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeUpdateSource 'DiGi\.Node\.UI\.Classes\.NodeUpdateSource') class\.
+
+```csharp
+public NodeUpdateSource(DiGi.Node.UI.Classes.NodeReleaseClient nodeReleaseClient, DiGi.Node.Classes.NodeReleaseIndex nodeReleaseIndex);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateSource.NodeUpdateSource(DiGi.Node.UI.Classes.NodeReleaseClient,DiGi.Node.Classes.NodeReleaseIndex).nodeReleaseClient'></a>
+
+`nodeReleaseClient` [NodeReleaseClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeReleaseClient 'DiGi\.Node\.UI\.Classes\.NodeReleaseClient')
+
+Reads the packages from the server\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdateSource.NodeUpdateSource(DiGi.Node.UI.Classes.NodeReleaseClient,DiGi.Node.Classes.NodeReleaseIndex).nodeReleaseIndex'></a>
+
+`nodeReleaseIndex` [DiGi\.Node\.Classes\.NodeReleaseIndex](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodereleaseindex 'DiGi\.Node\.Classes\.NodeReleaseIndex')
+
+The index, signed by a release key and higher than the installed version\.
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient'></a>
 

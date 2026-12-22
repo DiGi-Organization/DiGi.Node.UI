@@ -448,6 +448,20 @@ The path of the file\.
 [NodeTrayData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayData 'DiGi\.Node\.UI\.Classes\.NodeTrayData')  
 What the tray remembers; never null\.
 
+<a name='DiGi.Node.UI.Create.NodeUpdater()'></a>
+
+## Create\.NodeUpdater\(\) Method
+
+Creates what looks for updates\.
+
+```csharp
+internal static DiGi.Node.UI.Classes.NodeUpdater? NodeUpdater();
+```
+
+#### Returns
+[NodeUpdater](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeUpdater 'DiGi\.Node\.UI\.Classes\.NodeUpdater')  
+The updater, or null when this program was not installed, for example when it was started from a build folder\. The caller disposes it\.
+
 <a name='DiGi.Node.UI.Create.NodeWorkerMessage(string)'></a>
 
 ## Create\.NodeWorkerMessage\(string\) Method
@@ -2089,6 +2103,20 @@ The text to redact; null passes through\.
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text with every secret replaced by "\[removed\]", or null when the text is null\.
 
+<a name='DiGi.Node.UI.Query.ReleaseFeedUri()'></a>
+
+## Query\.ReleaseFeedUri\(\) Method
+
+Gets the folder on the server that holds the release files \(09 §4\), with a slash at the end\.
+
+```csharp
+public static System.Uri ReleaseFeedUri();
+```
+
+#### Returns
+[System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')  
+The address\.
+
 <a name='DiGi.Node.UI.Query.ReleasePackageKeys()'></a>
 
 ## Query\.ReleasePackageKeys\(\) Method
@@ -2102,6 +2130,39 @@ public static System.Collections.Generic.List<DiGi.Node.Classes.PackageKey> Rele
 #### Returns
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.Node\.Classes\.PackageKey](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagekey 'DiGi\.Node\.Classes\.PackageKey')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The keys\. Without one every downloaded package is refused\.
+
+<a name='DiGi.Node.UI.Query.ReleasePackageRejectionMessageAsync(string,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageFile_,System.Threading.CancellationToken)'></a>
+
+## Query\.ReleasePackageRejectionMessageAsync\(string, IEnumerable\<PackageFile\>, CancellationToken\) Method
+
+Gets the reason why a full package on this computer is not the released one \(09 §4\.1\): it must hold exactly the files of the signed index, each with its size and SHA\-256, and nothing else\. The package itself has no hash to compare, because one rebuilt from a delta is another ZIP\.
+
+```csharp
+public static System.Threading.Tasks.Task<string?> ReleasePackageRejectionMessageAsync(string path, System.Collections.Generic.IEnumerable<DiGi.Node.Classes.PackageFile>? packageFiles, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.ReleasePackageRejectionMessageAsync(string,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageFile_,System.Threading.CancellationToken).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The package\.
+
+<a name='DiGi.Node.UI.Query.ReleasePackageRejectionMessageAsync(string,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageFile_,System.Threading.CancellationToken).packageFiles'></a>
+
+`packageFiles` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.Node\.Classes\.PackageFile](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagefile 'DiGi\.Node\.Classes\.PackageFile')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The files of the signed index\.
+
+<a name='DiGi.Node.UI.Query.ReleasePackageRejectionMessageAsync(string,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageFile_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the reading\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The reason, or null when the package is the released one\.
 
 <a name='DiGi.Node.UI.Query.RetryDelay(int,System.TimeSpan,System.TimeSpan)'></a>
 

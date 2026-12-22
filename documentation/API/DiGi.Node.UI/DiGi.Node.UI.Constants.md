@@ -1121,6 +1121,19 @@ public static readonly TimeSpan FirstRotationRetry;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.FirstUpdateRetry'></a>
+
+## Timing\.FirstUpdateRetry Field
+
+The first pause after a look for an update that failed, doubled with every failure in a row\.
+
+```csharp
+public static readonly TimeSpan FirstUpdateRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.JobRequest'></a>
 
 ## Timing\.JobRequest Field
@@ -1272,6 +1285,19 @@ The longest pause between two tries of a key rotation\.
 
 ```csharp
 public static readonly TimeSpan LongestRotationRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.LongestUpdateRetry'></a>
+
+## Timing\.LongestUpdateRetry Field
+
+The longest pause after a look for an update that failed\.
+
+```csharp
+public static readonly TimeSpan LongestUpdateRetry;
 ```
 
 #### Field Value
@@ -1545,6 +1571,19 @@ The longest time an uninstall tries to tell the server that the machine is gone\
 
 ```csharp
 public static readonly TimeSpan UninstallTell;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.UpdateCheck'></a>
+
+## Timing\.UpdateCheck Field
+
+The pause between two looks for an update \(09 §5\)\. Up to a tenth is added at random, so that the machines do not all ask at once\.
+
+```csharp
+public static readonly TimeSpan UpdateCheck;
 ```
 
 #### Field Value
