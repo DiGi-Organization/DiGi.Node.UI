@@ -506,6 +506,29 @@ Whether it is measured now\.
 
 Whether the user asked for it and it did not end yet\.
 
+<a name='DiGi.Node.UI.Windows.MainWindow.SetNextMinimumVersion(string,System.Nullable_System.DateTimeOffset_)'></a>
+
+## MainWindow\.SetNextMinimumVersion\(string, Nullable\<DateTimeOffset\>\) Method
+
+Shows the day from which the server gives this version no more jobs \(D91\)\.
+
+```csharp
+public void SetNextMinimumVersion(string? version_Next, System.Nullable<System.DateTimeOffset> nextAt);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetNextMinimumVersion(string,System.Nullable_System.DateTimeOffset_).version_Next'></a>
+
+`version_Next` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The next lowest version, or null\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetNextMinimumVersion(string,System.Nullable_System.DateTimeOffset_).nextAt'></a>
+
+`nextAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The moment from which it counts, or null\.
+
 <a name='DiGi.Node.UI.Windows.MainWindow.SetNodeEvents(System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_,bool)'></a>
 
 ## MainWindow\.SetNodeEvents\(IEnumerable\<NodeEvent\>, bool\) Method
@@ -574,6 +597,35 @@ public void SetSpecification(DiGi.Node.Classes.NodeSpecification? nodeSpecificat
 `nodeSpecification` [DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')
 
 The specification, or null when it is unknown\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetUpdate(string,bool,bool)'></a>
+
+## MainWindow\.SetUpdate\(string, bool, bool\) Method
+
+Shows an update that is ready, waits for the jobs or is being installed \(09 §5\)\.
+
+```csharp
+public void SetUpdate(string? version, bool isWaiting, bool isInstalling);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetUpdate(string,bool,bool).version'></a>
+
+`version` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The version that is ready, or null\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetUpdate(string,bool,bool).isWaiting'></a>
+
+`isWaiting` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the update waits for the running jobs to end\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetUpdate(string,bool,bool).isInstalling'></a>
+
+`isInstalling` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the update is being installed\.
 
 <a name='DiGi.Node.UI.Windows.MainWindow.SetVersion(string)'></a>
 
@@ -900,6 +952,32 @@ public event EventHandler? ReportProblemRequested;
 #### Event Type
 [System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
 
+<a name='DiGi.Node.UI.Windows.MainWindow.UpdateRequested'></a>
+
+## MainWindow\.UpdateRequested Event
+
+Occurs when the user wants the ready update installed\.
+
+```csharp
+public event EventHandler? UpdateRequested;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Windows.MainWindow.UpdateWaitEndRequested'></a>
+
+## MainWindow\.UpdateWaitEndRequested Event
+
+Occurs when the user no longer wants to wait for the jobs with the update\.
+
+```csharp
+public event EventHandler? UpdateWaitEndRequested;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
 <a name='DiGi.Node.UI.Windows.ProblemReportWindow'></a>
 
 ## ProblemReportWindow Class
@@ -1112,6 +1190,65 @@ public bool IsKept { get; private set; }
 <a name='DiGi.Node.UI.Windows.UninstallWindow.InitializeComponent()'></a>
 
 ## UninstallWindow\.InitializeComponent\(\) Method
+
+InitializeComponent
+
+```csharp
+public void InitializeComponent();
+```
+
+Implements [InitializeComponent\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector.initializecomponent 'System\.Windows\.Markup\.IComponentConnector\.InitializeComponent')
+
+<a name='DiGi.Node.UI.Windows.UpdateWindow'></a>
+
+## UpdateWindow Class
+
+Asks what happens to the running jobs when the user wants an update \(09 §5\)\.
+
+```csharp
+public class UpdateWindow : System.Windows.Window, System.Windows.Markup.IComponentConnector
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Threading\.DispatcherObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.threading.dispatcherobject 'System\.Windows\.Threading\.DispatcherObject') → [System\.Windows\.DependencyObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.dependencyobject 'System\.Windows\.DependencyObject') → [System\.Windows\.Media\.Visual](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.visual 'System\.Windows\.Media\.Visual') → [System\.Windows\.UIElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.uielement 'System\.Windows\.UIElement') → [System\.Windows\.FrameworkElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.frameworkelement 'System\.Windows\.FrameworkElement') → [System\.Windows\.Controls\.Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control 'System\.Windows\.Controls\.Control') → [System\.Windows\.Controls\.ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol 'System\.Windows\.Controls\.ContentControl') → [System\.Windows\.Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window 'System\.Windows\.Window') → UpdateWindow
+
+Implements [System\.Windows\.Markup\.IComponentConnector](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector 'System\.Windows\.Markup\.IComponentConnector')
+### Constructors
+
+<a name='DiGi.Node.UI.Windows.UpdateWindow.UpdateWindow(string)'></a>
+
+## UpdateWindow\(string\) Constructor
+
+Initializes a new instance of the [UpdateWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.UpdateWindow 'DiGi\.Node\.UI\.Windows\.UpdateWindow') class\.
+
+```csharp
+public UpdateWindow(string? version);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.UpdateWindow.UpdateWindow(string).version'></a>
+
+`version` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The version of the update\.
+### Properties
+
+<a name='DiGi.Node.UI.Windows.UpdateWindow.NodeUpdateChoice'></a>
+
+## UpdateWindow\.NodeUpdateChoice Property
+
+Gets what the user chose; Undefined means not now\.
+
+```csharp
+public DiGi.Node.UI.Enums.NodeUpdateChoice NodeUpdateChoice { get; private set; }
+```
+
+#### Property Value
+[NodeUpdateChoice](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeUpdateChoice 'DiGi\.Node\.UI\.Enums\.NodeUpdateChoice')
+### Methods
+
+<a name='DiGi.Node.UI.Windows.UpdateWindow.InitializeComponent()'></a>
+
+## UpdateWindow\.InitializeComponent\(\) Method
 
 InitializeComponent
 

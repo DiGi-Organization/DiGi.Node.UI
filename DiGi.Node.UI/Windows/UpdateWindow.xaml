@@ -1,0 +1,18 @@
+<Window x:Class="DiGi.Node.UI.Windows.UpdateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DiGi Node"
+        Width="460"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="16">
+        <TextBlock x:Name="TextBlock_Question" TextWrapping="Wrap" />
+        <TextBlock Margin="0,8,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Text="A canceled job ends. If you wait, the job runs to its end, no new one starts, and DiGi Node then updates by itself." />
+        <WrapPanel Margin="0,16,0,0" HorizontalAlignment="Right">
+            <Button x:Name="Button_CancelJob" Margin="0,0,8,0" Padding="12,2" Content="_Cancel the job and update" Click="Button_CancelJob_Click" />
+            <Button x:Name="Button_WhenFinished" Margin="0,0,8,0" Padding="12,2" Content="Update when the job _finishes" Click="Button_WhenFinished_Click" />
+            <Button x:Name="Button_NotNow" Margin="0,8,0,0" Padding="12,2" Content="_Not now" IsCancel="True" IsDefault="True" />
+        </WrapPanel>
+    </StackPanel>
+</Window>

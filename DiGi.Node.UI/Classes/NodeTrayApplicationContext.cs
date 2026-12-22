@@ -49,11 +49,14 @@ namespace DiGi.Node.UI.Classes
         private readonly INodeWorkerHost? nodeWorkerHost;
 
         private readonly INodeToaster? nodeToaster;
+
         private readonly NodeUpdater? nodeUpdater;
 
         private readonly DispatcherTimer? dispatcherTimer_Logs;
 
         private readonly DispatcherTimer? dispatcherTimer_Offline;
+
+        private readonly DispatcherTimer? dispatcherTimer_Update;
 
         private readonly string? path_Identity;
 
@@ -65,7 +68,11 @@ namespace DiGi.Node.UI.Classes
 
         private readonly ToolStripMenuItem? toolStripMenuItem_Cancel;
 
+        private readonly ToolStripItem? toolStripItem_Exit;
+
         private readonly ToolStripMenuItem? toolStripMenuItem_Pause;
+
+        private readonly ToolStripMenuItem? toolStripMenuItem_Update;
 
         private readonly WindowsNodeMachine? windowsNodeMachine;
 
@@ -80,6 +87,11 @@ namespace DiGi.Node.UI.Classes
         private bool isPairing;
 
         private bool isSessionEnding;
+
+        private bool isInstalling;
+
+        // Since when the update the jobs make room for is not ready.
+        private long? updateMissingAt;
 
         private bool isUpdatingEvents;
 
@@ -110,6 +122,7 @@ namespace DiGi.Node.UI.Classes
         private Task? task_Jobs;
 
         private Task? task_Pairing;
+
         private readonly Task? task_Updates;
 
         private Uri? uri_Pairing;
@@ -140,7 +153,7 @@ namespace DiGi.Node.UI.Classes
             SetAnimationIcons(Create.AnimationIcons(icon), Timing.AnimationFrame);
 
             // The base Exit ends at once: it is taken out, and ours asks about the running jobs before it uses it.
-            ToolStripItem toolStripItem_Exit = contextMenuStrip.Items[contextMenuStrip.Items.Count - 1];
+            toolStripItem_Exit = contextMenuStrip.Items[contextMenuStrip.Items.Count - 1];
             contextMenuStrip.Items.Remove(toolStripItem_Exit);
             contextMenuStrip.Items.Add("Exit", null, (object? s, EventArgs e) => ExitJobs(toolStripItem_Exit));
 
@@ -149,7 +162,9 @@ namespace DiGi.Node.UI.Classes
             contextMenuStrip.Items.Insert(1, toolStripMenuItem_Pause);
             toolStripMenuItem_Cancel = new ToolStripMenuItem("Cancel current job", null, (object? s, EventArgs e) => CancelCurrentJob()) { Enabled = false };
             contextMenuStrip.Items.Insert(2, toolStripMenuItem_Cancel);
-            contextMenuStrip.Items.Insert(3, new ToolStripMenuItem("Open in browser", null, (object? s, EventArgs e) => Open(Address.Nodes)));
+            toolStripMenuItem_Update = new ToolStripMenuItem("Update and restart", null, (object? s, EventArgs e) => InstallUpdate(false)) { Visible = false };
+            contextMenuStrip.Items.Insert(3, toolStripMenuItem_Update);
+            contextMenuStrip.Items.Insert(4, new ToolStripMenuItem("Open in browser", null, (object? s, EventArgs e) => Open(Address.Nodes)));
 
             path_Settings = Path.Combine(dataDirectory, FileName.Settings);
             path_Identity = Path.Combine(dataDirectory, FileName.Identity);
@@ -197,6 +212,8 @@ namespace DiGi.Node.UI.Classes
             mainWindow.LogsFolderRequested += OnLogsFolderRequested;
             mainWindow.CopyDiagnosticsRequested += OnCopyDiagnosticsRequested;
             mainWindow.ReportProblemRequested += OnReportProblemRequested;
+            mainWindow.UpdateRequested += (s, e) => InstallUpdate(false);
+            mainWindow.UpdateWaitEndRequested += (s, e) => WaitForJobs(null);
 
             if (nodeToaster is not null)
             {
@@ -219,6 +236,12 @@ namespace DiGi.Node.UI.Classes
 
             if (nodeUpdater is not null)
             {
+                nodeUpdater.Changed += (s, e) => Window?.Dispatcher.BeginInvoke(() => LookAtUpdate());
+                dispatcherTimer_Update = new DispatcherTimer { Interval = Timing.UpdateLook };
+                dispatcherTimer_Update.Tick += (s, e) => LookAtUpdate();
+                dispatcherTimer_Update.Start();
+                LookAtUpdate();
+
                 CancellationToken cancellationToken = cancellationTokenSource.Token;
                 task_Updates = Task.Run(() => nodeUpdater.RunAsync(cancellationToken), cancellationToken);
             }
@@ -270,6 +293,7 @@ namespace DiGi.Node.UI.Classes
             SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             dispatcherTimer_Logs?.Stop();
             dispatcherTimer_Offline?.Stop();
+            dispatcherTimer_Update?.Stop();
             nodeToaster?.Dispose();
 
             // Before anything is cancelled: the abandon needs the session and the connection.
@@ -398,7 +422,7 @@ namespace DiGi.Node.UI.Classes
 
         private void OnBudgetNoticeClosed(object? sender, EventArgs e)
         {
-            Remember(new NodeTrayData(true, nodeTrayData.ProblemReportAddress));
+            Remember(new NodeTrayData(true, nodeTrayData.ProblemReportAddress, nodeTrayData.WaitingUpdateVersion, nodeTrayData.TriedUpdateVersion));
         }
 
         private void OnHeartbeatChanged(object? sender, EventArgs e)
@@ -421,12 +445,13 @@ namespace DiGi.Node.UI.Classes
                 }
 
                 mainWindow.SetHeartbeat(nodeHeartbeatLoop_Sender.IsDelivered, nodeHeartbeatLoop_Sender.IsUpdateRequired, nodeHeartbeatLoop_Sender.MinimumVersion, nodeHeartbeatResult?.MinimumWindowsBuild, nodeHeartbeatLoop_Sender.NodeBusyReason);
+                mainWindow.SetNextMinimumVersion(nodeHeartbeatResult?.NextMinimumVersion, nodeHeartbeatResult?.NextMinimumVersionAt);
                 nodeUpdater?.Request(nodeHeartbeatResult?.LatestVersion);
                 nodeUpdater?.Request(nodeHeartbeatLoop_Sender.MinimumVersion);
 
                 if (nodeHeartbeatResult is not null && nodeHeartbeatResult.ProblemReportAddress != nodeTrayData.ProblemReportAddress)
                 {
-                    Remember(new NodeTrayData(nodeTrayData.IsBudgetNoticeClosed, nodeHeartbeatResult.ProblemReportAddress));
+                    Remember(new NodeTrayData(nodeTrayData.IsBudgetNoticeClosed, nodeHeartbeatResult.ProblemReportAddress, nodeTrayData.WaitingUpdateVersion, nodeTrayData.TriedUpdateVersion));
                 }
 
                 UpdateTray();
@@ -803,6 +828,197 @@ namespace DiGi.Node.UI.Classes
             }
 
             UpdateTray();
+
+            if (!isRunning && nodeTrayData.WaitingUpdateVersion is not null)
+            {
+                LookAtUpdate();
+            }
+        }
+
+        // Shows the ready update, and installs it when it is due without a click (09 §5).
+        private void LookAtUpdate()
+        {
+            MainWindow? mainWindow = Window;
+            if (mainWindow is null || nodeUpdater is null || isInstalling || cancellationTokenSource.IsCancellationRequested)
+            {
+                return;
+            }
+
+            // Installed meanwhile, or taken back by the server: nothing is left to wait for.
+            if (nodeTrayData.WaitingUpdateVersion is string version_Waiting && (!DiGi.Node.Query.IsVersionNewer(version_Waiting, nodeUpdater.InstalledVersion) || nodeUpdater.IsUpToDate))
+            {
+                WaitForJobs(null);
+                return;
+            }
+
+            string? version = nodeUpdater.ReadyVersion;
+            bool isWaiting = nodeTrayData.WaitingUpdateVersion is not null;
+
+            // An update that cannot be loaded must not keep the machine without jobs.
+            updateMissingAt = isWaiting && version is null ? updateMissingAt ?? Stopwatch.GetTimestamp() : null;
+            if (updateMissingAt is long timestamp && Stopwatch.GetElapsedTime(timestamp) >= Timing.UpdateWait)
+            {
+                WaitForJobs(null);
+                return;
+            }
+
+            mainWindow.SetUpdate(version, isWaiting, false);
+            if (toolStripMenuItem_Update is not null)
+            {
+                toolStripMenuItem_Update.Visible = version is not null;
+            }
+
+            UpdateTray();
+
+            NodeJobManager? nodeJobManager_Temp = nodeJobManager;
+            bool isOccupied = isExitAsked || isPairing || nodeJobManager_Temp?.IsRunning == true || nodeJobManager_Temp?.IsMeasuring == true;
+            bool isWindowOpen = System.Windows.Application.Current?.Windows.OfType<System.Windows.Window>().Any(x => x.IsVisible) == true;
+            if (Query.IsUpdateDue(version, isWaiting, isOccupied, mainWindow.NodeSettingOptions.UpdateWhenIdle, nodeTrayData.TriedUpdateVersion, isWindowOpen, version is not null && nodeJobManager_Temp?.IsResultWaiting == true))
+            {
+                InstallUpdate(true);
+            }
+        }
+
+        // The version to install when the jobs end, or null to take jobs again. It is kept over a restart of the tray.
+        private void WaitForJobs(string? version)
+        {
+            Remember(new NodeTrayData(nodeTrayData.IsBudgetNoticeClosed, nodeTrayData.ProblemReportAddress, version, nodeTrayData.TriedUpdateVersion));
+            if (nodeJobManager is not null)
+            {
+                nodeJobManager.IsDraining = version is not null;
+            }
+
+            nodeHeartbeatLoop?.Signal();
+            LookAtUpdate();
+        }
+
+        // Checks the update, ends the jobs, tells the server, starts the installation and exits. Whatever fails before the last step leaves the tray running.
+        private async void InstallUpdate(bool isAutomatic)
+        {
+            MainWindow? mainWindow = Window;
+            if (mainWindow is null || nodeUpdater?.ReadyVersion is not string version || isInstalling || isExitAsked || cancellationTokenSource.IsCancellationRequested)
+            {
+                return;
+            }
+
+            bool isCancelChosen = false;
+            if (nodeJobManager?.IsRunning == true)
+            {
+                if (isAutomatic)
+                {
+                    return;
+                }
+
+                NodeUpdateChoice nodeUpdateChoice;
+                isExitAsked = true;
+                try
+                {
+                    UpdateWindow updateWindow = new(version);
+                    updateWindow.ShowDialog();
+                    nodeUpdateChoice = updateWindow.NodeUpdateChoice;
+                }
+                finally
+                {
+                    isExitAsked = false;
+                }
+
+                if (nodeUpdateChoice == NodeUpdateChoice.WhenFinished)
+                {
+                    WaitForJobs(version);
+                }
+
+                if (nodeUpdateChoice != NodeUpdateChoice.Cancel || cancellationTokenSource.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                isCancelChosen = true;
+            }
+
+            isInstalling = true;
+            if (nodeJobManager is not null)
+            {
+                // From here on no job starts; one that started just before is seen below.
+                nodeJobManager.IsDraining = true;
+            }
+
+            mainWindow.ShowError(null);
+            mainWindow.SetUpdate(version, false, true);
+            bool isStopped = false;
+            bool isStarted = false;
+            bool isPostponed = false;
+            CancellationToken cancellationToken = cancellationTokenSource.Token;
+            try
+            {
+                // Before any job is stopped for it.
+                if (await Task.Run(() => nodeUpdater.VerifyAsync(cancellationToken), cancellationToken))
+                {
+                    isPostponed = isAutomatic && nodeJobManager?.IsRunning == true;
+
+                    // Written first: an installation that fails starts this version again, which must not try the same by itself without end.
+                    bool isRemembered = !isPostponed && Remember(new NodeTrayData(nodeTrayData.IsBudgetNoticeClosed, nodeTrayData.ProblemReportAddress, null, version));
+                    if (isRemembered || !isAutomatic)
+                    {
+                        if (nodeJobManager is NodeJobManager nodeJobManager_Temp)
+                        {
+                            isStopped = true;
+
+                            // Only what the user agreed to is canceled; a job that started meanwhile is kept and goes on after the update.
+                            await Task.Run(() => isCancelChosen ? nodeJobManager_Temp.CancelAllAsync(cancellationToken) : nodeJobManager_Temp.ShutdownAsync(NodeJobReason.NodeExit, cancellationToken), cancellationToken);
+                        }
+
+                        if (nodeHeartbeatLoop is NodeHeartbeatLoop nodeHeartbeatLoop_Temp)
+                        {
+                            isStopped = true;
+                            await nodeHeartbeatLoop_Temp.TellUpdatingAsync(Timing.UpdateTell, cancellationToken);
+                        }
+
+                        // A window that was hidden stays hidden after the restart.
+                        string[] arguments = mainWindow.IsVisible ? [] : [Argument.Autostart];
+                        isStarted = await Task.Run(() => nodeUpdater.InstallAsync(isAutomatic, arguments, cancellationToken), cancellationToken);
+                    }
+                }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception exception)
+            {
+                Serilog.Modify.Log(exception, "{Type}: the update could not be installed", nameof(NodeTrayApplicationContext));
+            }
+
+            if (isStarted)
+            {
+                toolStripItem_Exit?.PerformClick();
+                return;
+            }
+
+            isInstalling = false;
+            if (!isPostponed)
+            {
+                // Neither waited for nor started by itself again: a click still does it.
+                Remember(new NodeTrayData(nodeTrayData.IsBudgetNoticeClosed, nodeTrayData.ProblemReportAddress, null, version));
+            }
+
+            if (isStopped)
+            {
+                // The jobs and the heartbeat were ended for the update: both start anew.
+                await StopConnectionAsync();
+                StartConnection();
+            }
+
+            if (nodeJobManager is not null)
+            {
+                nodeJobManager.IsDraining = nodeTrayData.WaitingUpdateVersion is not null;
+            }
+
+            if (!isAutomatic)
+            {
+                mainWindow.ShowError("The update could not be installed. DiGi Node loads it again; try once more in a few minutes.");
+            }
+
+            LookAtUpdate();
         }
 
         // Read once at start in the background, for the Windows warning of a machine that is not paired too.
@@ -832,14 +1048,17 @@ namespace DiGi.Node.UI.Classes
             }, cancellationTokenSource.Token);
         }
 
-        private void Remember(NodeTrayData nodeTrayData_New)
+        private bool Remember(NodeTrayData nodeTrayData_New)
         {
             nodeTrayData = nodeTrayData_New;
 
-            if (!nodeTrayData.Write(path_State))
+            if (nodeTrayData.Write(path_State))
             {
-                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: the state file could not be written", nameof(NodeTrayApplicationContext));
+                return true;
             }
+
+            Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: the state file could not be written", nameof(NodeTrayApplicationContext));
+            return false;
         }
 
         private static void Open(string address)
@@ -1059,7 +1278,7 @@ namespace DiGi.Node.UI.Classes
             NodeJobManager? nodeJobManager_New = null;
             if (nodeWorkerHost is not null && nodeRunTurn is not null && directory_Data is not null)
             {
-                nodeJobManager_New = new NodeJobManager(nodeWorkerHost, nodeRunTurn, windowsNodeMachine, nodeSession, nodeWebAPIClient, directory_Data, () => mainWindow.NodeSettingOptions);
+                nodeJobManager_New = new NodeJobManager(nodeWorkerHost, nodeRunTurn, windowsNodeMachine, nodeSession, nodeWebAPIClient, directory_Data, () => mainWindow.NodeSettingOptions) { IsDraining = nodeUpdater is not null && nodeTrayData.WaitingUpdateVersion is not null };
                 nodeJobManager_New.ActivityChanged += OnJobActivityChanged;
                 nodeJobManager_New.Changed += OnJobsChanged;
                 nodeJobManager_New.Resumed += OnJobResumed;

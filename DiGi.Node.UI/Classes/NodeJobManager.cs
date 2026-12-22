@@ -92,6 +92,8 @@ namespace DiGi.Node.UI.Classes
 
         private bool isStopping;
 
+        private bool isDraining;
+
         private bool isTurnOver;
 
         private bool isWaitingForTurn;
@@ -228,6 +230,35 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Gets or sets a value indicating whether an update waits for the running jobs (09 §5): they run to their end, and nothing is claimed, resumed or measured meanwhile. An interrupted job goes on after the update.
+        /// </summary>
+        public bool IsDraining
+        {
+            get
+            {
+                lock (@lock)
+                {
+                    return isDraining;
+                }
+            }
+
+            set
+            {
+                lock (@lock)
+                {
+                    isDraining = value;
+                }
+
+                Signal();
+            }
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the end of a job still waits to be delivered.
+        /// </summary>
+        public bool IsResultWaiting => nodeOutboxStore.Entries().Count > 0;
+
+        /// <summary>
         /// Gets a value indicating whether another Windows profile runs jobs, so this one claims nothing (15 §10).
         /// </summary>
         public bool IsWaitingForTurn
@@ -319,6 +350,11 @@ namespace DiGi.Node.UI.Classes
 
             lock (@lock)
             {
+                if (isDraining)
+                {
+                    return (NodeState.Updating, NodeBusyReason.Undefined);
+                }
+
                 if (isWaitingForTurn || isTurnOver)
                 {
                     return (NodeState.Busy, NodeBusyReason.OtherWindowsUser);
@@ -729,7 +765,7 @@ namespace DiGi.Node.UI.Classes
             {
                 lock (@lock)
                 {
-                    if (!isJobAvailable || IsFull(nodeSettingOptions))
+                    if (!isJobAvailable || isDraining || IsFull(nodeSettingOptions))
                     {
                         return;
                     }
@@ -1079,7 +1115,7 @@ namespace DiGi.Node.UI.Classes
             bool needsTurn;
             lock (@lock)
             {
-                if (canRun)
+                if (canRun && !isDraining)
                 {
                     nodeJournalEntries_Resumable = nodeJournalEntries_Suspended.FindAll(x =>
                         !(onBattery == true && mainsOnly.Contains(x.JobId))
@@ -1088,8 +1124,8 @@ namespace DiGi.Node.UI.Classes
                 }
 
                 (NodeState nodeState, _) = Query.NodeActivity(nodeSettingOptions, onBattery, idleTime, availableMemoryMiB, nodeBudget);
-                wantsClaim = isJobAvailable && sandboxOk && nodeState == NodeState.Idle && !IsFull(nodeSettingOptions);
-                canMeasure = sandboxOk && nodeState == NodeState.Idle;
+                wantsClaim = isJobAvailable && !isDraining && sandboxOk && nodeState == NodeState.Idle && !IsFull(nodeSettingOptions);
+                canMeasure = !isDraining && sandboxOk && nodeState == NodeState.Idle;
                 needsTurn = supervisors.Count > 0 || nodeJournalEntries_Resumable.Count > 0 || wantsClaim;
                 nodeJobChannel.IsJobHeld = supervisors.Count > 0 || nodeJournalEntries_Resumable.Count > 0;
             }

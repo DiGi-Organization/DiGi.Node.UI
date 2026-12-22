@@ -1765,6 +1765,33 @@ public void Signal(bool collectSpecification=false);
 `collectSpecification` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the specification is collected again first, as after a resume from sleep\.
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.TellUpdatingAsync(System.TimeSpan,System.Threading.CancellationToken)'></a>
+
+## NodeHeartbeatLoop\.TellUpdatingAsync\(TimeSpan, CancellationToken\) Method
+
+Tells the server that this machine installs an update, so that it shows as busy and is offered nothing\.
+
+```csharp
+public System.Threading.Tasks.Task<bool> TellUpdatingAsync(System.TimeSpan timeout, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.TellUpdatingAsync(System.TimeSpan,System.Threading.CancellationToken).timeout'></a>
+
+`timeout` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+The longest time to wait for the answer; the update goes on without it\.
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.TellUpdatingAsync(System.TimeSpan,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the wait\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when the server answered\.
 ### Events
 
 <a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.HeartbeatChanged'></a>
@@ -2484,6 +2511,19 @@ public bool IsBenchmarkRequested { get; }
 #### Property Value
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
+<a name='DiGi.Node.UI.Classes.NodeJobManager.IsDraining'></a>
+
+## NodeJobManager\.IsDraining Property
+
+Gets or sets a value indicating whether an update waits for the running jobs \(09 ยง5\): they run to their end, and nothing is claimed, resumed or measured meanwhile\. An interrupted job goes on after the update\.
+
+```csharp
+public bool IsDraining { get; set; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
 <a name='DiGi.Node.UI.Classes.NodeJobManager.IsKeepAwakeWanted'></a>
 
 ## NodeJobManager\.IsKeepAwakeWanted Property
@@ -2505,6 +2545,19 @@ Gets a value indicating whether the speed of the computer is measured now \(04 ย
 
 ```csharp
 public bool IsMeasuring { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.IsResultWaiting'></a>
+
+## NodeJobManager\.IsResultWaiting Property
+
+Gets a value indicating whether the end of a job still waits to be delivered\.
+
+```csharp
+public bool IsResultWaiting { get; }
 ```
 
 #### Property Value
@@ -6175,28 +6228,40 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 Implements [DiGi\.Node\.Interfaces\.INodeSerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeserializableobject 'DiGi\.Node\.Interfaces\.INodeSerializableObject'), [DiGi\.Node\.Interfaces\.INodeObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeobject 'DiGi\.Node\.Interfaces\.INodeObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
 ### Constructors
 
-<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(bool,string)'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(bool,string,string,string)'></a>
 
-## NodeTrayData\(bool, string\) Constructor
+## NodeTrayData\(bool, string, string, string\) Constructor
 
 Initializes a new instance of the [NodeTrayData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayData 'DiGi\.Node\.UI\.Classes\.NodeTrayData') class\.
 
 ```csharp
-public NodeTrayData(bool isBudgetNoticeClosed, string? problemReportAddress);
+public NodeTrayData(bool isBudgetNoticeClosed, string? problemReportAddress, string? waitingUpdateVersion=null, string? triedUpdateVersion=null);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(bool,string).isBudgetNoticeClosed'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(bool,string,string,string).isBudgetNoticeClosed'></a>
 
 `isBudgetNoticeClosed` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the user closed the notice that says what the machine gives\.
 
-<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(bool,string).problemReportAddress'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(bool,string,string,string).problemReportAddress'></a>
 
 `problemReportAddress` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 Where problems are reported, as the server last said, or null\.
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(bool,string,string,string).waitingUpdateVersion'></a>
+
+`waitingUpdateVersion` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The version the user chose to install when the jobs end, or null\.
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(bool,string,string,string).triedUpdateVersion'></a>
+
+`triedUpdateVersion` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The version whose installation was started last, or null\.
 
 <a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(DiGi.Node.UI.Classes.NodeTrayData)'></a>
 
@@ -6254,6 +6319,32 @@ Gets where problems are reported, as the server last said, or null\.
 
 ```csharp
 public string? ProblemReportAddress { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.TriedUpdateVersion'></a>
+
+## NodeTrayData\.TriedUpdateVersion Property
+
+Gets the version whose installation was started last, or null\. It is not started by itself again\.
+
+```csharp
+public string? TriedUpdateVersion { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.WaitingUpdateVersion'></a>
+
+## NodeTrayData\.WaitingUpdateVersion Property
+
+Gets the version the user chose to install when the jobs end, or null\. Kept over a restart of the tray\.
+
+```csharp
+public string? WaitingUpdateVersion { get; }
 ```
 
 #### Property Value
@@ -6574,6 +6665,32 @@ How long an answer may go without a byte, or null for the usual time\.
 How to wait, or null for the real wait\.
 ### Properties
 
+<a name='DiGi.Node.UI.Classes.NodeUpdater.InstalledVersion'></a>
+
+## NodeUpdater\.InstalledVersion Property
+
+Gets the installed version\.
+
+```csharp
+public string InstalledVersion { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.IsUpToDate'></a>
+
+## NodeUpdater\.IsUpToDate Property
+
+Gets a value indicating whether the last look reached the server and found nothing newer than what is installed\.
+
+```csharp
+public bool IsUpToDate { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
 <a name='DiGi.Node.UI.Classes.NodeUpdater.ReadyVersion'></a>
 
 ## NodeUpdater\.ReadyVersion Property
@@ -6621,6 +6738,39 @@ public void Dispose();
 
 Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
 
+<a name='DiGi.Node.UI.Classes.NodeUpdater.InstallAsync(bool,string[],System.Threading.CancellationToken)'></a>
+
+## NodeUpdater\.InstallAsync\(bool, string\[\], CancellationToken\) Method
+
+Checks the ready update once more, signature, version and files, and starts its installation\. The program that installs it waits up to 60 seconds for this one to end, so the caller ends the tray at once\.
+
+```csharp
+public System.Threading.Tasks.Task<bool> InstallAsync(bool isSilent, string[] arguments, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.InstallAsync(bool,string[],System.Threading.CancellationToken).isSilent'></a>
+
+`isSilent` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether nothing is shown meanwhile, because nobody asked for it\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.InstallAsync(bool,string[],System.Threading.CancellationToken).arguments'></a>
+
+`arguments` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+The arguments of the new version when it starts\.
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.InstallAsync(bool,string[],System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the check\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when the installation was started\. False when the update is no longer right; it is thrown away and fetched again\.
+
 <a name='DiGi.Node.UI.Classes.NodeUpdater.Request(string)'></a>
 
 ## NodeUpdater\.Request\(string\) Method
@@ -6657,13 +6807,34 @@ The token that ends it\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.VerifyAsync(System.Threading.CancellationToken)'></a>
+
+## NodeUpdater\.VerifyAsync\(CancellationToken\) Method
+
+Checks the ready update once more without installing it, before any job is stopped for it\.
+
+```csharp
+public System.Threading.Tasks.Task<bool> VerifyAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUpdater.VerifyAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the check\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when it can be installed\.
 ### Events
 
 <a name='DiGi.Node.UI.Classes.NodeUpdater.Changed'></a>
 
 ## NodeUpdater\.Changed Event
 
-Raised on a background thread when a version is ready\.
+Raised on a background thread when a version is ready or no longer is\.
 
 ```csharp
 public event EventHandler? Changed;

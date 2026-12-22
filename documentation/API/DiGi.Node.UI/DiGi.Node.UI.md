@@ -1638,6 +1638,63 @@ The command line of the installer\. When it is unknown the uninstall is not sile
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 True when nobody may be asked\.
 
+<a name='DiGi.Node.UI.Query.IsUpdateDue(string,bool,bool,bool,string,bool,bool)'></a>
+
+## Query\.IsUpdateDue\(string, bool, bool, bool, string, bool, bool\) Method
+
+Determines whether the tray installs a ready update now without a click \(09 §5\): because the user chose to update when the jobs end, or because `UpdateWhenIdle` is on and nobody and nothing is disturbed\.
+
+```csharp
+public static bool IsUpdateDue(string? version_Ready, bool isWaiting, bool isOccupied, bool updateWhenIdle, string? version_Tried, bool isWindowOpen, bool isResultWaiting);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.IsUpdateDue(string,bool,bool,bool,string,bool,bool).version_Ready'></a>
+
+`version_Ready` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The version that is ready, or null\.
+
+<a name='DiGi.Node.UI.Query.IsUpdateDue(string,bool,bool,bool,string,bool,bool).isWaiting'></a>
+
+`isWaiting` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the user chose to update when the jobs end\.
+
+<a name='DiGi.Node.UI.Query.IsUpdateDue(string,bool,bool,bool,string,bool,bool).isOccupied'></a>
+
+`isOccupied` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether a job runs, the speed is measured, a pairing runs or a question is open\.
+
+<a name='DiGi.Node.UI.Query.IsUpdateDue(string,bool,bool,bool,string,bool,bool).updateWhenIdle'></a>
+
+`updateWhenIdle` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+The setting\.
+
+<a name='DiGi.Node.UI.Query.IsUpdateDue(string,bool,bool,bool,string,bool,bool).version_Tried'></a>
+
+`version_Tried` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The version whose installation was started last\. It is not started by itself again, or a failing one would restart the tray without end\.
+
+<a name='DiGi.Node.UI.Query.IsUpdateDue(string,bool,bool,bool,string,bool,bool).isWindowOpen'></a>
+
+`isWindowOpen` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether a window of the tray is open\.
+
+<a name='DiGi.Node.UI.Query.IsUpdateDue(string,bool,bool,bool,string,bool,bool).isResultWaiting'></a>
+
+`isResultWaiting` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether a result still waits to be delivered\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when the update is installed now\.
+
 <a name='DiGi.Node.UI.Query.IsWindowsSupported(System.Version,bool,string)'></a>
 
 ## Query\.IsWindowsSupported\(Version, bool, string\) Method
@@ -2613,6 +2670,84 @@ The most bytes the result may take\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text itself when it fits, else its start; null without a text\.
+
+<a name='DiGi.Node.UI.Query.UpdateAnnouncementText(string,string,System.Nullable_System.DateTimeOffset_,System.DateTimeOffset)'></a>
+
+## Query\.UpdateAnnouncementText\(string, string, Nullable\<DateTimeOffset\>, DateTimeOffset\) Method
+
+Gets the sentence that announces the day from which this version gets no more jobs \(D91\)\.
+
+```csharp
+public static string? UpdateAnnouncementText(string? version, string? version_Next, System.Nullable<System.DateTimeOffset> nextAt, System.DateTimeOffset now);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.UpdateAnnouncementText(string,string,System.Nullable_System.DateTimeOffset_,System.DateTimeOffset).version'></a>
+
+`version` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The installed version\.
+
+<a name='DiGi.Node.UI.Query.UpdateAnnouncementText(string,string,System.Nullable_System.DateTimeOffset_,System.DateTimeOffset).version_Next'></a>
+
+`version_Next` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The next lowest version of the server, or null\.
+
+<a name='DiGi.Node.UI.Query.UpdateAnnouncementText(string,string,System.Nullable_System.DateTimeOffset_,System.DateTimeOffset).nextAt'></a>
+
+`nextAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The moment from which it counts, or null\.
+
+<a name='DiGi.Node.UI.Query.UpdateAnnouncementText(string,string,System.Nullable_System.DateTimeOffset_,System.DateTimeOffset).now'></a>
+
+`now` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+The current time, whose offset gives the day the user reads\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The sentence, or null when nothing is announced, this version is high enough, or the moment has passed: then the server itself says that an update is required\.
+
+<a name='DiGi.Node.UI.Query.UpdateText(string,bool,bool,bool)'></a>
+
+## Query\.UpdateText\(string, bool, bool, bool\) Method
+
+Gets what the banner says about an update that is downloaded and checked \(09 §5\)\.
+
+```csharp
+public static string? UpdateText(string? version, bool isWaiting, bool isInstalling, bool isRequired);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.UpdateText(string,bool,bool,bool).version'></a>
+
+`version` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The version that is ready, or null\.
+
+<a name='DiGi.Node.UI.Query.UpdateText(string,bool,bool,bool).isWaiting'></a>
+
+`isWaiting` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether it waits for the running jobs to end\.
+
+<a name='DiGi.Node.UI.Query.UpdateText(string,bool,bool,bool).isInstalling'></a>
+
+`isInstalling` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether it is being installed\.
+
+<a name='DiGi.Node.UI.Query.UpdateText(string,bool,bool,bool).isRequired'></a>
+
+`isRequired` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the server gives this version no more jobs\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text, or null when there is nothing to say\.
 
 <a name='DiGi.Node.UI.Query.VersionText(string,bool,System.Nullable_bool_)'></a>
 

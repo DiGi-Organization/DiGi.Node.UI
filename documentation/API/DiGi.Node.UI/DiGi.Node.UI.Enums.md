@@ -196,6 +196,35 @@ A downloaded update waits to be installed\.
 
 The Windows build is below the one the server needs for jobs\.
 
+<a name='DiGi.Node.UI.Enums.NodeUpdateChoice'></a>
+
+## NodeUpdateChoice Enum
+
+What the user chose when an update was asked for while a job runs \(09 §5\)\.
+
+```csharp
+public enum NodeUpdateChoice
+```
+### Fields
+
+<a name='DiGi.Node.UI.Enums.NodeUpdateChoice.Undefined'></a>
+
+`Undefined` 0
+
+Nothing was chosen: there is no update now\.
+
+<a name='DiGi.Node.UI.Enums.NodeUpdateChoice.Cancel'></a>
+
+`Cancel` 1
+
+The jobs are canceled and the update is installed\.
+
+<a name='DiGi.Node.UI.Enums.NodeUpdateChoice.WhenFinished'></a>
+
+`WhenFinished` 2
+
+No new job starts, and the update is installed when the running ones ended\.
+
 <a name='DiGi.Node.UI.Enums.NodeWorkerMessageType'></a>
 
 ## NodeWorkerMessageType Enum

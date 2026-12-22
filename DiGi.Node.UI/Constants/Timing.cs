@@ -286,5 +286,20 @@ namespace DiGi.Node.UI.Constants
         /// The longest pause after a look for an update that failed.
         /// </summary>
         public static readonly TimeSpan LongestUpdateRetry = TimeSpan.FromHours(1);
+
+        /// <summary>
+        /// How often the tray looks whether a ready update can be installed by itself.
+        /// </summary>
+        public static readonly TimeSpan UpdateLook = TimeSpan.FromSeconds(15);
+
+        /// <summary>
+        /// The longest time a machine takes no jobs for an update that is not ready, such as after a restart without the server.
+        /// </summary>
+        public static readonly TimeSpan UpdateWait = TimeSpan.FromMinutes(10);
+
+        /// <summary>
+        /// The longest time an update waits for the server to hear that this machine updates.
+        /// </summary>
+        public static readonly TimeSpan UpdateTell = TimeSpan.FromSeconds(5);
     }
 }

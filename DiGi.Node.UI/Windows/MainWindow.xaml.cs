@@ -55,6 +55,11 @@ namespace DiGi.Node.UI.Windows
         private string? path;
         private bool reported;
         private bool? sandboxOk;
+        private bool isUpdateInstalling;
+        private bool isUpdateWaiting;
+        private string? version_Next;
+        private DateTimeOffset? version_NextAt;
+        private string? version_Update;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MainWindow"/> class with the default settings and no settings file.
@@ -118,6 +123,16 @@ namespace DiGi.Node.UI.Windows
         public event EventHandler? PairingPageRequested;
 
         /// <summary>
+        /// Occurs when the user wants the ready update installed.
+        /// </summary>
+        public event EventHandler? UpdateRequested;
+
+        /// <summary>
+        /// Occurs when the user no longer wants to wait for the jobs with the update.
+        /// </summary>
+        public event EventHandler? UpdateWaitEndRequested;
+
+        /// <summary>
         /// Occurs when the user wants the diagnostics copied.
         /// </summary>
         public event EventHandler? CopyDiagnosticsRequested;
@@ -154,6 +169,7 @@ namespace DiGi.Node.UI.Windows
                     NodeTrayState.Paused => Query.StateText(NodeTrayState.Paused),
                     NodeTrayState.WindowsTooOld => Query.StateText(NodeTrayState.WindowsTooOld),
                     NodeTrayState.Busy => Query.StateText(nodeBusyReason),
+                    NodeTrayState.UpdateAvailable when NodeSessionState == NodeSessionState.Connected => "Update " + version_Update + " available",
                     NodeTrayState.Disconnected when NodeSessionState == NodeSessionState.Connected && IsSandboxFailed => "Sandbox check failed",
                     _ => Query.StateText(NodeSessionState)
                 };
@@ -168,7 +184,14 @@ namespace DiGi.Node.UI.Windows
         /// <summary>
         /// Gets the state of this machine as the tray icon shows it.
         /// </summary>
-        public NodeTrayState TrayState => Query.TrayState(NodeSessionState, nodeSettingOptions.Paused, IsWindowsTooOld, nodeBusyReason, isRunning, IsSandboxFailed);
+        public NodeTrayState TrayState
+        {
+            get
+            {
+                NodeTrayState result = Query.TrayState(NodeSessionState, nodeSettingOptions.Paused, IsWindowsTooOld, nodeBusyReason, isRunning, IsSandboxFailed);
+                return result == NodeTrayState.Available && version_Update is not null ? NodeTrayState.UpdateAvailable : result;
+            }
+        }
 
         /// <summary>
         /// Takes the settings to show and where to save them.
@@ -246,6 +269,34 @@ namespace DiGi.Node.UI.Windows
         {
             this.hasWorkerHost = hasWorkerHost;
             this.sandboxOk = sandboxOk;
+
+            RefreshState();
+        }
+
+        /// <summary>
+        /// Shows an update that is ready, waits for the jobs or is being installed (09 §5).
+        /// </summary>
+        /// <param name="version">The version that is ready, or null.</param>
+        /// <param name="isWaiting">Whether the update waits for the running jobs to end.</param>
+        /// <param name="isInstalling">Whether the update is being installed.</param>
+        public void SetUpdate(string? version, bool isWaiting, bool isInstalling)
+        {
+            version_Update = version;
+            isUpdateWaiting = isWaiting;
+            isUpdateInstalling = isInstalling;
+
+            RefreshState();
+        }
+
+        /// <summary>
+        /// Shows the day from which the server gives this version no more jobs (D91).
+        /// </summary>
+        /// <param name="version_Next">The next lowest version, or null.</param>
+        /// <param name="nextAt">The moment from which it counts, or null.</param>
+        public void SetNextMinimumVersion(string? version_Next, DateTimeOffset? nextAt)
+        {
+            this.version_Next = version_Next;
+            version_NextAt = nextAt;
 
             RefreshState();
         }
@@ -835,6 +886,15 @@ namespace DiGi.Node.UI.Windows
             };
             ShowChanged(TextBlock_Connection, text_Connection);
 
+            string? text_Update = Query.UpdateText(version_Update, isUpdateWaiting, isUpdateInstalling, nodeSessionState_Shown == NodeSessionState.UpdateRequired);
+            string? text_UpdateAnnouncement = nodeSessionState_Shown is NodeSessionState.UpdateRequired or NodeSessionState.NotPaired || isUpdateInstalling ? null : Query.UpdateAnnouncementText(version, version_Next, version_NextAt, DateTimeOffset.Now);
+            ShowChanged(TextBlock_Update, text_Update);
+            ShowChanged(TextBlock_UpdateAnnouncement, text_UpdateAnnouncement);
+            Button_Update.Visibility = version_Update is not null ? Visibility.Visible : Visibility.Collapsed;
+            Button_UpdateStopWaiting.Visibility = isUpdateWaiting ? Visibility.Visible : Visibility.Collapsed;
+            WrapPanel_Update.Visibility = !isUpdateInstalling && (version_Update is not null || isUpdateWaiting) ? Visibility.Visible : Visibility.Collapsed;
+            Border_Update.Visibility = text_Update is null && text_UpdateAnnouncement is null ? Visibility.Collapsed : Visibility.Visible;
+
             bool paired = nodeSessionState_Shown is not (NodeSessionState.NotPaired or NodeSessionState.Refused);
 
             ShowChanged(TextBlock_Activity, paired || nodeSettingOptions.Paused ? Query.ActivityText(nodeSettingOptions, nodeBusyReason, isRunning) : null);
@@ -865,6 +925,16 @@ namespace DiGi.Node.UI.Windows
             StackPanel_Connect.Visibility = connectable && !isPairing ? Visibility.Visible : Visibility.Collapsed;
             StackPanel_Pairing.Visibility = isPairing ? Visibility.Visible : Visibility.Collapsed;
             Button_Connect.Content = nodeSessionState_Shown == NodeSessionState.Refused ? "Connect _again" : "Conn_ect this machine to your DiGi account";
+        }
+
+        private void Button_Update_Click(object sender, RoutedEventArgs e)
+        {
+            UpdateRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void Button_UpdateStopWaiting_Click(object sender, RoutedEventArgs e)
+        {
+            UpdateWaitEndRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void Button_Measure_Click(object sender, RoutedEventArgs e)

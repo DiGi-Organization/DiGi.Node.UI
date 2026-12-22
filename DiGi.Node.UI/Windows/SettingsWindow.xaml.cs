@@ -80,7 +80,7 @@ namespace DiGi.Node.UI.Windows
                 [
                     (nameof(NodeSettingOptions.AcceptSharedJobs), "Allow shared jobs", noEffect),
                     (nameof(NodeSettingOptions.AutoApproveOwnScripts), "Run my own scripts without asking", noEffect),
-                    (nameof(NodeSettingOptions.UpdateWhenIdle), "Install updates when no job runs", noEffect)
+                    (nameof(NodeSettingOptions.UpdateWhenIdle), "Install updates when no job runs", "Only while this window and the main window are closed.")
                 ]),
                 ("Notifications and logs",
                 [

@@ -24,9 +24,15 @@ namespace DiGi.Node.UI.Classes
         private readonly HttpClient httpClient;
         private readonly Lock @lock = new();
         private readonly NodeReleaseClient nodeReleaseClient;
+        private readonly SemaphoreSlim semaphoreSlim = new(1);
         private readonly List<PackageKey> packageKeys;
         private readonly IVelopackLocator velopackLocator;
         private readonly string version_Installed;
+        private CancellationTokenSource? cancellationTokenSource_Check;
+        private bool isInstalling;
+        private bool isUpToDate;
+        private NodeSignedContent? nodeSignedContent_Ready;
+        private VelopackAsset? velopackAsset_Ready;
         private string? version_Ready;
         private string? version_Requested;
         private TaskCompletionSource taskCompletionSource_Request = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -50,9 +56,28 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Raised on a background thread when a version is ready.
+        /// Raised on a background thread when a version is ready or no longer is.
         /// </summary>
         public event EventHandler? Changed;
+
+        /// <summary>
+        /// Gets the installed version.
+        /// </summary>
+        public string InstalledVersion => version_Installed;
+
+        /// <summary>
+        /// Gets a value indicating whether the last look reached the server and found nothing newer than what is installed.
+        /// </summary>
+        public bool IsUpToDate
+        {
+            get
+            {
+                lock (@lock)
+                {
+                    return isUpToDate;
+                }
+            }
+        }
 
         /// <summary>
         /// Gets the version that is downloaded and checked, or null when there is none.
@@ -72,6 +97,7 @@ namespace DiGi.Node.UI.Classes
         public void Dispose()
         {
             httpClient.Dispose();
+            semaphoreSlim.Dispose();
         }
 
         /// <summary>
@@ -81,22 +107,85 @@ namespace DiGi.Node.UI.Classes
         /// <returns>True when there is nothing more to do now; false when it should be tried again soon.</returns>
         public async Task<bool> CheckAsync(CancellationToken cancellationToken = default)
         {
+            await semaphoreSlim.WaitAsync(cancellationToken).ConfigureAwait(false);
+            using CancellationTokenSource cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            try
+            {
+                lock (@lock)
+                {
+                    if (isInstalling)
+                    {
+                        return true;
+                    }
+
+                    cancellationTokenSource_Check = cancellationTokenSource;
+                }
+
+                return await LookAsync(cancellationTokenSource.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && cancellationTokenSource.IsCancellationRequested)
+            {
+                // An installation is on its way.
+                return true;
+            }
+            finally
+            {
+                lock (@lock)
+                {
+                    cancellationTokenSource_Check = null;
+                }
+
+                semaphoreSlim.Release();
+            }
+        }
+
+        /// <summary>
+        /// Checks the ready update once more, signature, version and files, and starts its installation. The program that installs it waits up to 60 seconds for this one to end, so the caller ends the tray at once.
+        /// </summary>
+        /// <param name="isSilent">Whether nothing is shown meanwhile, because nobody asked for it.</param>
+        /// <param name="arguments">The arguments of the new version when it starts.</param>
+        /// <param name="cancellationToken">The token that cancels the check.</param>
+        /// <returns>True when the installation was started. False when the update is no longer right; it is thrown away and fetched again.</returns>
+        public async Task<bool> InstallAsync(bool isSilent, string[] arguments, CancellationToken cancellationToken = default)
+        {
+            return await VerifiedAsync(velopackAsset =>
+            {
+                UpdateExe.Apply(velopackLocator, velopackAsset, isSilent, (uint)Environment.ProcessId, true, arguments);
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Information, "{Type}: version {Version} is being installed", nameof(NodeUpdater), velopackAsset.Version.ToNormalizedString());
+            }, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Checks the ready update once more without installing it, before any job is stopped for it.
+        /// </summary>
+        /// <param name="cancellationToken">The token that cancels the check.</param>
+        /// <returns>True when it can be installed.</returns>
+        public Task<bool> VerifyAsync(CancellationToken cancellationToken = default)
+        {
+            return VerifiedAsync(null, cancellationToken);
+        }
+
+        private async Task<bool> LookAsync(CancellationToken cancellationToken)
+        {
             try
             {
                 string? text = await nodeReleaseClient.IndexAsync(cancellationToken).ConfigureAwait(false);
                 if (text is null)
                 {
+                    SetUpToDate();
+
                     // No release yet, unless the server has just said that there is one.
                     return !IsBehind(null);
                 }
 
-                if (JsonNode.Parse(text) is not JsonObject jsonObject || !new NodeSignedContent(jsonObject).TryGetSignedContent(SignaturePurpose.Release, packageKeys, out NodeReleaseIndex? nodeReleaseIndex))
+                if (JsonNode.Parse(text) is not JsonObject jsonObject || new NodeSignedContent(jsonObject) is not NodeSignedContent nodeSignedContent || !nodeSignedContent.TryGetSignedContent(SignaturePurpose.Release, packageKeys, out NodeReleaseIndex? nodeReleaseIndex))
                 {
                     return Refused("The signature of the index is not valid, or its key is not trusted");
                 }
 
                 if (string.Equals(nodeReleaseIndex!.Version, version_Installed, StringComparison.Ordinal))
                 {
+                    SetUpToDate();
                     return !IsBehind(nodeReleaseIndex.Version);
                 }
 
@@ -111,9 +200,12 @@ namespace DiGi.Node.UI.Classes
                     return !IsBehind(version);
                 }
 
-                await DownloadAsync(nodeReleaseIndex, cancellationToken).ConfigureAwait(false);
+                VelopackAsset velopackAsset = await DownloadAsync(nodeReleaseIndex, cancellationToken).ConfigureAwait(false);
                 lock (@lock)
                 {
+                    isUpToDate = false;
+                    nodeSignedContent_Ready = nodeSignedContent;
+                    velopackAsset_Ready = velopackAsset;
                     version_Ready = nodeReleaseIndex.Version;
                 }
 
@@ -209,7 +301,7 @@ namespace DiGi.Node.UI.Classes
             return false;
         }
 
-        private async Task DownloadAsync(NodeReleaseIndex nodeReleaseIndex, CancellationToken cancellationToken)
+        private async Task<VelopackAsset> DownloadAsync(NodeReleaseIndex nodeReleaseIndex, CancellationToken cancellationToken)
         {
             NodeUpdateManager nodeUpdateManager = new(new NodeUpdateSource(nodeReleaseClient, nodeReleaseIndex), nodeReleaseIndex, velopackLocator);
             UpdateInfo updateInfo = await nodeUpdateManager.CheckForUpdatesAsync().ConfigureAwait(false) ?? throw new InvalidDataException("The feed holds no newer version.");
@@ -220,7 +312,7 @@ namespace DiGi.Node.UI.Classes
             {
                 if (await Query.ReleasePackageRejectionMessageAsync(path, nodeReleaseIndex.Files, cancellationToken).ConfigureAwait(false) is not string message)
                 {
-                    return;
+                    return updateInfo.TargetFullRelease;
                 }
 
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Type}: the package on this computer is downloaded again ({Message})", nameof(NodeUpdater), message);
@@ -232,6 +324,82 @@ namespace DiGi.Node.UI.Classes
 
             Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Information, "{Type}: version {Version} is downloaded ({Deltas} deltas)", nameof(NodeUpdater), nodeReleaseIndex.Version!, updateInfo.DeltasToTarget.Length);
             await nodeUpdateManager.DownloadUpdatesAsync(updateInfo, null, cancellationToken).ConfigureAwait(false);
+            return updateInfo.TargetFullRelease;
+        }
+
+        private void SetUpToDate()
+        {
+            lock (@lock)
+            {
+                isUpToDate = version_Ready is null;
+            }
+        }
+
+        // Runs the action only for an update that is right, with no look for a newer one beside it.
+        private async Task<bool> VerifiedAsync(Action<VelopackAsset>? action, CancellationToken cancellationToken)
+        {
+            lock (@lock)
+            {
+                isInstalling = true;
+                cancellationTokenSource_Check?.Cancel();
+            }
+
+            bool isStarted = false;
+            await semaphoreSlim.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                VelopackAsset? velopackAsset;
+                NodeSignedContent? nodeSignedContent;
+                lock (@lock)
+                {
+                    velopackAsset = velopackAsset_Ready;
+                    nodeSignedContent = nodeSignedContent_Ready;
+                }
+
+                if (velopackAsset is null)
+                {
+                    return false;
+                }
+
+                string path = Path.Combine(velopackLocator.PackagesDir!, velopackAsset.FileName);
+                string? message = nodeSignedContent.TryGetSignedContent(SignaturePurpose.Release, packageKeys, out NodeReleaseIndex? nodeReleaseIndex)
+                    ? nodeReleaseIndex.RejectionMessage(version_Installed) ?? await Query.ReleasePackageRejectionMessageAsync(path, nodeReleaseIndex!.Files, cancellationToken).ConfigureAwait(false)
+                    : "The signature of the index is not valid";
+                if (message is null)
+                {
+                    action?.Invoke(velopackAsset);
+                    isStarted = action is not null;
+                    return true;
+                }
+
+                Refused(message);
+                lock (@lock)
+                {
+                    version_Ready = null;
+                    velopackAsset_Ready = null;
+                    nodeSignedContent_Ready = null;
+
+                    // The next look removes the file and loads it again.
+                    taskCompletionSource_Request.TrySetResult();
+                }
+
+                Changed?.Invoke(this, EventArgs.Empty);
+                return false;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
+            {
+                Serilog.Modify.Log(exception, "{Type}: the installation could not be started", nameof(NodeUpdater));
+                return false;
+            }
+            finally
+            {
+                lock (@lock)
+                {
+                    isInstalling = isStarted;
+                }
+
+                semaphoreSlim.Release();
+            }
         }
 
         // The server named a version that its index does not hold yet: the files of a release may arrive one after the other.

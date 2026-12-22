@@ -1589,6 +1589,45 @@ public static readonly TimeSpan UpdateCheck;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.UpdateLook'></a>
+
+## Timing\.UpdateLook Field
+
+How often the tray looks whether a ready update can be installed by itself\.
+
+```csharp
+public static readonly TimeSpan UpdateLook;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.UpdateTell'></a>
+
+## Timing\.UpdateTell Field
+
+The longest time an update waits for the server to hear that this machine updates\.
+
+```csharp
+public static readonly TimeSpan UpdateTell;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.UpdateWait'></a>
+
+## Timing\.UpdateWait Field
+
+The longest time a machine takes no jobs for an update that is not ready, such as after a restart without the server\.
+
+```csharp
+public static readonly TimeSpan UpdateWait;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.WindowsUpdateAge'></a>
 
 ## Timing\.WindowsUpdateAge Field

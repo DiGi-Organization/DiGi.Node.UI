@@ -44,6 +44,9 @@ namespace DiGi.Node.UI.Classes
 
         private bool isUpdateRequired;
 
+        // Set once the tray installs an update; completed by the first answer to a heartbeat that says so.
+        private TaskCompletionSource? taskCompletionSource_Updating;
+
         private string? minimumVersion;
 
         private NodeBusyReason nodeBusyReason;
@@ -237,6 +240,33 @@ namespace DiGi.Node.UI.Classes
             }
         }
 
+        /// <summary>
+        /// Tells the server that this machine installs an update, so that it shows as busy and is offered nothing.
+        /// </summary>
+        /// <param name="timeout">The longest time to wait for the answer; the update goes on without it.</param>
+        /// <param name="cancellationToken">The token that cancels the wait.</param>
+        /// <returns>True when the server answered.</returns>
+        public async Task<bool> TellUpdatingAsync(TimeSpan timeout, CancellationToken cancellationToken = default)
+        {
+            Task task;
+            lock (@lock)
+            {
+                taskCompletionSource_Updating ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
+                task = taskCompletionSource_Updating.Task;
+            }
+
+            Signal();
+            try
+            {
+                await task.WaitAsync(timeout, timeProvider ?? TimeProvider.System, cancellationToken).ConfigureAwait(false);
+                return true;
+            }
+            catch (TimeoutException)
+            {
+                return false;
+            }
+        }
+
         // The pause after a heartbeat that did not get through: doubled with every failure in a row, with jitter, and never
         // shorter than the server asked for.
         private TimeSpan Backoff(TimeSpan? retryAfter, out TimeSpan hold)
@@ -331,6 +361,11 @@ namespace DiGi.Node.UI.Classes
             bool changed;
             lock (@lock)
             {
+                if (taskCompletionSource_Updating is not null)
+                {
+                    result = (NodeState.Updating, NodeBusyReason.Undefined);
+                }
+
                 changed = result != (nodeState, nodeBusyReason);
                 (nodeState, nodeBusyReason) = result;
             }
@@ -472,6 +507,11 @@ namespace DiGi.Node.UI.Classes
                     nodeHeartbeatResult = nodeHeartbeatResult_Answer;
                     isUpdateRequired = nodeHeartbeatResult_Answer.Code == DiGi.Node.Constants.NodeErrorCode.UpdateRequired;
                     minimumVersion = isUpdateRequired ? nodeHeartbeatResult_Answer.MinimumVersion : null;
+
+                    if (activity.NodeState == NodeState.Updating)
+                    {
+                        taskCompletionSource_Updating?.TrySetResult();
+                    }
                 }
 
                 if (nodeJobManager is not null)

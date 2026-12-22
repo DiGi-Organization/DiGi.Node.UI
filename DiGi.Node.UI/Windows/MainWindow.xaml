@@ -48,6 +48,18 @@
                     </TextBlock>
                 </Border>
 
+                <!-- An update that is ready or announced (09 §5) -->
+                <Border x:Name="Border_Update" Margin="0,12,0,0" Padding="8" BorderThickness="1" BorderBrush="#B45309" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="TextBlock_Update" FontWeight="SemiBold" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock x:Name="TextBlock_UpdateAnnouncement" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <WrapPanel x:Name="WrapPanel_Update" Margin="0,8,0,0" HorizontalAlignment="Right">
+                            <Button x:Name="Button_UpdateStopWaiting" Margin="0,0,8,0" Padding="12,2" Content="Take _jobs again" Click="Button_UpdateStopWaiting_Click" />
+                            <Button x:Name="Button_Update" Padding="12,2" Content="Update and res_tart" Click="Button_Update_Click" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
                 <!-- What the connection needs from the user -->
                 <TextBlock x:Name="TextBlock_Connection" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
 

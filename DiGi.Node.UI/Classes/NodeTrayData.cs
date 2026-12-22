@@ -16,16 +16,26 @@ namespace DiGi.Node.UI.Classes
         [JsonInclude, JsonPropertyName(nameof(ProblemReportAddress))]
         private readonly string? problemReportAddress;
 
+        [JsonInclude, JsonPropertyName(nameof(TriedUpdateVersion))]
+        private readonly string? triedUpdateVersion;
+
+        [JsonInclude, JsonPropertyName(nameof(WaitingUpdateVersion))]
+        private readonly string? waitingUpdateVersion;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="NodeTrayData"/> class.
         /// </summary>
         /// <param name="isBudgetNoticeClosed">Whether the user closed the notice that says what the machine gives.</param>
         /// <param name="problemReportAddress">Where problems are reported, as the server last said, or null.</param>
-        public NodeTrayData(bool isBudgetNoticeClosed, string? problemReportAddress)
+        /// <param name="waitingUpdateVersion">The version the user chose to install when the jobs end, or null.</param>
+        /// <param name="triedUpdateVersion">The version whose installation was started last, or null.</param>
+        public NodeTrayData(bool isBudgetNoticeClosed, string? problemReportAddress, string? waitingUpdateVersion = null, string? triedUpdateVersion = null)
             : base()
         {
             this.isBudgetNoticeClosed = isBudgetNoticeClosed;
             this.problemReportAddress = problemReportAddress;
+            this.waitingUpdateVersion = waitingUpdateVersion;
+            this.triedUpdateVersion = triedUpdateVersion;
         }
 
         /// <summary>
@@ -39,6 +49,8 @@ namespace DiGi.Node.UI.Classes
             {
                 isBudgetNoticeClosed = nodeTrayData.isBudgetNoticeClosed;
                 problemReportAddress = nodeTrayData.problemReportAddress;
+                waitingUpdateVersion = nodeTrayData.waitingUpdateVersion;
+                triedUpdateVersion = nodeTrayData.triedUpdateVersion;
             }
         }
 
@@ -62,5 +74,17 @@ namespace DiGi.Node.UI.Classes
         /// </summary>
         [JsonIgnore]
         public string? ProblemReportAddress => problemReportAddress;
+
+        /// <summary>
+        /// Gets the version whose installation was started last, or null. It is not started by itself again.
+        /// </summary>
+        [JsonIgnore]
+        public string? TriedUpdateVersion => triedUpdateVersion;
+
+        /// <summary>
+        /// Gets the version the user chose to install when the jobs end, or null. Kept over a restart of the tray.
+        /// </summary>
+        [JsonIgnore]
+        public string? WaitingUpdateVersion => waitingUpdateVersion;
     }
 }
