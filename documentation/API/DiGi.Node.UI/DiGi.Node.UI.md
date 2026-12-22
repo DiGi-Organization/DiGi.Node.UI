@@ -1036,6 +1036,29 @@ The text to write as UTF\-8 without a byte order mark; null is unusable\.
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the file was written; false when [path](DiGi.Node.UI.md#DiGi.Node.UI.Modify.WriteAllTextAtomically(string,string).path 'DiGi\.Node\.UI\.Modify\.WriteAllTextAtomically\(string, string\)\.path') is null or white space, [text](DiGi.Node.UI.md#DiGi.Node.UI.Modify.WriteAllTextAtomically(string,string).text 'DiGi\.Node\.UI\.Modify\.WriteAllTextAtomically\(string, string\)\.text') is null, or an IOException or UnauthorizedAccessException occurred\.
 
+<a name='DiGi.Node.UI.Program'></a>
+
+## Program Class
+
+The entry point of DiGi Node\.
+
+```csharp
+public static class Program
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Program
+### Methods
+
+<a name='DiGi.Node.UI.Program.Main()'></a>
+
+## Program\.Main\(\) Method
+
+Lets the installer do its part, then runs the tray\. The installer starts the program with arguments of its own at an install, an update and an uninstall, and expects it to end without a window; the call below does not return then\.
+
+```csharp
+public static void Main();
+```
+
 <a name='DiGi.Node.UI.Query'></a>
 
 ## Query Class

@@ -13,6 +13,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Resources\DiGi.Node.ico</ApplicationIcon>
+    <!-- Velopack has to run before anything of WPF. -->
+    <StartupObject>DiGi.Node.UI.Program</StartupObject>
   </PropertyGroup>
 
   <!-- WPF host: MessageBox and OpenFileDialog mean the WPF/Microsoft.Win32 types; a file using Windows Forms imports it itself -->
@@ -23,6 +25,8 @@
   <!-- DiGi.Serilog is referenced by HintPath, which drops its package: it is declared here. -->
   <ItemGroup>
     <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <!-- The same version as vpk in DiGi.Maintenance/.config/dotnet-tools.json. -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
   <ItemGroup>
@@ -54,6 +58,14 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="DiGi.Node.UI.xUnit" />
+  </ItemGroup>
+
+  <!-- Only DiGi.Maintenance/Scripts/PackNode.ps1 -Trial sets this: a build that trusts a trial key and no release key. No build made any other way has the code. -->
+  <PropertyGroup Condition="'$(NodeTrialKey)' != ''">
+    <DefineConstants>$(DefineConstants);NODE_TRIAL</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(NodeTrialKey)' != ''">
+    <AssemblyMetadata Include="NodeTrialKey" Value="$(NodeTrialKey)" />
   </ItemGroup>
 
 </Project>
