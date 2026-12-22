@@ -222,6 +222,19 @@ public MainWindow();
 ```
 ### Properties
 
+<a name='DiGi.Node.UI.Windows.MainWindow.IsSandboxFailed'></a>
+
+## MainWindow\.IsSandboxFailed Property
+
+Gets whether the check of the sandbox failed, so no job runs on this machine\.
+
+```csharp
+public bool IsSandboxFailed { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
 <a name='DiGi.Node.UI.Windows.MainWindow.NodeSessionState'></a>
 
 ## MainWindow\.NodeSessionState Property
@@ -820,6 +833,19 @@ Occurs when the user wants the pairing page opened again\.
 
 ```csharp
 public event EventHandler? PairingPageRequested;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Windows.MainWindow.RemoveRequested'></a>
+
+## MainWindow\.RemoveRequested Event
+
+Occurs when the user asks to remove this machine from the account\.
+
+```csharp
+public event EventHandler? RemoveRequested;
 ```
 
 #### Event Type

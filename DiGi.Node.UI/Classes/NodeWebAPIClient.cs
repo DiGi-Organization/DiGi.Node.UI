@@ -205,6 +205,17 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Removes this machine from the account; it needs no session, only a challenge signed by the node key (04 §2.6).
+        /// </summary>
+        /// <param name="nodeSelfRemoveRequest">The machine, the challenge and its signature.</param>
+        /// <param name="cancellationToken">The token that cancels the request; only a requested cancellation is thrown.</param>
+        /// <returns>The answer of the server.</returns>
+        public Task<NodeWebAPIResult<NodeIdResult>> SelfRemoveAsync(NodeSelfRemoveRequest? nodeSelfRemoveRequest, CancellationToken cancellationToken = default)
+        {
+            return SendAsync(RouteName.SelfRemove, Body(nodeSelfRemoveRequest), null, x => new NodeIdResult(x), timeout ?? Timing.Request, AnswerBytes, cancellationToken);
+        }
+
+        /// <summary>
         /// Opens a session with a signed challenge (<c>node/session</c>).
         /// </summary>
         /// <param name="nodeSessionRequest">The machine, the challenge and the signature.</param>

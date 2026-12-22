@@ -87,6 +87,11 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Gets or sets whether this machine holds a job. While it does, a failed request is tried again within a minute, so the job does not wait out the long idle backoff.
+        /// </summary>
+        public bool IsJobHeld { get; set; }
+
+        /// <summary>
         /// Gets a value indicating whether the key of this machine is due for rotation: a rotation is not finished, the key is 29 days old or its age is unknown.
         /// </summary>
         public bool IsKeyRotationDue => Create.NodeIdentity(identityPath) is NodeIdentity nodeIdentity && IsPaired(nodeIdentity) && IsDue(nodeIdentity);
@@ -308,7 +313,7 @@ namespace DiGi.Node.UI.Classes
                 failures++;
 
                 // Shortened by up to a fifth, so that machines that lost the server together do not come back together.
-                TimeSpan delay = Query.RetryDelay(failures, Timing.FirstRetry, Timing.LongestRetry) * (1 - (0.2 * Random.Shared.NextDouble()));
+                TimeSpan delay = Query.RetryDelay(failures, IsJobHeld ? Timing.FirstHeldRetry : Timing.FirstRetry, IsJobHeld ? Timing.LongestHeldRetry : Timing.LongestRetry) * (1 - (0.2 * Random.Shared.NextDouble()));
                 if (nodeWebAPIResult.RetryAfter is TimeSpan retryAfter && retryAfter > delay)
                 {
                     delay = retryAfter < Timing.LongestRetryAfter ? retryAfter : Timing.LongestRetryAfter;

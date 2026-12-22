@@ -26,6 +26,11 @@ namespace DiGi.Node.UI.Interfaces
         string? WorkerVersion { get; }
 
         /// <summary>
+        /// Deletes the sandbox profiles (DiGi.Node.Worker.*) that workers of an earlier run left behind. Called once, before any worker starts (08 §8).
+        /// </summary>
+        void DeleteLeftoverProfiles();
+
+        /// <summary>
         /// Gets the package of a claimed job ready to run: downloaded, verified and unpacked.
         /// </summary>
         /// <param name="nodeJobClaimResult">The claimed job.</param>

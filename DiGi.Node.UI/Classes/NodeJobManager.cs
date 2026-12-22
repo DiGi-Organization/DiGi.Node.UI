@@ -349,6 +349,7 @@ namespace DiGi.Node.UI.Classes
             cancellationTokenSource.Cancel();
             nodeOutboxSender.Dispose();
             semaphoreSlim.Dispose();
+            nodeJobChannel.IsJobHeld = false;
             GC.SuppressFinalize(this);
         }
 
@@ -519,6 +520,16 @@ namespace DiGi.Node.UI.Classes
                 if (!isRecovered)
                 {
                     nodeJobStore.Clean();
+
+                    try
+                    {
+                        nodeWorkerHost?.DeleteLeftoverProfiles();
+                    }
+                    catch (Exception exception)
+                    {
+                        Serilog.Modify.Log(exception, "{Type}: the leftover sandbox profiles could not be deleted", nameof(NodeJobManager));
+                    }
+
                     isRecovered = true;
                 }
 
@@ -951,6 +962,7 @@ namespace DiGi.Node.UI.Classes
                 (NodeState nodeState, _) = Query.NodeActivity(nodeSettingOptions, onBattery, idleTime, availableMemoryMiB, nodeBudget);
                 wantsClaim = isJobAvailable && sandboxOk && nodeState == NodeState.Idle && !IsFull(nodeSettingOptions);
                 needsTurn = supervisors.Count > 0 || nodeJournalEntries_Resumable.Count > 0 || wantsClaim;
+                nodeJobChannel.IsJobHeld = supervisors.Count > 0 || nodeJournalEntries_Resumable.Count > 0;
             }
 
             if (nodeRunTurn.IsHeld)

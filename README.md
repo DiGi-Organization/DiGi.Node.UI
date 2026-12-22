@@ -1,6 +1,10 @@
 # DiGi.Node.UI
 
-The Windows tray application of DiGi Node: it connects a computer to a DiGi account and runs calculation jobs on it, within a budget the person at the machine sets.
+The Windows tray application of DiGi Node: it connects a computer to a DiGi account and will run calculation jobs on it, within a budget the person at the machine sets.
+
+**This version runs no jobs yet**: the part that runs them (the worker and its sandbox) is [DiGi.Node#8](https://github.com/DiGi-Organization/DiGi.Node/issues/8). There is no installer yet.
+
+Starting the program adds it to the programs that start with Windows (`HKCU\...\Run`); **Start with Windows** in the window switches that off. It sends nothing until the machine is connected to an account.
 
 Design: [08 - Tray Application](https://github.com/DiGi-Organization/DiGi.Node/blob/0.1.0/documentation/08%20-%20Tray%20Application.md) in DiGi.Node.
 

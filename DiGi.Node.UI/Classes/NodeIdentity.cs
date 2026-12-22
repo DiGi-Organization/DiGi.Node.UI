@@ -26,6 +26,9 @@ namespace DiGi.Node.UI.Classes
         [JsonInclude, JsonPropertyName(nameof(KeyCreatedAt))]
         private readonly DateTimeOffset? keyCreatedAt;
 
+        [JsonInclude, JsonPropertyName(nameof(PairingKeyName))]
+        private readonly string? pairingKeyName;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="NodeIdentity"/> class.
         /// </summary>
@@ -34,7 +37,8 @@ namespace DiGi.Node.UI.Classes
         /// <param name="keyKind">Where the node key is kept.</param>
         /// <param name="pendingKeyName">The name of the new key while a key rotation is not yet confirmed, or null when no rotation is running.</param>
         /// <param name="keyCreatedAt">When the current node key was created, used to rotate it in time, or null when unknown.</param>
-        public NodeIdentity(Guid? nodeId, string? keyName, NodeKeyKind keyKind, string? pendingKeyName, DateTimeOffset? keyCreatedAt)
+        /// <param name="pairingKeyName">The name of the key of a pairing that is not yet approved, while the identity of the earlier pairing is kept, or null.</param>
+        public NodeIdentity(Guid? nodeId, string? keyName, NodeKeyKind keyKind, string? pendingKeyName, DateTimeOffset? keyCreatedAt, string? pairingKeyName = null)
             : base()
         {
             this.nodeId = nodeId;
@@ -42,6 +46,7 @@ namespace DiGi.Node.UI.Classes
             this.keyKind = keyKind;
             this.pendingKeyName = pendingKeyName;
             this.keyCreatedAt = keyCreatedAt;
+            this.pairingKeyName = pairingKeyName;
         }
 
         /// <summary>
@@ -58,6 +63,7 @@ namespace DiGi.Node.UI.Classes
                 keyKind = nodeIdentity.keyKind;
                 pendingKeyName = nodeIdentity.pendingKeyName;
                 keyCreatedAt = nodeIdentity.keyCreatedAt;
+                pairingKeyName = nodeIdentity.pairingKeyName;
             }
         }
 
@@ -99,5 +105,11 @@ namespace DiGi.Node.UI.Classes
         /// </summary>
         [JsonIgnore]
         public DateTimeOffset? KeyCreatedAt => keyCreatedAt;
+
+        /// <summary>
+        /// Gets the name of the key of a pairing that is not yet approved, while the identity of the earlier pairing is kept, or null.
+        /// </summary>
+        [JsonIgnore]
+        public string? PairingKeyName => pairingKeyName;
     }
 }

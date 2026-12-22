@@ -126,7 +126,8 @@
                                     </ContextMenu>
                                 </Button.ContextMenu>
                             </Button>
-                            <Button x:Name="Button_AboutData" Margin="0,6,0,0" Padding="12,2" Content="A_bout this machine's data" Click="Button_AboutData_Click" />
+                            <Button x:Name="Button_AboutData" Margin="0,6,8,0" Padding="12,2" Content="A_bout this machine's data" Click="Button_AboutData_Click" />
+                            <Button x:Name="Button_Remove" Margin="0,6,0,0" Padding="12,2" Content="Remo_ve this machine…" Visibility="Collapsed" Click="Button_Remove_Click" />
                         </WrapPanel>
                     </StackPanel>
                 </GroupBox>

@@ -277,6 +277,23 @@ public static class Modify
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Modify
 ### Methods
 
+<a name='DiGi.Node.UI.Modify.DiscardJobData(string)'></a>
+
+## Modify\.DiscardJobData\(string\) Method
+
+Gives up what this computer still holds for jobs, after it was paired as another machine: the new one must not report, resume or show the jobs of the old\. Unconfirmed ends go to the refused ones, which are kept for some days\.
+
+```csharp
+public static void DiscardJobData(string? dataDirectory);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.DiscardJobData(string).dataDirectory'></a>
+
+`dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The data folder of the tray, or null\.
+
 <a name='DiGi.Node.UI.Modify.SetStartWithWindows(bool,string,string,string)'></a>
 
 ## Modify\.SetStartWithWindows\(bool, string, string, string\) Method
@@ -541,7 +558,7 @@ true when the file was written\.
 
 Writes the text to the file atomically, so that a power cut at any moment leaves either the old file or the new one, never a broken one\.
 
-The text is written as UTF-8 without a byte order mark to the temporary file [path](DiGi.Node.UI.md#DiGi.Node.UI.Modify.WriteAllTextAtomically(string,string).path 'DiGi\.Node\.UI\.Modify\.WriteAllTextAtomically\(string, string\)\.path') + ".tmp", flushed to the disk and closed; the temporary file then replaces the target file when it exists, or takes its place when it does not. The parent directory of [path](DiGi.Node.UI.md#DiGi.Node.UI.Modify.WriteAllTextAtomically(string,string).path 'DiGi\.Node\.UI\.Modify\.WriteAllTextAtomically\(string, string\)\.path') is created when missing.
+The text is written as UTF-8 without a byte order mark to the temporary file [path](DiGi.Node.UI.md#DiGi.Node.UI.Modify.WriteAllTextAtomically(string,string).path 'DiGi\.Node\.UI\.Modify\.WriteAllTextAtomically\(string, string\)\.path') + ".tmp", flushed to the disk and closed; the temporary file is then renamed over the target file in one step. The parent directory of [path](DiGi.Node.UI.md#DiGi.Node.UI.Modify.WriteAllTextAtomically(string,string).path 'DiGi\.Node\.UI\.Modify\.WriteAllTextAtomically\(string, string\)\.path') is created when missing.
 
 ```csharp
 public static bool WriteAllTextAtomically(string? path, string? text);
@@ -750,6 +767,33 @@ The time now\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text, empty when the time is unknown\.
+
+<a name='DiGi.Node.UI.Query.FileText(string,int)'></a>
+
+## Query\.FileText\(string, int\) Method
+
+Reads a file of the data folder, waiting for a program that holds it for a moment, such as a backup or an antivirus scan: a file that is held is not a damaged one\.
+
+```csharp
+public static string? FileText(string? path, int attempts=20);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.FileText(string,int).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The file\.
+
+<a name='DiGi.Node.UI.Query.FileText(string,int).attempts'></a>
+
+`attempts` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+How often it is tried, 100 ms apart\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text, or null when the file does not exist or could not be read\.
 
 <a name='DiGi.Node.UI.Query.HeartbeatTiming(DiGi.Node.Enums.NodeState,DiGi.Node.Enums.NodeBusyReason,int,int)'></a>
 
@@ -1616,46 +1660,52 @@ Whether the user paused the machine\.
 [NodeTrayState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeTrayState 'DiGi\.Node\.UI\.Enums\.NodeTrayState')  
 The state to show\.
 
-<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool)'></a>
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool,bool)'></a>
 
-## Query\.TrayState\(NodeSessionState, bool, bool, NodeBusyReason, bool\) Method
+## Query\.TrayState\(NodeSessionState, bool, bool, NodeBusyReason, bool, bool\) Method
 
 Gets the state of this machine from the state of its connection and what a connected machine says about itself\. A machine that would show as available shows an old Windows first, and then that it is busy or runs a job\.
 
 ```csharp
-public static DiGi.Node.UI.Enums.NodeTrayState TrayState(DiGi.Node.UI.Enums.NodeSessionState nodeSessionState, bool paused, bool isWindowsTooOld, DiGi.Node.Enums.NodeBusyReason nodeBusyReason, bool isRunning=false);
+public static DiGi.Node.UI.Enums.NodeTrayState TrayState(DiGi.Node.UI.Enums.NodeSessionState nodeSessionState, bool paused, bool isWindowsTooOld, DiGi.Node.Enums.NodeBusyReason nodeBusyReason, bool isRunning=false, bool isSandboxFailed=false);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool).nodeSessionState'></a>
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool,bool).nodeSessionState'></a>
 
 `nodeSessionState` [NodeSessionState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState 'DiGi\.Node\.UI\.Enums\.NodeSessionState')
 
 The state of the connection\.
 
-<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool).paused'></a>
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool,bool).paused'></a>
 
 `paused` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the user paused the machine\.
 
-<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool).isWindowsTooOld'></a>
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool,bool).isWindowsTooOld'></a>
 
 `isWindowsTooOld` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the Windows build is below the one the server needs\.
 
-<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool).nodeBusyReason'></a>
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool,bool).nodeBusyReason'></a>
 
 `nodeBusyReason` [DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
 
 The reason the machine is busy, or Undefined when it is not\.
 
-<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool).isRunning'></a>
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool,bool).isRunning'></a>
 
 `isRunning` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether a job runs now\.
+
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool,bool).isSandboxFailed'></a>
+
+`isSandboxFailed` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the check of the sandbox failed, so no job runs\.
 
 #### Returns
 [NodeTrayState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeTrayState 'DiGi\.Node\.UI\.Enums\.NodeTrayState')  

@@ -71,6 +71,12 @@ namespace DiGi.Node.UI.Classes
 
             NodeIdentity? nodeIdentity_Previous = Create.NodeIdentity(identityPath);
 
+            // The key of a pairing that never finished is of no use anymore.
+            if (nodeIdentity_Previous?.PairingKeyName is string keyName_Unfinished)
+            {
+                nodeKeyStore.Delete(keyName_Unfinished);
+            }
+
             string keyName = string.Format(CultureInfo.InvariantCulture, "{0}{1:D}-1", KeyName.Prefix, Guid.NewGuid());
 
             INodeKey? nodeKey = nodeKeyStore.Create(keyName);
@@ -84,8 +90,13 @@ namespace DiGi.Node.UI.Classes
             {
                 DateTimeOffset keyCreatedAt = Now();
 
-                // Named on disk before the server learns the key (04 §2, 08 §5).
-                if (!new NodeIdentity(null, keyName, nodeKey.KeyKind, null, keyCreatedAt).Write(identityPath))
+                // Named on disk before the server learns the key (04 §2, 08 §5). A machine that was paired keeps its identity
+                // until the approval: a refusal can prove wrong (D134), and a power cut must not lose the key.
+                NodeIdentity nodeIdentity_Pairing = nodeIdentity_Previous is { NodeId: not null, KeyName.Length: > 0 }
+                    ? new(nodeIdentity_Previous.NodeId, nodeIdentity_Previous.KeyName, nodeIdentity_Previous.KeyKind, nodeIdentity_Previous.PendingKeyName, nodeIdentity_Previous.KeyCreatedAt, keyName)
+                    : new(null, keyName, nodeKey.KeyKind, null, keyCreatedAt);
+
+                if (!nodeIdentity_Pairing.Write(identityPath))
                 {
                     return Failed("The identity file of this machine could not be written.");
                 }
@@ -107,6 +118,8 @@ namespace DiGi.Node.UI.Classes
 
                 // The server never expires an approved pairing with the code (04 §2.1 rule 4): an answer lost around the end of the code is asked for again.
                 DateTimeOffset giveUpAt = expiresAt + DiGi.Node.Constants.Duration.PairingRepeat;
+
+                bool isExtended = false;
 
                 while (true)
                 {
@@ -139,6 +152,11 @@ namespace DiGi.Node.UI.Classes
                         paired = true;
                         DeleteKeys(nodeIdentity_Previous, keyName);
 
+                        if (nodeIdentity_Previous?.NodeId != nodeIdResult.NodeId)
+                        {
+                            Modify.DiscardJobData(Path.GetDirectoryName(identityPath));
+                        }
+
                         Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Information, "{Type}: the machine was paired as {NodeId}", nameof(NodePairingFlow), nodeIdResult.NodeId);
 
                         return new NodePairingFlowResult(NodePairingStatus.Paired, nodeIdResult.NodeId, null);
@@ -165,6 +183,14 @@ namespace DiGi.Node.UI.Classes
                     }
                     else if (nodeWebAPIResult_Token.IsNetworkFailure || nodeWebAPIResult_Token.StatusCode == 429 || nodeWebAPIResult_Token.StatusCode >= 500 || nodeWebAPIResult_Token.StatusCode is >= 200 and <= 299)
                     {
+                        // Woken from sleep after the end, with the network not up yet: an approval given meanwhile is still collected.
+                        if (!isExtended && Now() >= expiresAt)
+                        {
+                            DateTimeOffset retryUntil = Now() + DiGi.Node.Constants.Duration.PairingRepeat;
+                            giveUpAt = retryUntil > giveUpAt ? retryUntil : giveUpAt;
+                            isExtended = true;
+                        }
+
                         wait = wait + wait < Timing.LongestPairingRetry ? wait + wait : Timing.LongestPairingRetry;
                         wait = wait < interval ? interval : wait;
 

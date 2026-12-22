@@ -48,13 +48,19 @@ namespace DiGi.Node.UI
         /// <param name="isWindowsTooOld">Whether the Windows build is below the one the server needs.</param>
         /// <param name="nodeBusyReason">The reason the machine is busy, or Undefined when it is not.</param>
         /// <param name="isRunning">Whether a job runs now.</param>
+        /// <param name="isSandboxFailed">Whether the check of the sandbox failed, so no job runs.</param>
         /// <returns>The state to show.</returns>
-        public static Enums.NodeTrayState TrayState(Enums.NodeSessionState nodeSessionState, bool paused, bool isWindowsTooOld, DiGi.Node.Enums.NodeBusyReason nodeBusyReason, bool isRunning = false)
+        public static Enums.NodeTrayState TrayState(Enums.NodeSessionState nodeSessionState, bool paused, bool isWindowsTooOld, DiGi.Node.Enums.NodeBusyReason nodeBusyReason, bool isRunning = false, bool isSandboxFailed = false)
         {
             Enums.NodeTrayState result = TrayState(nodeSessionState, paused);
             if (result != Enums.NodeTrayState.Available)
             {
                 return result;
+            }
+
+            if (isSandboxFailed)
+            {
+                return Enums.NodeTrayState.Disconnected;
             }
 
             if (isWindowsTooOld)

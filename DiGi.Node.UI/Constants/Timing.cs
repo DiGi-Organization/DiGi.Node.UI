@@ -38,6 +38,16 @@ namespace DiGi.Node.UI.Constants
         public static readonly TimeSpan LongestRetry = TimeSpan.FromMinutes(5);
 
         /// <summary>
+        /// The first wait after a failed request while a job is held (08 §3).
+        /// </summary>
+        public static readonly TimeSpan FirstHeldRetry = TimeSpan.FromSeconds(1);
+
+        /// <summary>
+        /// The longest wait between attempts while a job is held.
+        /// </summary>
+        public static readonly TimeSpan LongestHeldRetry = TimeSpan.FromSeconds(60);
+
+        /// <summary>
         /// The longest wait a <c>Retry-After</c> of the server is followed for.
         /// </summary>
         public static readonly TimeSpan LongestRetryAfter = TimeSpan.FromHours(1);

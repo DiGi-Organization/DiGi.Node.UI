@@ -54,6 +54,8 @@ namespace DiGi.Node.UI.Classes
 
         private readonly string? path_Identity;
 
+        private readonly CngNodeKeyStore? nodeKeyStore;
+
         private readonly string? path_Settings;
 
         private readonly string? path_State;
@@ -155,6 +157,7 @@ namespace DiGi.Node.UI.Classes
             };
 
             CngNodeKeyStore cngNodeKeyStore = new();
+            nodeKeyStore = cngNodeKeyStore;
             nodeWebAPIClient = new NodeWebAPIClient(httpClient, typeof(NodeTrayApplicationContext).Assembly.GetName().Version?.ToString(3));
             windowsNodeMachine = new WindowsNodeMachine(dataDirectory);
 
@@ -175,6 +178,7 @@ namespace DiGi.Node.UI.Classes
             mainWindow.BudgetNoticeClosed += OnBudgetNoticeClosed;
             mainWindow.NodeSettingOptionsChanged += OnNodeSettingOptionsChanged;
             mainWindow.ConnectRequested += OnConnectRequested;
+            mainWindow.RemoveRequested += OnRemoveRequested;
             mainWindow.PairingCancelRequested += OnPairingCancelRequested;
             mainWindow.PairingPageRequested += OnPairingPageRequested;
             mainWindow.JobCancelRequested += OnJobCancelRequested;
@@ -872,6 +876,72 @@ namespace DiGi.Node.UI.Classes
             StartConnection();
         }
 
+        private async void OnRemoveRequested(object? sender, EventArgs e)
+        {
+            MainWindow? mainWindow = Window;
+            if (mainWindow is null || nodeKeyStore is null || nodeWebAPIClient is null || path_Identity is null || isPairing || cancellationTokenSource.IsCancellationRequested)
+            {
+                return;
+            }
+
+            const string question = "Remove this machine from your DiGi account? It gets no more jobs, and connecting it again needs a new pairing.";
+            if (System.Windows.MessageBox.Show(mainWindow, question, "DiGi Node", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning, System.Windows.MessageBoxResult.No) != System.Windows.MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            // Checked before any job is stopped: a file that cannot be read means nothing is removed.
+            if (Query.FileText(path_Identity) is null)
+            {
+                System.Windows.MessageBox.Show(mainWindow, "This machine was not removed: DiGi Node could not read its own files. Try again.", "DiGi Node", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                return;
+            }
+
+            // Nothing else may connect or pair while the identity is being removed.
+            isPairing = true;
+            try
+            {
+                nodeJobManager?.Drop();
+                await StopConnectionAsync();
+
+                NodeRemovalFlow nodeRemovalFlow = new(nodeKeyStore, nodeWebAPIClient, path_Identity);
+                CancellationToken cancellationToken = cancellationTokenSource.Token;
+                bool? told = await Task.Run(() => nodeRemovalFlow.RemoveAsync(cancellationToken), cancellationToken);
+
+                nodeSession?.Invalidate();
+
+                if (told is null)
+                {
+                    System.Windows.MessageBox.Show(mainWindow, "This machine was not fully removed: DiGi Node could not delete its identity file. Choose Remove this machine again.", "DiGi Node", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                }
+                else
+                {
+                    mainWindow.SetData(mainWindow.NodeSettingOptions, path_Settings, false);
+                    if (told == false)
+                    {
+                        System.Windows.MessageBox.Show(mainWindow, "Removed from this computer. DiGi could not be told: if the machine is still listed on the web page, delete it there.", "DiGi Node", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                    }
+                }
+            }
+            catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
+            {
+            }
+            catch (Exception exception)
+            {
+                Serilog.Modify.Log(exception, "{Type}: the machine could not be removed", nameof(NodeTrayApplicationContext));
+            }
+            finally
+            {
+                isPairing = false;
+            }
+
+            if (!cancellationTokenSource.IsCancellationRequested)
+            {
+                UpdateTray();
+                StartConnection();
+            }
+        }
+
         private void OnPairingCancelRequested(object? sender, EventArgs e)
         {
             cancellationTokenSource_Pairing?.Cancel();
@@ -1012,6 +1082,8 @@ namespace DiGi.Node.UI.Classes
             task_Events = null;
             nodeJobManager_Temp?.Dispose();
             nodeEventFeed_Temp?.Dispose();
+            // Nothing runs without a connection, so another Windows user may have the turn.
+            nodeRunTurn?.Release();
             QueueJobsUpdate();
         }
 

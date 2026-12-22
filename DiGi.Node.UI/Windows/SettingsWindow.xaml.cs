@@ -48,7 +48,7 @@ namespace DiGi.Node.UI.Windows
             [
                 ("This machine",
                 [
-                    (nameof(NodeSettingOptions.DisplayName), "Machine name", "Leave empty to use the Windows name, " + Environment.MachineName + "."),
+                    (nameof(NodeSettingOptions.DisplayName), "Machine name", "Empty means " + Environment.MachineName + "."),
                     (nameof(NodeSettingOptions.StartWithWindows), "Start with Windows", null),
                     (nameof(NodeSettingOptions.Paused), "Paused (no new jobs)", null)
                 ]),
@@ -63,8 +63,8 @@ namespace DiGi.Node.UI.Windows
                 [
                     (nameof(NodeSettingOptions.MaxDataDiskGiB), "Disk space for caches and job folders", null),
                     (nameof(NodeSettingOptions.MinFreeDiskGiB), "Disk space always left free", "Can only be raised."),
-                    (nameof(NodeSettingOptions.PackageCacheGiB), "Cache for scripts and tools", "A part of the disk space for caches."),
-                    (nameof(NodeSettingOptions.ArtifactCacheGiB), "Cache for input files", "A part of the disk space for caches.")
+                    (nameof(NodeSettingOptions.PackageCacheGiB), "Cache for scripts and tools", "A part of the disk space for caches. " + noEffect),
+                    (nameof(NodeSettingOptions.ArtifactCacheGiB), "Cache for input files", "A part of the disk space for caches. " + noEffect)
                 ]),
                 ("When jobs run",
                 [

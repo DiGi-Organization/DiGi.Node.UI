@@ -241,7 +241,7 @@ namespace DiGi.Node.UI.Classes
             failures++;
 
             // Shortened by up to a fifth, so that machines that lost the server together do not come back together.
-            TimeSpan result = Query.RetryDelay(failures, Timing.FirstRetry, Timing.LongestRetry) * (1 - (0.2 * Random.Shared.NextDouble()));
+            TimeSpan result = Query.RetryDelay(failures, nodeSession.IsJobHeld ? Timing.FirstHeldRetry : Timing.FirstRetry, nodeSession.IsJobHeld ? Timing.LongestHeldRetry : Timing.LongestRetry) * (1 - (0.2 * Random.Shared.NextDouble()));
 
             hold = TimeSpan.Zero;
             if (retryAfter is TimeSpan timeSpan && timeSpan > TimeSpan.Zero)

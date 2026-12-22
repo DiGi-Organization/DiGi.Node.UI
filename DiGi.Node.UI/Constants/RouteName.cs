@@ -84,5 +84,10 @@ namespace DiGi.Node.UI.Constants
         /// Lists the events about this machine after a serial, oldest first; asked with GET (04 §3).
         /// </summary>
         public const string Events = "node/events";
+
+        /// <summary>
+        /// Removes this machine from the account, signed by its node key.
+        /// </summary>
+        public const string SelfRemove = "node/nodes/self/remove";
     }
 }

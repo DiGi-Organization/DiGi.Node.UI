@@ -543,6 +543,16 @@ string? WorkerVersion { get; }
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 ### Methods
 
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.DeleteLeftoverProfiles()'></a>
+
+## INodeWorkerHost\.DeleteLeftoverProfiles\(\) Method
+
+Deletes the sandbox profiles \(DiGi\.Node\.Worker\.\*\) that workers of an earlier run left behind\. Called once, before any worker starts \(08 §8\)\.
+
+```csharp
+void DeleteLeftoverProfiles();
+```
+
 <a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken)'></a>
 
 ## INodeWorkerHost\.PrepareAsync\(NodeJobClaimResult, string, CancellationToken\) Method

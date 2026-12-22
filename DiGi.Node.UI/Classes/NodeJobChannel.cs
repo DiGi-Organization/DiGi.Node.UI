@@ -25,6 +25,14 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Sets whether this machine holds a job, so that its session retries quickly (<see cref="NodeSession.IsJobHeld"/>).
+        /// </summary>
+        public bool IsJobHeld
+        {
+            set => nodeSession.IsJobHeld = value;
+        }
+
+        /// <summary>
         /// Sends one request.
         /// </summary>
         /// <typeparam name="T">The answer of the route.</typeparam>

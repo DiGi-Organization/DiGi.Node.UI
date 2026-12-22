@@ -81,6 +81,11 @@ namespace DiGi.Node.UI.Windows
         public event EventHandler? ConnectRequested;
 
         /// <summary>
+        /// Occurs when the user asks to remove this machine from the account.
+        /// </summary>
+        public event EventHandler? RemoveRequested;
+
+        /// <summary>
         /// Occurs when the user cancels a job in the window.
         /// </summary>
         public event EventHandler<Guid>? JobCancelRequested;
@@ -142,15 +147,21 @@ namespace DiGi.Node.UI.Windows
                     NodeTrayState.Paused => Query.StateText(NodeTrayState.Paused),
                     NodeTrayState.WindowsTooOld => Query.StateText(NodeTrayState.WindowsTooOld),
                     NodeTrayState.Busy => Query.StateText(nodeBusyReason),
+                    NodeTrayState.Disconnected when NodeSessionState == NodeSessionState.Connected && IsSandboxFailed => "Sandbox check failed",
                     _ => Query.StateText(NodeSessionState)
                 };
             }
         }
 
         /// <summary>
+        /// Gets whether the check of the sandbox failed, so no job runs on this machine.
+        /// </summary>
+        public bool IsSandboxFailed => hasWorkerHost && sandboxOk == false;
+
+        /// <summary>
         /// Gets the state of this machine as the tray icon shows it.
         /// </summary>
-        public NodeTrayState TrayState => Query.TrayState(NodeSessionState, nodeSettingOptions.Paused, IsWindowsTooOld, nodeBusyReason, isRunning);
+        public NodeTrayState TrayState => Query.TrayState(NodeSessionState, nodeSettingOptions.Paused, IsWindowsTooOld, nodeBusyReason, isRunning, IsSandboxFailed);
 
         /// <summary>
         /// Takes the settings to show and where to save them.
@@ -707,6 +718,11 @@ namespace DiGi.Node.UI.Windows
             PairingCancelRequested?.Invoke(this, EventArgs.Empty);
         }
 
+        private void Button_Remove_Click(object sender, RoutedEventArgs e)
+        {
+            RemoveRequested?.Invoke(this, EventArgs.Empty);
+        }
+
         private void Button_Connect_Click(object sender, RoutedEventArgs e)
         {
             ConnectRequested?.Invoke(this, EventArgs.Empty);
@@ -803,9 +819,8 @@ namespace DiGi.Node.UI.Windows
 
             ShowChanged(TextBlock_Activity, paired || nodeSettingOptions.Paused ? Query.ActivityText(nodeSettingOptions, nodeBusyReason, isRunning) : null);
             // A failed check has its own red banner.
-            bool isSandboxFailed = hasWorkerHost && sandboxOk == false;
-            Border_Sandbox.Visibility = isSandboxFailed ? Visibility.Visible : Visibility.Collapsed;
-            ShowChanged(TextBlock_Jobs, paired && !isPairing && !isSandboxFailed ? Query.WorkerHostText(hasWorkerHost, sandboxOk) : null);
+            Border_Sandbox.Visibility = IsSandboxFailed ? Visibility.Visible : Visibility.Collapsed;
+            ShowChanged(TextBlock_Jobs, paired && !isPairing && !IsSandboxFailed ? Query.WorkerHostText(hasWorkerHost, sandboxOk) : null);
 
             TextBlock_Version.Text = Query.VersionText(version, hasWorkerHost, sandboxOk);
             Show(TextBlock_Specification, Query.SpecificationText(nodeSpecification));
@@ -820,6 +835,8 @@ namespace DiGi.Node.UI.Windows
             Border_Budget.Visibility = text_Budget is null ? Visibility.Collapsed : Visibility.Visible;
 
             bool connectable = nodeSessionState_Shown is NodeSessionState.NotPaired or NodeSessionState.Refused;
+            // Also for a machine the account no longer has: its keys are still on this computer (04 §2.3).
+            Button_Remove.Visibility = nodeSessionState_Shown != NodeSessionState.NotPaired && !isPairing ? Visibility.Visible : Visibility.Collapsed;
             StackPanel_Connect.Visibility = connectable && !isPairing ? Visibility.Visible : Visibility.Collapsed;
             StackPanel_Pairing.Visibility = isPairing ? Visibility.Visible : Visibility.Collapsed;
             Button_Connect.Content = nodeSessionState_Shown == NodeSessionState.Refused ? "Connect _again" : "Conn_ect this machine to your DiGi account";

@@ -8,7 +8,7 @@ namespace DiGi.Node.UI
     {
         /// <summary>
         /// Writes the text to the file atomically, so that a power cut at any moment leaves either the old file or the new one, never a broken one.
-        /// <para>The text is written as UTF-8 without a byte order mark to the temporary file <paramref name="path"/> + ".tmp", flushed to the disk and closed; the temporary file then replaces the target file when it exists, or takes its place when it does not. The parent directory of <paramref name="path"/> is created when missing.</para>
+        /// <para>The text is written as UTF-8 without a byte order mark to the temporary file <paramref name="path"/> + ".tmp", flushed to the disk and closed; the temporary file is then renamed over the target file in one step. The parent directory of <paramref name="path"/> is created when missing.</para>
         /// </summary>
         /// <param name="path">The path of the file to write; null or white space is unusable.</param>
         /// <param name="text">The text to write as UTF-8 without a byte order mark; null is unusable.</param>
@@ -56,14 +56,8 @@ namespace DiGi.Node.UI
                     fileStream.Flush(flushToDisk: true);
                 }
 
-                if (System.IO.File.Exists(path))
-                {
-                    System.IO.File.Replace(temporaryPath, path, null);
-                }
-                else
-                {
-                    System.IO.File.Move(temporaryPath, path);
-                }
+                // One rename. File.Replace is several steps, and a process killed between them leaves no file at all.
+                System.IO.File.Move(temporaryPath, path, overwrite: true);
 
                 return true;
             }

@@ -588,6 +588,19 @@ public const string PairingToken = "node/pairings/token";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.RouteName.SelfRemove'></a>
+
+## RouteName\.SelfRemove Field
+
+Removes this machine from the account, signed by its node key\.
+
+```csharp
+public const string SelfRemove = "node/nodes/self/remove";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.RouteName.Session'></a>
 
 ## RouteName\.Session Field
@@ -731,6 +744,19 @@ public static readonly TimeSpan EventRetention;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.FirstHeldRetry'></a>
+
+## Timing\.FirstHeldRetry Field
+
+The first wait after a failed request while a job is held \(08 §3\)\.
+
+```csharp
+public static readonly TimeSpan FirstHeldRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.FirstMaxWaitSeconds'></a>
 
 ## Timing\.FirstMaxWaitSeconds Field
@@ -843,6 +869,19 @@ How often the tray sweeps its log files while it runs\.
 
 ```csharp
 public static readonly TimeSpan LogSweep;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.LongestHeldRetry'></a>
+
+## Timing\.LongestHeldRetry Field
+
+The longest wait between attempts while a job is held\.
+
+```csharp
+public static readonly TimeSpan LongestHeldRetry;
 ```
 
 #### Field Value

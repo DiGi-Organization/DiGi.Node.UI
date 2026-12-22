@@ -22,7 +22,7 @@ namespace DiGi.Node.UI
 
             try
             {
-                if (JsonNode.Parse(File.ReadAllText(path)) is JsonObject jsonObject)
+                if (Query.FileText(path) is string text && JsonNode.Parse(text) is JsonObject jsonObject)
                 {
                     return new NodeIdentity(jsonObject);
                 }
