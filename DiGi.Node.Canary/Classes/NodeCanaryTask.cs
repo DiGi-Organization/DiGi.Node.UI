@@ -12,8 +12,8 @@ using System.Threading.Tasks;
 namespace DiGi.Node.Canary.Classes
 {
     /// <summary>
-    /// The package that checks the sandbox from inside (07 §4.3). It adds numbers, tries what it is told to, and tells what happened; the tray judges.
-    /// <para>Input: <c>values</c>, the numbers to add; <c>probes</c>, by name a list of the kind and its arguments; <c>childProbes</c>, the same for a process it starts; <c>steps</c> and <c>stepMilliseconds</c> for a long run that saves a checkpoint after each step.</para>
+    /// The package that checks the sandbox from inside (07 §4.3) and measures the speed of the computer (04 §3.2). It adds numbers, tries what it is told to, and tells what happened; the tray judges.
+    /// <para>Input: <c>values</c>, the numbers to add; <c>probes</c>, by name a list of the kind and its arguments; <c>childProbes</c>, the same for a process it starts; <c>steps</c> and <c>stepMilliseconds</c> for a long run that saves a checkpoint after each step; <c>benchmarkThreads</c> to measure the speed.</para>
     /// </summary>
     public class NodeCanaryTask : INodeTask
     {
@@ -52,6 +52,14 @@ namespace DiGi.Node.Canary.Classes
             if (jsonNode["childProbes"] is JsonNode jsonNode_Child)
             {
                 jsonObject["childProbes"] = await RunChildAsync(jsonNode_Child.DeepClone(), nodeJobContext.ScratchDirectory).ConfigureAwait(false);
+            }
+
+            if ((int?)jsonNode[Benchmark.Threads] is int threads)
+            {
+                // No more than the tray granted, which .NET knows as the number of processors.
+                threads = Math.Clamp(threads, 1, Environment.ProcessorCount);
+                (int singleThread, int multiThread) = ShadingBenchmark.Run(threads, TimeSpan.FromMilliseconds((int?)jsonNode[Benchmark.RunMilliseconds] ?? 800));
+                jsonObject[Benchmark.Result] = new JsonArray(singleThread, multiThread, threads);
             }
 
             return jsonObject.ToJsonString();

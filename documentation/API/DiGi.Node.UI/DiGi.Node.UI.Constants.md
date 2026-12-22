@@ -68,6 +68,71 @@ public const string Autostart = "--autostart";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.Benchmark'></a>
+
+## Benchmark Class
+
+What the benchmark package and the tray agree on \(04 §3\.2\)\. The package compiles this file too\.
+
+```csharp
+internal static class Benchmark
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Benchmark
+### Fields
+
+<a name='DiGi.Node.UI.Constants.Benchmark.Result'></a>
+
+## Benchmark\.Result Field
+
+The result: the scores on one thread and on all threads, and the number of threads\.
+
+```csharp
+internal const string Result = "benchmark";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.Benchmark.RunMilliseconds'></a>
+
+## Benchmark\.RunMilliseconds Field
+
+The input with the length of one of the six runs in milliseconds\. Only facts shorten it\.
+
+```csharp
+internal const string RunMilliseconds = "benchmarkMilliseconds";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.Benchmark.Threads'></a>
+
+## Benchmark\.Threads Field
+
+The input that asks for a measurement: the number of threads\.
+
+```csharp
+internal const string Threads = "benchmarkThreads";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.Benchmark.Version'></a>
+
+## Benchmark\.Version Field
+
+The version of the scale\. Any change of the kernel, its geometry or how the score is made raises it, because old scores no longer compare\.
+
+```csharp
+internal const int Version = 1;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
 <a name='DiGi.Node.UI.Constants.DirectoryName'></a>
 
 ## DirectoryName Class
@@ -210,6 +275,19 @@ public static class FileName
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → FileName
 ### Fields
+
+<a name='DiGi.Node.UI.Constants.FileName.Benchmark'></a>
+
+## FileName\.Benchmark Field
+
+The last benchmark and the computer it was measured on\.
+
+```csharp
+public const string Benchmark = "benchmark.json";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 <a name='DiGi.Node.UI.Constants.FileName.Events'></a>
 
@@ -778,6 +856,45 @@ The age of a benchmark from which the computer is measured again \(D60\)\.
 
 ```csharp
 public static readonly TimeSpan BenchmarkAge;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.BenchmarkQuiet'></a>
+
+## Timing\.BenchmarkQuiet Field
+
+How long the computer must have been quiet before it is measured \(04 §3\.2\)\.
+
+```csharp
+public static readonly TimeSpan BenchmarkQuiet;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.BenchmarkRetry'></a>
+
+## Timing\.BenchmarkRetry Field
+
+The pause after a measurement that failed\.
+
+```csharp
+public static readonly TimeSpan BenchmarkRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.BenchmarkTurnRetry'></a>
+
+## Timing\.BenchmarkTurnRetry Field
+
+The pause of a measurement that found another Windows profile running jobs\.
+
+```csharp
+public static readonly TimeSpan BenchmarkTurnRetry;
 ```
 
 #### Field Value

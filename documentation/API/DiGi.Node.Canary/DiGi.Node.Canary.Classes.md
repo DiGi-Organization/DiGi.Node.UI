@@ -256,9 +256,9 @@ The outcome, and the error code when it was denied\.
 
 ## NodeCanaryTask Class
 
-The package that checks the sandbox from inside \(07 §4\.3\)\. It adds numbers, tries what it is told to, and tells what happened; the tray judges\.
+The package that checks the sandbox from inside \(07 §4\.3\) and measures the speed of the computer \(04 §3\.2\)\. It adds numbers, tries what it is told to, and tells what happened; the tray judges\.
 
-Input: `values`, the numbers to add; `probes`, by name a list of the kind and its arguments; `childProbes`, the same for a process it starts; `steps` and `stepMilliseconds` for a long run that saves a checkpoint after each step.
+Input: `values`, the numbers to add; `probes`, by name a list of the kind and its arguments; `childProbes`, the same for a process it starts; `steps` and `stepMilliseconds` for a long run that saves a checkpoint after each step; `benchmarkThreads` to measure the speed.
 
 ```csharp
 public class NodeCanaryTask : DiGi.Node.Runtime.Interfaces.INodeTask
@@ -291,3 +291,50 @@ Implements [ExecuteAsync\(INodeJobContext\)](https://learn.microsoft.com/en-us/d
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The result as JSON text, at most 1 MiB, or null for a job without one\.
+
+<a name='DiGi.Node.Canary.Classes.ShadingBenchmark'></a>
+
+## ShadingBenchmark Class
+
+The frozen kernel of the benchmark \(D140\): is the sun hidden, for 40 points and 16 directions, by the 192 triangles of one building and its neighbors\.
+
+It uses only additions, multiplications and divisions of doubles, which every processor rounds the same way, so each round has one right result. Nothing here may change without a new version of the scale.
+
+```csharp
+internal static class ShadingBenchmark
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → ShadingBenchmark
+### Methods
+
+<a name='DiGi.Node.Canary.Classes.ShadingBenchmark.Run(int,System.TimeSpan)'></a>
+
+## ShadingBenchmark\.Run\(int, TimeSpan\) Method
+
+Measures the rounds per second on one thread and on several, each three times, and takes the best\.
+
+```csharp
+internal static (int SingleThread,int MultiThread) Run(int threads, System.TimeSpan duration);
+```
+#### Parameters
+
+<a name='DiGi.Node.Canary.Classes.ShadingBenchmark.Run(int,System.TimeSpan).threads'></a>
+
+`threads` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of threads\.
+
+<a name='DiGi.Node.Canary.Classes.ShadingBenchmark.Run(int,System.TimeSpan).duration'></a>
+
+`duration` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+The length of one run\.
+
+#### Returns
+[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')  
+The two scores\.
+
+#### Exceptions
+
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+A round gave a wrong result\.

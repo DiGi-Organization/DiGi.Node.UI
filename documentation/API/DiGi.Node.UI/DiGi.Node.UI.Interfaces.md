@@ -518,6 +518,19 @@ System.Nullable<bool> SandboxOk { get; }
 #### Property Value
 [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.SpeedSingle'></a>
+
+## INodeWorkerHost\.SpeedSingle Property
+
+Gets or sets the score of this computer on one thread, or null\. It goes out with the measures of every job started from now on\.
+
+```csharp
+System.Nullable<int> SpeedSingle { get; set; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
 <a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.WorkerVersion'></a>
 
 ## INodeWorkerHost\.WorkerVersion Property
@@ -562,6 +575,33 @@ Deletes the sandbox profiles \(DiGi\.Node\.Worker\.\*\) that workers of an earli
 ```csharp
 void DeleteLeftoverProfiles();
 ```
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.MeasureAsync(int,System.Threading.CancellationToken)'></a>
+
+## INodeWorkerHost\.MeasureAsync\(int, CancellationToken\) Method
+
+Measures the speed of the computer in the sandbox, within the processor share of the jobs \(04 §3\.2\)\. It takes about 5 seconds\.
+
+```csharp
+System.Threading.Tasks.Task<DiGi.Node.Classes.BenchmarkSpecification?> MeasureAsync(int threads, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.MeasureAsync(int,System.Threading.CancellationToken).threads'></a>
+
+`threads` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of threads jobs may use\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.MeasureAsync(int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that ends the measurement at once\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.Classes\.BenchmarkSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.benchmarkspecification 'DiGi\.Node\.Classes\.BenchmarkSpecification')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task with the scores, without a time, or null when there is no valid score or it was cancelled\. It ends after the processors are free again\.
 
 <a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken)'></a>
 

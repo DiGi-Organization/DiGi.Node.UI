@@ -179,7 +179,7 @@ namespace DiGi.Node.UI.Classes
                     return null;
                 }
 
-                WindowsNodeWorker result = new(nodeSandbox, nodeSandboxMode, nodeCoreGrant.Threads, packageManifest.Capabilities?.Contains(DiGi.Node.Constants.Capability.Gpu) == true, nodeWorkerStart.WallClock, CancelGrace);
+                WindowsNodeWorker result = new(nodeSandbox, nodeSandboxMode, nodeCoreGrant.Threads, nodeWorkerStart.SpeedSingle, packageManifest.Capabilities?.Contains(DiGi.Node.Constants.Capability.Gpu) == true, nodeWorkerStart.WallClock, CancelGrace);
                 result.Run(line);
                 isRunning = true;
                 return result;

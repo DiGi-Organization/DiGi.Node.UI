@@ -52,6 +52,9 @@ namespace DiGi.Node.UI.Classes
 
         private NodeSpecification? nodeSpecification;
 
+        // The computer as Windows describes it, without its score. Used by the loop only.
+        private NodeSpecification? nodeSpecification_Machine;
+
         private NodeState nodeState;
 
         private int refusals;
@@ -259,19 +262,27 @@ namespace DiGi.Node.UI.Classes
         {
             DateTimeOffset now = Now();
 
+            bool isDue;
             lock (@lock)
             {
                 TimeSpan age = now - specificationCollectedAt;
-                if (!isSpecificationDue && age >= TimeSpan.Zero && age < Timing.SpecificationAge)
-                {
-                    return;
-                }
+                isDue = isSpecificationDue || age < TimeSpan.Zero || age >= Timing.SpecificationAge;
 
                 // Cleared before the reading, so that a resume during it asks for another one.
                 isSpecificationDue = false;
             }
 
-            NodeSpecification? nodeSpecification_Collected = nodeMachine.Specification();
+            if (isDue)
+            {
+                nodeSpecification_Machine = nodeMachine.Specification();
+            }
+            else if (nodeJobManager is null)
+            {
+                return;
+            }
+
+            // The score can be new although the computer was not read again.
+            NodeSpecification? nodeSpecification_Collected = nodeJobManager is null ? nodeSpecification_Machine : nodeJobManager.WithBenchmark(nodeSpecification_Machine);
             string? specificationHash_Collected = DiGi.Node.Query.SpecificationHash(nodeSpecification_Collected);
 
             bool changed;
@@ -280,7 +291,10 @@ namespace DiGi.Node.UI.Classes
                 changed = specificationHash_Collected != specificationHash;
                 nodeSpecification = nodeSpecification_Collected;
                 specificationHash = specificationHash_Collected;
-                specificationCollectedAt = now;
+                if (isDue)
+                {
+                    specificationCollectedAt = now;
+                }
             }
 
             if (changed)

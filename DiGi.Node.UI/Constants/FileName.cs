@@ -21,6 +21,11 @@ namespace DiGi.Node.UI.Constants
         public const string State = "state.json";
 
         /// <summary>
+        /// The last benchmark and the computer it was measured on.
+        /// </summary>
+        public const string Benchmark = "benchmark.json";
+
+        /// <summary>
         /// The jobs this computer holds (16 §6.1); it holds no secret.
         /// </summary>
         public const string Journal = "journal.json";

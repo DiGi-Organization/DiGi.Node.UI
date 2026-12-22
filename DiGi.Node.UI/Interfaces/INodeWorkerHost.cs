@@ -26,6 +26,19 @@ namespace DiGi.Node.UI.Interfaces
         string? WorkerVersion { get; }
 
         /// <summary>
+        /// Gets or sets the score of this computer on one thread, or null. It goes out with the measures of every job started from now on.
+        /// </summary>
+        int? SpeedSingle { get; set; }
+
+        /// <summary>
+        /// Measures the speed of the computer in the sandbox, within the processor share of the jobs (04 §3.2). It takes about 5 seconds.
+        /// </summary>
+        /// <param name="threads">The number of threads jobs may use.</param>
+        /// <param name="cancellationToken">The token that ends the measurement at once.</param>
+        /// <returns>A task with the scores, without a time, or null when there is no valid score or it was cancelled. It ends after the processors are free again.</returns>
+        Task<BenchmarkSpecification?> MeasureAsync(int threads, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Checks that the sandbox stops what it has to stop, and sets <see cref="SandboxOk"/> (07 §4.3). Called after the leftover profiles are deleted and before any job is claimed, and again later while the answer is not true.
         /// </summary>
         /// <param name="cancellationToken">The token that cancels the check.</param>

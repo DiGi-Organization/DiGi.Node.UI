@@ -20,7 +20,7 @@ using System.Threading.Tasks;
 namespace DiGi.Node.UI.Classes
 {
     /// <summary>
-    /// The self-check of the sandbox (07 §4.3). It runs a package of its own in both sandboxes, lets it try what a job must not be able to do, and tries the same outside to see that it would work there.
+    /// The self-check of the sandbox (07 §4.3), and the benchmark that uses its package (04 §3.2). It runs a package of its own in both sandboxes, lets it try what a job must not be able to do, and tries the same outside to see that it would work there.
     /// </summary>
     internal sealed class NodeCanary
     {
@@ -50,6 +50,54 @@ namespace DiGi.Node.UI.Classes
             this.workerDirectory = workerDirectory;
             this.uri = uri;
             this.profilePrefix = profilePrefix;
+        }
+
+        /// <summary>
+        /// Measures the speed of the computer with the same package, in LPAC. It does not run beside the self-check, which clears the folder they share.
+        /// </summary>
+        /// <param name="path">The package of the self-check in the package cache.</param>
+        /// <param name="threads">The number of threads jobs may use.</param>
+        /// <param name="runMilliseconds">The length of one of the six runs, or null for the length every score is made with.</param>
+        /// <param name="cancellationToken">The token that ends the measurement at once.</param>
+        /// <returns>The scores without a time, or null when there is no valid score or it was cancelled. The processors are free again by then.</returns>
+        public async Task<BenchmarkSpecification?> MeasureAsync(string path, int threads, int? runMilliseconds = null, CancellationToken cancellationToken = default)
+        {
+            string directory = Path.Combine(dataDirectory, DirectoryName.Canary);
+            try
+            {
+                JsonObject jsonObject_Input = new() { [Benchmark.Threads] = threads, [Benchmark.RunMilliseconds] = runMilliseconds };
+                NodeWorkerStart nodeWorkerStart = NodeWorkerStart(path, directory, NodeSandboxMode.Lpac, 1, threads, jsonObject_Input);
+
+                using WindowsNodeWorker? windowsNodeWorker = await Task.Run(() => func_Start(nodeWorkerStart, cancellationToken), cancellationToken).ConfigureAwait(false);
+                if (windowsNodeWorker is null)
+                {
+                    return null;
+                }
+
+                // Not the wait is cancelled but the worker: whoever cancels needs its processors.
+                using CancellationTokenRegistration cancellationTokenRegistration = cancellationToken.Register(windowsNodeWorker.Kill);
+                NodeWorkerOutcome nodeWorkerOutcome = await windowsNodeWorker.Completion.ConfigureAwait(false);
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return null;
+                }
+
+                if (nodeWorkerOutcome.Kind != NodeOutboxKind.Complete || nodeWorkerOutcome.ResultJson is not string resultJson || JsonNode.Parse(resultJson)?[Benchmark.Result] is not JsonArray { Count: 3 } jsonArray)
+                {
+                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: the speed of the computer could not be measured: {Message}", nameof(NodeCanary), nodeWorkerOutcome.Message ?? "no scores");
+                    return null;
+                }
+
+                return new BenchmarkSpecification((int)jsonArray[0]!, (int)jsonArray[1]!, (int)jsonArray[2]!, Benchmark.Version, null);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                return null;
+            }
+            finally
+            {
+                Modify.TryDeleteDirectory(directory, 10);
+            }
         }
 
         /// <summary>
@@ -184,6 +232,41 @@ namespace DiGi.Node.UI.Classes
             return result;
         }
 
+        private static NodeWorkerStart NodeWorkerStart(string path, string directory, NodeSandboxMode nodeSandboxMode, int processes, int threads, JsonObject jsonObject_Input)
+        {
+            Guid jobId = Guid.NewGuid();
+            string fileName = Path.GetFileName(path);
+            PackageManifest packageManifest = new(
+                "digi.canary",
+                "1.0.0",
+                PackageTrust.System,
+                PackageKind.Task,
+                1,
+                "net10.0",
+                null,
+                new PackageEntryPoint(fileName, typeof(CanaryProbe).Namespace + ".NodeCanaryTask"),
+                null,
+                nodeSandboxMode,
+                "{}",
+                [new PackageFile(string.Concat("lib/", fileName), Path.GetFileNameWithoutExtension(path), 0)],
+                null,
+                null,
+                new PackageResources(1, 1, processes),
+                new PackageLimits(1, 256, null, null));
+
+            return new NodeWorkerStart()
+            {
+                JobId = jobId,
+                JobDirectory = Directory.CreateDirectory(Path.Combine(directory, jobId.ToString("N", CultureInfo.InvariantCulture))).FullName,
+                PackageManifest = packageManifest,
+                Paths = new Dictionary<string, string>() { [string.Concat("lib/", fileName)] = path },
+                InputJson = jsonObject_Input.ToJsonString(),
+                MemoryMiB = 256,
+                Threads = threads,
+                WallClock = TimeSpan.FromMinutes(1),
+            };
+        }
+
         private static JsonObject ProbesJson(IEnumerable<NodeCanaryProbe> nodeCanaryProbes)
         {
             JsonObject result = [];
@@ -221,44 +304,13 @@ namespace DiGi.Node.UI.Classes
         private async Task<NodeCanaryResult> RunAsync(string path, string directory, NodeSandboxMode nodeSandboxMode, List<NodeCanaryProbe> nodeCanaryProbes, List<NodeCanaryProbe>? nodeCanaryProbes_Child, Dictionary<string, (string Outcome, int Code)> controls, CancellationToken cancellationToken)
         {
             string prefix = nodeCanaryProbes_Child is null ? nodeSandboxMode.ToString() : string.Concat("Child in ", nodeSandboxMode.ToString());
-            Guid jobId = Guid.NewGuid();
-            string fileName = Path.GetFileName(path);
             JsonObject jsonObject_Input = new() { ["values"] = new JsonArray(1, 2), ["probes"] = ProbesJson(nodeCanaryProbes) };
             if (nodeCanaryProbes_Child is not null)
             {
                 jsonObject_Input["childProbes"] = ProbesJson(nodeCanaryProbes_Child);
             }
 
-            PackageManifest packageManifest = new(
-                "digi.canary",
-                "1.0.0",
-                PackageTrust.System,
-                PackageKind.Task,
-                1,
-                "net10.0",
-                null,
-                new PackageEntryPoint(fileName, typeof(CanaryProbe).Namespace + ".NodeCanaryTask"),
-                null,
-                nodeSandboxMode,
-                "{}",
-                [new PackageFile(string.Concat("lib/", fileName), Path.GetFileNameWithoutExtension(path), 0)],
-                null,
-                null,
-                new PackageResources(1, 1, nodeCanaryProbes_Child is null ? 1 : 2),
-                new PackageLimits(1, 256, null, null));
-
-            NodeWorkerStart nodeWorkerStart = new()
-            {
-                JobId = jobId,
-                JobDirectory = Directory.CreateDirectory(Path.Combine(directory, jobId.ToString("N", CultureInfo.InvariantCulture))).FullName,
-                PackageManifest = packageManifest,
-                Paths = new Dictionary<string, string>() { [string.Concat("lib/", fileName)] = path },
-                InputJson = jsonObject_Input.ToJsonString(),
-                MemoryMiB = 256,
-                Threads = 1,
-                WallClock = TimeSpan.FromMinutes(1),
-            };
-
+            NodeWorkerStart nodeWorkerStart = NodeWorkerStart(path, directory, nodeSandboxMode, nodeCanaryProbes_Child is null ? 1 : 2, 1, jsonObject_Input);
             using WindowsNodeWorker? windowsNodeWorker = await Task.Run(() => func_Start(nodeWorkerStart, cancellationToken), cancellationToken).ConfigureAwait(false);
             if (windowsNodeWorker is null)
             {

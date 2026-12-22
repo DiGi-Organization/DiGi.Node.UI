@@ -212,7 +212,7 @@ namespace DiGi.Node.UI.Classes
 
             bool? hasBattery = GetSystemPowerStatus(out PowerStatus powerStatus) ? HasBattery(powerStatus) : null;
 
-            // The benchmark runs in the sandbox, which this version does not have.
+            // The score comes from the jobs, which run the benchmark in the sandbox.
             return new NodeSpecification(cpuSpecification, memoryMiB, Gpus(), FreeDiskGiB(), OsVersion(osBuild), osBuild, OsUpdatedAt(), Environment.Version.ToString(), hasBattery, null);
         }
 

@@ -50,6 +50,11 @@ namespace DiGi.Node.UI.Classes
         public int Threads { get; init; }
 
         /// <summary>
+        /// Gets the score of this computer on one thread, or null when it was not measured. It is only passed on with the measures.
+        /// </summary>
+        public int? SpeedSingle { get; init; }
+
+        /// <summary>
         /// Gets the longest time the job may run, without time asleep, or null for no limit.
         /// </summary>
         public TimeSpan? WallClock { get; init; }

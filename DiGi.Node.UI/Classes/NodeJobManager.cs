@@ -5,6 +5,8 @@ using DiGi.Node.UI.Enums;
 using DiGi.Node.UI.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -39,6 +41,8 @@ namespace DiGi.Node.UI.Classes
 
         private readonly NodeOutboxStore nodeOutboxStore;
 
+        private readonly string path_Benchmark;
+
         private readonly INodeRunTurn nodeRunTurn;
 
         private readonly INodeWorkerHost? nodeWorkerHost;
@@ -63,6 +67,23 @@ namespace DiGi.Node.UI.Classes
         private long sandboxCheckedAt;
 
         private Task? task_SandboxCheck;
+
+        // Since when everything lets the benchmark start.
+        private long? benchmarkAllowedAt;
+
+        private (long Timestamp, TimeSpan TimeSpan)? benchmarkPause;
+
+        private CancellationTokenSource? cancellationTokenSource_Benchmark;
+
+        private bool isBenchmarkRead;
+
+        private bool isBenchmarkRequested;
+
+        private NodeBenchmarkState? nodeBenchmarkState;
+
+        private NodeSpecification? nodeSpecification;
+
+        private Task? task_Benchmark;
 
         private bool isSlowed;
 
@@ -115,6 +136,7 @@ namespace DiGi.Node.UI.Classes
             this.timeProvider = timeProvider ?? TimeProvider.System;
             this.delayAsync = delayAsync ?? ((delay, cancellationToken) => Task.Delay(delay, this.timeProvider, cancellationToken));
 
+            path_Benchmark = Path.Combine(dataDirectory, FileName.Benchmark);
             nodeJobChannel = new NodeJobChannel(nodeSession, nodeWebAPIClient);
             nodeJobStore = new NodeJobStore(dataDirectory);
             nodeOutboxStore = new NodeOutboxStore(dataDirectory, this.timeProvider);
@@ -156,6 +178,20 @@ namespace DiGi.Node.UI.Classes
                 lock (@lock)
                 {
                     return supervisors.Count > 0;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the speed of the computer is measured now (04 §3.2).
+        /// </summary>
+        public bool IsMeasuring
+        {
+            get
+            {
+                lock (@lock)
+                {
+                    return task_Benchmark is { IsCompleted: false };
                 }
             }
         }
@@ -395,6 +431,37 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Asks for a measurement of the speed, for the button Measure again. It does not wait for other programs to be quiet, but for jobs and mains power as always.
+        /// </summary>
+        public void RequestBenchmark()
+        {
+            lock (@lock)
+            {
+                isBenchmarkRequested = true;
+                benchmarkPause = null;
+            }
+
+            Signal();
+        }
+
+        /// <summary>
+        /// Takes the computer as Windows describes it and adds its score. The benchmark follows a change of what is given here.
+        /// </summary>
+        /// <param name="nodeSpecification">The computer, or null when it is unknown.</param>
+        /// <returns>The computer with its score, or null.</returns>
+        public NodeSpecification? WithBenchmark(NodeSpecification? nodeSpecification)
+        {
+            BenchmarkSpecification? benchmarkSpecification;
+            lock (@lock)
+            {
+                this.nodeSpecification = nodeSpecification;
+                benchmarkSpecification = Query.BenchmarkSpecification(BenchmarkState(), nodeSpecification);
+            }
+
+            return nodeSpecification is null ? null : new NodeSpecification(nodeSpecification.Cpu, nodeSpecification.MemoryMiB, nodeSpecification.Gpus, nodeSpecification.FreeDiskGiB, nodeSpecification.OsVersion, nodeSpecification.OsBuild, nodeSpecification.OsUpdatedAt, nodeSpecification.DotNetRuntime, nodeSpecification.HasBattery, benchmarkSpecification);
+        }
+
+        /// <summary>
         /// Gets the jobs the heartbeat reports as held: every job of the journal.
         /// </summary>
         /// <returns>The jobs and their claims.</returns>
@@ -476,7 +543,7 @@ namespace DiGi.Node.UI.Classes
             // A claim or a resume on its way is given back meanwhile.
             Task task_Idle = IdleAsync(Timing.Abandon, cancellationToken);
 
-            await Task.WhenAll(Supervisors().ConvertAll(x => x.InterruptAsync(nodeJobReason, false, cancellationToken))).ConfigureAwait(false);
+            await Task.WhenAll(Supervisors().ConvertAll(x => x.InterruptAsync(nodeJobReason, false, cancellationToken)).Append(StopBenchmarkAsync())).ConfigureAwait(false);
             await task_Idle.ConfigureAwait(false);
 
             // A job that had just finished still writes its result to the outbox.
@@ -492,7 +559,7 @@ namespace DiGi.Node.UI.Classes
         /// <returns>A task that ends when the answers arrived or the time ran out.</returns>
         public async Task SuspendAsync(CancellationToken cancellationToken = default)
         {
-            await Task.WhenAll(Supervisors().ConvertAll(x => x.InterruptAsync(NodeJobReason.Sleep, true, cancellationToken))).ConfigureAwait(false);
+            await Task.WhenAll(Supervisors().ConvertAll(x => x.InterruptAsync(NodeJobReason.Sleep, true, cancellationToken)).Append(StopBenchmarkAsync())).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -833,7 +900,7 @@ namespace DiGi.Node.UI.Classes
 
             lock (@lock)
             {
-                activity += "|" + isWaitingForTurn + "|" + isTurnOver + "|" + isSlowed + "|" + supervisors.Count + "|" + SandboxOk;
+                activity += "|" + isWaitingForTurn + "|" + isTurnOver + "|" + isSlowed + "|" + supervisors.Count + "|" + SandboxOk + "|" + nodeBenchmarkState?.BenchmarkSpecification?.MeasuredAt?.ToString("O", CultureInfo.InvariantCulture);
                 if (activity == activity_Raised)
                 {
                     return;
@@ -969,6 +1036,7 @@ namespace DiGi.Node.UI.Classes
             List<NodeJournalEntry> nodeJournalEntries_Suspended = nodeJobStore.Entries().FindAll(x => !nodeJobSupervisors.Exists(y => y.JobId == x.JobId) && !nodeOutboxStore.Contains(x.JobId));
 
             List<NodeJournalEntry> nodeJournalEntries_Resumable = [];
+            bool canMeasure;
             bool wantsClaim;
             bool needsTurn;
             lock (@lock)
@@ -982,9 +1050,20 @@ namespace DiGi.Node.UI.Classes
 
                 (NodeState nodeState, _) = Query.NodeActivity(nodeSettingOptions, onBattery, idleTime, availableMemoryMiB, nodeBudget);
                 wantsClaim = isJobAvailable && sandboxOk && nodeState == NodeState.Idle && !IsFull(nodeSettingOptions);
+                canMeasure = sandboxOk && nodeState == NodeState.Idle;
                 needsTurn = supervisors.Count > 0 || nodeJournalEntries_Resumable.Count > 0 || wantsClaim;
                 nodeJobChannel.IsJobHeld = supervisors.Count > 0 || nodeJournalEntries_Resumable.Count > 0;
             }
+
+            // A job goes first: the benchmark ends, and its processors are free before the job is claimed.
+            bool isMeasuring = IsMeasuring;
+            if (isMeasuring && !Query.IsBenchmarkAllowed(needsTurn, canMeasure, true, onBattery, null, true))
+            {
+                await StopBenchmarkAsync().ConfigureAwait(false);
+                isMeasuring = false;
+            }
+
+            bool wantsBenchmark = !isMeasuring && WantsBenchmark(nodeSettingOptions, needsTurn, canMeasure, onBattery);
 
             if (nodeRunTurn.IsHeld)
             {
@@ -1001,7 +1080,7 @@ namespace DiGi.Node.UI.Classes
                         isTurnOver = true;
                     }
 
-                    isReleased = supervisors.Count == 0 && (isTurnOver || !needsTurn);
+                    isReleased = supervisors.Count == 0 && !isMeasuring && (isTurnOver || (!needsTurn && !wantsBenchmark));
                 }
 
                 if (isReleased)
@@ -1018,6 +1097,24 @@ namespace DiGi.Node.UI.Classes
                     isTurnOver = false;
                     isWaitingForTurn = !isTaken;
                     turnTakenAt = isTaken ? timeProvider.GetTimestamp() : null;
+                }
+            }
+            else if (wantsBenchmark)
+            {
+                // A measurement does not queue for the turn: another profile would end its work for it.
+                if (nodeRunTurn.TryTake())
+                {
+                    lock (@lock)
+                    {
+                        isTurnOver = false;
+                        isWaitingForTurn = false;
+                        turnTakenAt = timeProvider.GetTimestamp();
+                    }
+                }
+                else
+                {
+                    Release();
+                    PauseBenchmark(Timing.BenchmarkTurnRetry);
                 }
             }
             else if (IsWaitingForTurn)
@@ -1042,6 +1139,135 @@ namespace DiGi.Node.UI.Classes
             {
                 await ClaimAsync(nodeSettingOptions, cancellationToken).ConfigureAwait(false);
             }
+
+            if (wantsBenchmark && !IsRunning)
+            {
+                StartBenchmark(nodeSettingOptions.MaxCpuPercent);
+            }
+        }
+
+        // Read once, when first asked for. Called under the lock.
+        private NodeBenchmarkState? BenchmarkState()
+        {
+            if (!isBenchmarkRead)
+            {
+                isBenchmarkRead = true;
+                nodeBenchmarkState = Create.NodeBenchmarkState(path_Benchmark);
+            }
+
+            return nodeBenchmarkState;
+        }
+
+        private void PauseBenchmark(TimeSpan timeSpan)
+        {
+            lock (@lock)
+            {
+                benchmarkAllowedAt = null;
+                benchmarkPause = (timeProvider.GetTimestamp(), timeSpan);
+            }
+        }
+
+        private bool WantsBenchmark(NodeSettingOptions nodeSettingOptions, bool hasJob, bool canMeasure, bool? onBattery)
+        {
+            lock (@lock)
+            {
+                bool isPaused = benchmarkPause is (long, TimeSpan) pause && timeProvider.GetElapsedTime(pause.Item1) < pause.Item2;
+                bool isDue = isBenchmarkRequested || Query.IsBenchmarkDue(BenchmarkState(), nodeSpecification, nodeSettingOptions.MaxCpuPercent, Benchmark.Version, timeProvider.GetUtcNow());
+
+                // The processor use is read last: each reading starts a new average, which the heartbeat reports too.
+                if (isStopping || isPaused || !isDue || nodeSpecification is null || !(nodeBudget?.Threads > 0) || !Query.IsBenchmarkAllowed(hasJob, canMeasure, true, onBattery, isBenchmarkRequested ? null : nodeMachine.CpuPercent(), isBenchmarkRequested))
+                {
+                    benchmarkAllowedAt = null;
+                    return false;
+                }
+
+                benchmarkAllowedAt ??= timeProvider.GetTimestamp();
+                return isBenchmarkRequested || timeProvider.GetElapsedTime(benchmarkAllowedAt.Value) >= Timing.BenchmarkQuiet;
+            }
+        }
+
+        private void StartBenchmark(int maxCpuPercent)
+        {
+            lock (@lock)
+            {
+                if (isStopping || nodeBudget?.Threads is not int threads || nodeSpecification is not NodeSpecification nodeSpecification_Measured)
+                {
+                    return;
+                }
+
+                CancellationTokenSource cancellationTokenSource_New = CancellationTokenSource.CreateLinkedTokenSource(cancellationTokenSource.Token);
+                cancellationTokenSource_Benchmark = cancellationTokenSource_New;
+                task_Benchmark = Task.Run(() => MeasureAsync(threads, maxCpuPercent, nodeSpecification_Measured, cancellationTokenSource_New), CancellationToken.None);
+            }
+
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        private async Task MeasureAsync(int threads, int maxCpuPercent, NodeSpecification nodeSpecification_Measured, CancellationTokenSource cancellationTokenSource_Measure)
+        {
+            BenchmarkSpecification? benchmarkSpecification = null;
+            try
+            {
+                benchmarkSpecification = await nodeWorkerHost!.MeasureAsync(threads, cancellationTokenSource_Measure.Token).ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                Serilog.Modify.Log(exception, "{Type}: the speed of the computer could not be measured", nameof(NodeJobManager));
+            }
+
+            bool isCanceled;
+            lock (@lock)
+            {
+                isCanceled = cancellationTokenSource_Measure.IsCancellationRequested;
+                cancellationTokenSource_Benchmark = null;
+                cancellationTokenSource_Measure.Dispose();
+                benchmarkAllowedAt = null;
+
+                // A measurement that made way for a job is taken up again, a requested one still as requested.
+                if (!isCanceled)
+                {
+                    isBenchmarkRequested = false;
+                }
+            }
+
+            if (!isCanceled)
+            {
+                if (benchmarkSpecification is null)
+                {
+                    PauseBenchmark(Timing.BenchmarkRetry);
+                }
+                else
+                {
+                    NodeBenchmarkState nodeBenchmarkState_New = new(new BenchmarkSpecification(benchmarkSpecification.SingleThread, benchmarkSpecification.MultiThread, benchmarkSpecification.Threads, benchmarkSpecification.Version, timeProvider.GetUtcNow()), nodeSpecification_Measured.Cpu?.Model, nodeSpecification_Measured.Cpu?.LogicalProcessors, nodeSpecification_Measured.MemoryMiB, maxCpuPercent);
+                    nodeBenchmarkState_New.Write(path_Benchmark);
+                    lock (@lock)
+                    {
+                        nodeBenchmarkState = nodeBenchmarkState_New;
+                        isBenchmarkRead = true;
+                    }
+
+                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Information, "{Type}: speed {MultiThread} on {Threads} threads, {SingleThread} on one", nameof(NodeJobManager), benchmarkSpecification.MultiThread ?? 0, benchmarkSpecification.Threads ?? 0, benchmarkSpecification.SingleThread ?? 0);
+                }
+            }
+
+            // The next look gives the turn back and tells the server.
+            Signal();
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        private async Task StopBenchmarkAsync()
+        {
+            Task? task;
+            lock (@lock)
+            {
+                cancellationTokenSource_Benchmark?.Cancel();
+                task = task_Benchmark;
+            }
+
+            if (task is not null)
+            {
+                await task.ConfigureAwait(false);
+            }
         }
 
         private void SetCpuPercent(int percent)
@@ -1065,6 +1291,11 @@ namespace DiGi.Node.UI.Classes
 
         private bool Start(NodeJobClaimResult nodeJobClaimResult, long leaseTimestamp, bool isResumed)
         {
+            lock (@lock)
+            {
+                nodeWorkerHost!.SpeedSingle = Query.BenchmarkSpecification(BenchmarkState(), nodeSpecification)?.SingleThread;
+            }
+
             NodeJobSupervisor nodeJobSupervisor = new(nodeWorkerHost!, nodeJobChannel, nodeMachine, nodeJobStore, nodeOutboxStore, nodeJobClaimResult, leaseTimestamp, isResumed, timeProvider, delayAsync);
             nodeJobSupervisor.Changed += (s, e) => Changed?.Invoke(this, EventArgs.Empty);
             nodeJobSupervisor.Resumed += (s, e) => Resumed?.Invoke(this, e);

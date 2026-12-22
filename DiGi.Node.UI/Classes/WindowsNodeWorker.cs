@@ -39,6 +39,7 @@ namespace DiGi.Node.UI.Classes
         private readonly NodeSandboxMode nodeSandboxMode;
         private readonly SemaphoreSlim semaphoreSlim = new(1, 1);
         private readonly TaskCompletionSource<NodeWorkerOutcome> taskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly int? speedSingle;
         private readonly int threads;
         private readonly TimeSpan? wallClock;
         private string? checkpointJson;
@@ -58,14 +59,16 @@ namespace DiGi.Node.UI.Classes
         /// <param name="nodeSandbox">The sandbox with the process. This object disposes it.</param>
         /// <param name="nodeSandboxMode">The sandbox the worker has to report.</param>
         /// <param name="threads">The number of threads the job got.</param>
+        /// <param name="speedSingle">The score of this computer on one thread, for the measures, or null.</param>
         /// <param name="usesGpu">Whether the job uses the graphics processor.</param>
         /// <param name="wallClock">The longest run, without time asleep, or null.</param>
         /// <param name="cancelGrace">The time between asking the job to stop at its time limit and ending it.</param>
-        public WindowsNodeWorker(NodeSandbox nodeSandbox, NodeSandboxMode nodeSandboxMode, int threads, bool usesGpu, TimeSpan? wallClock, TimeSpan cancelGrace)
+        public WindowsNodeWorker(NodeSandbox nodeSandbox, NodeSandboxMode nodeSandboxMode, int threads, int? speedSingle, bool usesGpu, TimeSpan? wallClock, TimeSpan cancelGrace)
         {
             this.nodeSandbox = nodeSandbox;
             this.nodeSandboxMode = nodeSandboxMode;
             this.threads = threads;
+            this.speedSingle = speedSingle;
             this.wallClock = wallClock;
             this.cancelGrace = cancelGrace;
             UsesGpu = usesGpu;
@@ -230,7 +233,7 @@ namespace DiGi.Node.UI.Classes
             await Task.WhenAll(task_Output, task_Error).WaitAsync(drainTimeout).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
             await FlushAsync().ConfigureAwait(false);
 
-            NodeJobMeasures nodeJobMeasures = new(nodeJobObject.PeakMemoryMiB, nodeJobObject.CpuSeconds, endedAt - startedAt, null, null, threads, null, null);
+            NodeJobMeasures nodeJobMeasures = new(nodeJobObject.PeakMemoryMiB, nodeJobObject.CpuSeconds, endedAt - startedAt, null, null, threads, speedSingle, null);
             bool isMemoryLimitHit = nodeJobObject.IsMemoryLimitHit();
             lock (@lock)
             {

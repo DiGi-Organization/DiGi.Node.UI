@@ -203,6 +203,21 @@ namespace DiGi.Node.UI.Constants
         public static readonly TimeSpan BenchmarkAge = TimeSpan.FromDays(30);
 
         /// <summary>
+        /// How long the computer must have been quiet before it is measured (04 §3.2).
+        /// </summary>
+        public static readonly TimeSpan BenchmarkQuiet = TimeSpan.FromSeconds(10);
+
+        /// <summary>
+        /// The pause after a measurement that failed.
+        /// </summary>
+        public static readonly TimeSpan BenchmarkRetry = TimeSpan.FromHours(1);
+
+        /// <summary>
+        /// The pause of a measurement that found another Windows profile running jobs.
+        /// </summary>
+        public static readonly TimeSpan BenchmarkTurnRetry = TimeSpan.FromMinutes(1);
+
+        /// <summary>
         /// How long a download may go without a byte before it counts as broken (16 §8.2). There is no limit for the whole download.
         /// </summary>
         public static readonly TimeSpan DownloadStall = TimeSpan.FromSeconds(60);

@@ -47,6 +47,9 @@ namespace DiGi.Node.UI.Classes
         public bool? SandboxOk { get; private set; }
 
         /// <inheritdoc/>
+        public int? SpeedSingle { get; set; }
+
+        /// <inheritdoc/>
         public string? WorkerVersion { get; }
 
         /// <inheritdoc/>
@@ -80,6 +83,17 @@ namespace DiGi.Node.UI.Classes
                 SandboxOk = false;
                 Serilog.Modify.Log(exception, "{Type}: the sandbox check failed", nameof(WindowsNodeWorkerHost));
             }
+        }
+
+        /// <inheritdoc/>
+        public async Task<BenchmarkSpecification?> MeasureAsync(int threads, CancellationToken cancellationToken = default)
+        {
+            if (nodeWorkerLauncher.CapabilitySid is not string capabilitySid || await nodePackageCache.AddAsync(path_Canary, capabilitySid, cancellationToken).ConfigureAwait(false) is not string path)
+            {
+                return null;
+            }
+
+            return await nodeCanary.MeasureAsync(path, threads, cancellationToken: cancellationToken).ConfigureAwait(false);
         }
 
         /// <inheritdoc/>
@@ -153,6 +167,7 @@ namespace DiGi.Node.UI.Classes
                 CheckpointJson = checkpointJson,
                 MemoryMiB = nodeJobClaimResult.Limits?.MemoryMiB ?? packageManifest.Limits?.MemoryMiB ?? 0,
                 Threads = nodeJobClaimResult.Reservation?.Threads ?? packageManifest.Resources?.MinThreads ?? 1,
+                SpeedSingle = SpeedSingle,
                 WallClock = wallClockMinutes is int minutes ? TimeSpan.FromMinutes(minutes) : null,
             };
 

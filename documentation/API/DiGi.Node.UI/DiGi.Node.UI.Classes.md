@@ -391,7 +391,7 @@ public System.Nullable<int> MemoryMiB { get; }
 
 ## NodeCanary Class
 
-The self\-check of the sandbox \(07 §4\.3\)\. It runs a package of its own in both sandboxes, lets it try what a job must not be able to do, and tries the same outside to see that it would work there\.
+The self\-check of the sandbox \(07 §4\.3\), and the benchmark that uses its package \(04 §3\.2\)\. It runs a package of its own in both sandboxes, lets it try what a job must not be able to do, and tries the same outside to see that it would work there\.
 
 ```csharp
 internal sealed class NodeCanary
@@ -441,6 +441,45 @@ The server a job must not reach\.
 
 The start of the names of the sandbox profiles\.
 ### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.MeasureAsync(string,int,System.Nullable_int_,System.Threading.CancellationToken)'></a>
+
+## NodeCanary\.MeasureAsync\(string, int, Nullable\<int\>, CancellationToken\) Method
+
+Measures the speed of the computer with the same package, in LPAC\. It does not run beside the self\-check, which clears the folder they share\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.Classes.BenchmarkSpecification?> MeasureAsync(string path, int threads, System.Nullable<int> runMilliseconds=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.MeasureAsync(string,int,System.Nullable_int_,System.Threading.CancellationToken).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The package of the self\-check in the package cache\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.MeasureAsync(string,int,System.Nullable_int_,System.Threading.CancellationToken).threads'></a>
+
+`threads` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of threads jobs may use\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.MeasureAsync(string,int,System.Nullable_int_,System.Threading.CancellationToken).runMilliseconds'></a>
+
+`runMilliseconds` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The length of one of the six runs, or null for the length every score is made with\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.MeasureAsync(string,int,System.Nullable_int_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that ends the measurement at once\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.Classes\.BenchmarkSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.benchmarkspecification 'DiGi\.Node\.Classes\.BenchmarkSpecification')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The scores without a time, or null when there is no valid score or it was cancelled\. The processors are free again by then\.
 
 <a name='DiGi.Node.UI.Classes.NodeCanary.RunAsync(string,System.Threading.CancellationToken)'></a>
 
@@ -2419,6 +2458,19 @@ public bool IsKeepAwakeWanted { get; }
 #### Property Value
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
+<a name='DiGi.Node.UI.Classes.NodeJobManager.IsMeasuring'></a>
+
+## NodeJobManager\.IsMeasuring Property
+
+Gets a value indicating whether the speed of the computer is measured now \(04 §3\.2\)\.
+
+```csharp
+public bool IsMeasuring { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
 <a name='DiGi.Node.UI.Classes.NodeJobManager.IsRunning'></a>
 
 ## NodeJobManager\.IsRunning Property
@@ -2661,6 +2713,16 @@ public System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeJobInfo> Jobs();
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeJobInfo](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobInfo 'DiGi\.Node\.UI\.Classes\.NodeJobInfo')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The descriptions\.
 
+<a name='DiGi.Node.UI.Classes.NodeJobManager.RequestBenchmark()'></a>
+
+## NodeJobManager\.RequestBenchmark\(\) Method
+
+Asks for a measurement of the speed, for the button Measure again\. It does not wait for other programs to be quiet, but for jobs and mains power as always\.
+
+```csharp
+public void RequestBenchmark();
+```
+
 <a name='DiGi.Node.UI.Classes.NodeJobManager.RunAsync(System.Threading.CancellationToken)'></a>
 
 ## NodeJobManager\.RunAsync\(CancellationToken\) Method
@@ -2760,6 +2822,27 @@ Says that the computer woke up, the connection is back or a setting changed: int
 ```csharp
 public void Wake();
 ```
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.WithBenchmark(DiGi.Node.Classes.NodeSpecification)'></a>
+
+## NodeJobManager\.WithBenchmark\(NodeSpecification\) Method
+
+Takes the computer as Windows describes it and adds its score\. The benchmark follows a change of what is given here\.
+
+```csharp
+public DiGi.Node.Classes.NodeSpecification? WithBenchmark(DiGi.Node.Classes.NodeSpecification? nodeSpecification);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.WithBenchmark(DiGi.Node.Classes.NodeSpecification).nodeSpecification'></a>
+
+`nodeSpecification` [DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')
+
+The computer, or null when it is unknown\.
+
+#### Returns
+[DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')  
+The computer with its score, or null\.
 ### Events
 
 <a name='DiGi.Node.UI.Classes.NodeJobManager.ActivityChanged'></a>
@@ -7780,6 +7863,19 @@ public System.Collections.Generic.IReadOnlyDictionary<string,string>? Paths { ge
 #### Property Value
 [System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')
 
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.SpeedSingle'></a>
+
+## NodeWorkerStart\.SpeedSingle Property
+
+Gets the score of this computer on one thread, or null when it was not measured\. It is only passed on with the measures\.
+
+```csharp
+public System.Nullable<int> SpeedSingle { get; init; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
 <a name='DiGi.Node.UI.Classes.NodeWorkerStart.Threads'></a>
 
 ## NodeWorkerStart\.Threads Property
@@ -8230,48 +8326,54 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 Implements [INodeWorker](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorker 'DiGi\.Node\.UI\.Interfaces\.INodeWorker'), [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
 ### Constructors
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan)'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,System.Nullable_int_,bool,System.Nullable_System.TimeSpan_,System.TimeSpan)'></a>
 
-## WindowsNodeWorker\(NodeSandbox, NodeSandboxMode, int, bool, Nullable\<TimeSpan\>, TimeSpan\) Constructor
+## WindowsNodeWorker\(NodeSandbox, NodeSandboxMode, int, Nullable\<int\>, bool, Nullable\<TimeSpan\>, TimeSpan\) Constructor
 
 Initializes a new instance of the [WindowsNodeWorker](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeWorker 'DiGi\.Node\.UI\.Classes\.WindowsNodeWorker') class\.
 
 ```csharp
-public WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox nodeSandbox, DiGi.Node.Enums.NodeSandboxMode nodeSandboxMode, int threads, bool usesGpu, System.Nullable<System.TimeSpan> wallClock, System.TimeSpan cancelGrace);
+public WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox nodeSandbox, DiGi.Node.Enums.NodeSandboxMode nodeSandboxMode, int threads, System.Nullable<int> speedSingle, bool usesGpu, System.Nullable<System.TimeSpan> wallClock, System.TimeSpan cancelGrace);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).nodeSandbox'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,System.Nullable_int_,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).nodeSandbox'></a>
 
 `nodeSandbox` [NodeSandbox](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSandbox 'DiGi\.Node\.UI\.Classes\.NodeSandbox')
 
 The sandbox with the process\. This object disposes it\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).nodeSandboxMode'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,System.Nullable_int_,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).nodeSandboxMode'></a>
 
 `nodeSandboxMode` [DiGi\.Node\.Enums\.NodeSandboxMode](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodesandboxmode 'DiGi\.Node\.Enums\.NodeSandboxMode')
 
 The sandbox the worker has to report\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).threads'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,System.Nullable_int_,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).threads'></a>
 
 `threads` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 The number of threads the job got\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).usesGpu'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,System.Nullable_int_,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).speedSingle'></a>
+
+`speedSingle` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The score of this computer on one thread, for the measures, or null\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,System.Nullable_int_,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).usesGpu'></a>
 
 `usesGpu` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the job uses the graphics processor\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).wallClock'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,System.Nullable_int_,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).wallClock'></a>
 
 `wallClock` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The longest run, without time asleep, or null\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).cancelGrace'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,System.Nullable_int_,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).cancelGrace'></a>
 
 `cancelGrace` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
@@ -8497,6 +8599,21 @@ Implements [SandboxOk](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeW
 #### Property Value
 [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.SpeedSingle'></a>
+
+## WindowsNodeWorkerHost\.SpeedSingle Property
+
+Gets or sets the score of this computer on one thread, or null\. It goes out with the measures of every job started from now on\.
+
+```csharp
+public System.Nullable<int> SpeedSingle { get; set; }
+```
+
+Implements [SpeedSingle](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost.SpeedSingle 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost\.SpeedSingle')
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
 <a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WorkerVersion'></a>
 
 ## WindowsNodeWorkerHost\.WorkerVersion Property
@@ -8559,6 +8676,35 @@ public void Dispose();
 ```
 
 Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.MeasureAsync(int,System.Threading.CancellationToken)'></a>
+
+## WindowsNodeWorkerHost\.MeasureAsync\(int, CancellationToken\) Method
+
+Measures the speed of the computer in the sandbox, within the processor share of the jobs \(04 §3\.2\)\. It takes about 5 seconds\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.Classes.BenchmarkSpecification?> MeasureAsync(int threads, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.MeasureAsync(int,System.Threading.CancellationToken).threads'></a>
+
+`threads` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of threads jobs may use\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.MeasureAsync(int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that ends the measurement at once\.
+
+Implements [MeasureAsync\(int, CancellationToken\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost.MeasureAsync(int,System.Threading.CancellationToken) 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost\.MeasureAsync\(int, System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.Classes\.BenchmarkSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.benchmarkspecification 'DiGi\.Node\.Classes\.BenchmarkSpecification')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task with the scores, without a time, or null when there is no valid score or it was cancelled\. It ends after the processors are free again\.
 
 <a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken)'></a>
 

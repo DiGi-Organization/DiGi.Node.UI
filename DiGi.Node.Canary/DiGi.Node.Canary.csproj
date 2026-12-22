@@ -24,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\DiGi.Node.UI\Constants\Benchmark.cs" Link="Constants\Benchmark.cs" />
     <Compile Include="..\DiGi.Node.UI\Constants\WorkerMessage.cs" Link="Constants\WorkerMessage.cs" />
   </ItemGroup>
 

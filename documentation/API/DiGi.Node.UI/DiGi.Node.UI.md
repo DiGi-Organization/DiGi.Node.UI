@@ -102,6 +102,27 @@ The icon of the application, or null\.
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Drawing\.Icon](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.icon 'System\.Drawing\.Icon')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The frames, empty without an icon\.
 
+<a name='DiGi.Node.UI.Create.NodeBenchmarkState(string)'></a>
+
+## Create\.NodeBenchmarkState\(string\) Method
+
+Reads benchmark\.json\. A missing file gives null; a file that cannot be read or that is not a JSON object is logged and gives null too, so the computer is measured again\.
+
+```csharp
+public static DiGi.Node.UI.Classes.NodeBenchmarkState? NodeBenchmarkState(string? path);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeBenchmarkState(string).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The path of the file\.
+
+#### Returns
+[NodeBenchmarkState](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeBenchmarkState 'DiGi\.Node\.UI\.Classes\.NodeBenchmarkState')  
+The last benchmark, or null\.
+
 <a name='DiGi.Node.UI.Create.NodeCapability(string)'></a>
 
 ## Create\.NodeCapability\(string\) Method
@@ -779,6 +800,33 @@ The English sentences that say why nothing was saved; empty on success\.
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the changed settings were written\.
 
+<a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeBenchmarkState,string)'></a>
+
+## Modify\.Write\(this NodeBenchmarkState, string\) Method
+
+Writes benchmark\.json atomically\.
+
+```csharp
+public static bool Write(this DiGi.Node.UI.Classes.NodeBenchmarkState? nodeBenchmarkState, string? path);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeBenchmarkState,string).nodeBenchmarkState'></a>
+
+`nodeBenchmarkState` [NodeBenchmarkState](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeBenchmarkState 'DiGi\.Node\.UI\.Classes\.NodeBenchmarkState')
+
+The last benchmark\.
+
+<a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeBenchmarkState,string).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The path of the file\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the file was written\.
+
 <a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeEventData,string)'></a>
 
 ## Modify\.Write\(this NodeEventData, string\) Method
@@ -959,6 +1007,33 @@ Whether a job runs now, which changes what some reasons mean\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The sentence, or null when the machine is neither paused nor busy\.
+
+<a name='DiGi.Node.UI.Query.BenchmarkSpecification(DiGi.Node.UI.Classes.NodeBenchmarkState,DiGi.Node.Classes.NodeSpecification)'></a>
+
+## Query\.BenchmarkSpecification\(NodeBenchmarkState, NodeSpecification\) Method
+
+Gets the score the computer reports\. A score of another processor is not its own; an old one, or one with another processor share, stays until the next measurement\.
+
+```csharp
+public static DiGi.Node.Classes.BenchmarkSpecification? BenchmarkSpecification(DiGi.Node.UI.Classes.NodeBenchmarkState? nodeBenchmarkState, DiGi.Node.Classes.NodeSpecification? nodeSpecification);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.BenchmarkSpecification(DiGi.Node.UI.Classes.NodeBenchmarkState,DiGi.Node.Classes.NodeSpecification).nodeBenchmarkState'></a>
+
+`nodeBenchmarkState` [NodeBenchmarkState](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeBenchmarkState 'DiGi\.Node\.UI\.Classes\.NodeBenchmarkState')
+
+The last measurement, or null\.
+
+<a name='DiGi.Node.UI.Query.BenchmarkSpecification(DiGi.Node.UI.Classes.NodeBenchmarkState,DiGi.Node.Classes.NodeSpecification).nodeSpecification'></a>
+
+`nodeSpecification` [DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')
+
+The computer as it is now, or null\.
+
+#### Returns
+[DiGi\.Node\.Classes\.BenchmarkSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.benchmarkspecification 'DiGi\.Node\.Classes\.BenchmarkSpecification')  
+The score, or null\.
 
 <a name='DiGi.Node.UI.Query.BudgetText(DiGi.Node.Classes.NodeBudget,DiGi.Node.Classes.NodeSpecification)'></a>
 
