@@ -256,5 +256,20 @@ namespace DiGi.Node.UI.Constants
         /// The pause before the self-check of the sandbox runs again after it failed.
         /// </summary>
         public static readonly TimeSpan SandboxRecheck = TimeSpan.FromHours(1);
+
+        /// <summary>
+        /// The longest time an uninstall tries to tell the server that the machine is gone.
+        /// </summary>
+        public static readonly TimeSpan UninstallTell = TimeSpan.FromSeconds(10);
+
+        /// <summary>
+        /// The time after which the question of an uninstall answers itself with "Remove".
+        /// </summary>
+        public static readonly TimeSpan UninstallQuestion = TimeSpan.FromSeconds(30);
+
+        /// <summary>
+        /// The time by which the question of an uninstall is answered, counted from the start of the uninstall. The installer ends the program after 60 seconds, and the rest is for deleting.
+        /// </summary>
+        public static readonly TimeSpan UninstallLimit = TimeSpan.FromSeconds(45);
     }
 }

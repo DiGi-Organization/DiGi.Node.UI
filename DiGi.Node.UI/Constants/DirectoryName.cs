@@ -8,7 +8,7 @@ namespace DiGi.Node.UI.Constants
         /// <summary>
         /// The data folder under the local application data of the user. It is separate from the install folder, which a repair or an uninstall deletes (D6).
         /// </summary>
-        public const string Data = "DiGi.Node.Data";
+        public const string Data = ProductName.Id + ".Data";
 
         /// <summary>
         /// The folder of the job folders, inside the data folder.

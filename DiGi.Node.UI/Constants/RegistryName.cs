@@ -13,7 +13,7 @@ namespace DiGi.Node.UI.Constants
         /// <summary>
         /// The name of the value of this application in <see cref="RunSubKey"/>.
         /// </summary>
-        public const string RunValue = "DiGi.Node.UI";
+        public const string RunValue = ProductName.Id + ".UI";
 
         /// <summary>
         /// The sub key under which Windows looks up the applications that show notifications.
@@ -23,6 +23,6 @@ namespace DiGi.Node.UI.Constants
         /// <summary>
         /// The application user model id of the toasts of this application.
         /// </summary>
-        public const string ApplicationUserModelId = "DiGi.Node.UI";
+        public const string ApplicationUserModelId = ProductName.Id + ".UI";
     }
 }

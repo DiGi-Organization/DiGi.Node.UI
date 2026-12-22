@@ -32,6 +32,11 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Gets the longest time the server is tried in all, or null when each request has only its own limit.
+        /// </summary>
+        public TimeSpan? TellLimit { get; init; }
+
+        /// <summary>
         /// Removes this machine. Nothing else may use the identity while it runs.
         /// </summary>
         /// <param name="cancellationToken">The token that cancels the request; only a requested cancellation is thrown.</param>
@@ -46,12 +51,32 @@ namespace DiGi.Node.UI.Classes
                 return null;
             }
 
-            bool told = await TellAsync(nodeIdentity, cancellationToken).ConfigureAwait(false);
+            bool told = false;
+            using (CancellationTokenSource cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
+            {
+                if (TellLimit is TimeSpan timeSpan)
+                {
+                    cancellationTokenSource.CancelAfter(timeSpan);
+                }
+
+                try
+                {
+                    told = await TellAsync(nodeIdentity, cancellationTokenSource.Token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+                {
+                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Type}: the server did not answer in time", nameof(NodeRemovalFlow));
+                }
+            }
 
             // The identity first: with it gone, a key left behind is only unused.
             try
             {
                 File.Delete(identityPath);
+            }
+            catch (DirectoryNotFoundException)
+            {
+                // The tray never ran here: there is no data folder, and so nothing to delete.
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {

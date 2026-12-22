@@ -4897,6 +4897,20 @@ The client of the server\.
 `identityPath` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The path of identity\.json; the job data lies next to it\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeRemovalFlow.TellLimit'></a>
+
+## NodeRemovalFlow\.TellLimit Property
+
+Gets the longest time the server is tried in all, or null when each request has only its own limit\.
+
+```csharp
+public System.Nullable<System.TimeSpan> TellLimit { get; init; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 ### Methods
 
 <a name='DiGi.Node.UI.Classes.NodeRemovalFlow.RemoveAsync(System.Threading.CancellationToken)'></a>
@@ -6120,6 +6134,138 @@ public string? ProblemReportAddress { get; }
 
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow'></a>
+
+## NodeUninstallFlow Class
+
+What DiGi Node removes when Windows uninstalls it \(09 §7\): the start with Windows, the machine in the account, the node keys and its data\. The installer has ended the tray and its jobs before, and ends this program after 60 seconds\.
+
+A step that fails is logged and the next one runs, because there is no second try.
+
+```csharp
+public class NodeUninstallFlow
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeUninstallFlow
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow.NodeUninstallFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string)'></a>
+
+## NodeUninstallFlow\(INodeKeyStore, NodeWebAPIClient, string\) Constructor
+
+Initializes a new instance of the [NodeUninstallFlow](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeUninstallFlow 'DiGi\.Node\.UI\.Classes\.NodeUninstallFlow') class\.
+
+```csharp
+public NodeUninstallFlow(DiGi.Node.UI.Interfaces.INodeKeyStore nodeKeyStore, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient, string dataDirectory);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow.NodeUninstallFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string).nodeKeyStore'></a>
+
+`nodeKeyStore` [INodeKeyStore](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKeyStore 'DiGi\.Node\.UI\.Interfaces\.INodeKeyStore')
+
+Where the node keys are kept\.
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow.NodeUninstallFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string).nodeWebAPIClient'></a>
+
+`nodeWebAPIClient` [NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')
+
+The client of the server\.
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow.NodeUninstallFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string).dataDirectory'></a>
+
+`dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The data folder of the tray\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow.ApplicationUserModelSubKey'></a>
+
+## NodeUninstallFlow\.ApplicationUserModelSubKey Property
+
+Gets the sub key of HKEY\_CURRENT\_USER with the identities of notifications; tests use their own\.
+
+```csharp
+public string ApplicationUserModelSubKey { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow.Limit'></a>
+
+## NodeUninstallFlow\.Limit Property
+
+Gets the time by which the question is answered, counted from the start\.
+
+```csharp
+public System.TimeSpan Limit { get; init; }
+```
+
+#### Property Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow.RunSubKey'></a>
+
+## NodeUninstallFlow\.RunSubKey Property
+
+Gets the sub key of HKEY\_CURRENT\_USER with the programs that start with Windows; tests use their own\.
+
+```csharp
+public string RunSubKey { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow.SandboxProfilePrefix'></a>
+
+## NodeUninstallFlow\.SandboxProfilePrefix Property
+
+Gets the start of the names of the sandbox profiles; tests use their own\.
+
+```csharp
+public string SandboxProfilePrefix { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow.TellLimit'></a>
+
+## NodeUninstallFlow\.TellLimit Property
+
+Gets the longest time the server is tried\.
+
+```csharp
+public System.TimeSpan TellLimit { get; init; }
+```
+
+#### Property Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow.Run(System.Func_long,System.TimeSpan,bool_)'></a>
+
+## NodeUninstallFlow\.Run\(Func\<long,TimeSpan,bool\>\) Method
+
+Uninstalls\. Everything that has to go is gone before the user is asked about the rest\.
+
+```csharp
+public bool Run(System.Func<long,System.TimeSpan,bool>? func_Keep);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeUninstallFlow.Run(System.Func_long,System.TimeSpan,bool_).func_Keep'></a>
+
+`func_Keep` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+Asks on the calling thread whether the downloaded scripts and tools stay, given their size in bytes and the time to answer; true keeps them\. Null asks nobody and removes everything\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when nothing that had to go is left on this computer\.
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient'></a>
 

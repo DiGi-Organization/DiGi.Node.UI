@@ -484,6 +484,32 @@ public const string SandboxProfilePrefix = "DiGi.Node.Worker.";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.ProductName'></a>
+
+## ProductName Class
+
+The name all names on a computer start with: folders, registry values, keys and shared objects\.
+
+```csharp
+public static class ProductName
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → ProductName
+### Fields
+
+<a name='DiGi.Node.UI.Constants.ProductName.Id'></a>
+
+## ProductName\.Id Field
+
+The id of the package and the start of every name on the computer\.
+
+```csharp
+public const string Id = "DiGi.Node";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.RegistryName'></a>
 
 ## RegistryName Class
@@ -1480,6 +1506,45 @@ How often a waiting Windows profile says again that it waits \(15 §10\)\.
 
 ```csharp
 public static readonly TimeSpan TurnWaiting;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.UninstallLimit'></a>
+
+## Timing\.UninstallLimit Field
+
+The time by which the question of an uninstall is answered, counted from the start of the uninstall\. The installer ends the program after 60 seconds, and the rest is for deleting\.
+
+```csharp
+public static readonly TimeSpan UninstallLimit;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.UninstallQuestion'></a>
+
+## Timing\.UninstallQuestion Field
+
+The time after which the question of an uninstall answers itself with "Remove"\.
+
+```csharp
+public static readonly TimeSpan UninstallQuestion;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.UninstallTell'></a>
+
+## Timing\.UninstallTell Field
+
+The longest time an uninstall tries to tell the server that the machine is gone\.
+
+```csharp
+public static readonly TimeSpan UninstallTell;
 ```
 
 #### Field Value

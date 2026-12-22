@@ -8,17 +8,17 @@ namespace DiGi.Node.UI.Constants
         /// <summary>
         /// The mutex the profile that runs jobs holds.
         /// </summary>
-        public const string Run = @"Global\DiGi.Node.Run";
+        public const string Run = @"Global\" + ProductName.Id + ".Run";
 
         /// <summary>
         /// The manual-reset event a waiting profile sets.
         /// </summary>
-        public const string RunWaiting = @"Global\DiGi.Node.Run.Waiting";
+        public const string RunWaiting = @"Global\" + ProductName.Id + ".Run.Waiting";
 
         /// <summary>
         /// The start of the name of every sandbox profile; the number of the job follows.
         /// </summary>
-        public const string SandboxProfilePrefix = "DiGi.Node.Worker.";
+        public const string SandboxProfilePrefix = ProductName.Id + ".Worker.";
 
         /// <summary>
         /// The capability that opens the package cache to a sandbox (07 §4.1).

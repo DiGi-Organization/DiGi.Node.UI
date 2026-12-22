@@ -597,6 +597,27 @@ public static class Modify
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Modify
 ### Methods
 
+<a name='DiGi.Node.UI.Modify.DeleteSandboxProfiles(string)'></a>
+
+## Modify\.DeleteSandboxProfiles\(string\) Method
+
+Deletes the sandbox profiles of this user whose names start with a text: those that workers of an earlier run left behind\. No worker may run meanwhile\.
+
+```csharp
+internal static bool DeleteSandboxProfiles(string prefix);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.DeleteSandboxProfiles(string).prefix'></a>
+
+`prefix` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The start of the names\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when none is left\.
+
 <a name='DiGi.Node.UI.Modify.DiscardJobData(string)'></a>
 
 ## Modify\.DiscardJobData\(string\) Method
@@ -871,6 +892,16 @@ The English sentences that say why nothing was saved; empty on success\.
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the changed settings were written\.
+
+<a name='DiGi.Node.UI.Modify.Uninstall()'></a>
+
+## Modify\.Uninstall\(\) Method
+
+Removes DiGi Node from this Windows user and from the account while the installer uninstalls it \(09 §7\)\. Called on the main thread of the program, which has no window yet\.
+
+```csharp
+internal static void Uninstall();
+```
 
 <a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeBenchmarkState,string)'></a>
 
@@ -1572,6 +1603,27 @@ true when the user interface works quietly and the events that only inform about
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true for [DiGi\.Node\.Enums\.NodeEventSeverity\.Decision](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.decision 'DiGi\.Node\.Enums\.NodeEventSeverity\.Decision') and [DiGi\.Node\.Enums\.NodeEventSeverity\.Security](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.security 'DiGi\.Node\.Enums\.NodeEventSeverity\.Security') and, when quiet work is not requested, for [DiGi\.Node\.Enums\.NodeEventSeverity\.Notice](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.notice 'DiGi\.Node\.Enums\.NodeEventSeverity\.Notice') and [DiGi\.Node\.Enums\.NodeEventSeverity\.Warning](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.warning 'DiGi\.Node\.Enums\.NodeEventSeverity\.Warning'); false for a null event, for [DiGi\.Node\.Enums\.NodeEventSeverity\.Undefined](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.undefined 'DiGi\.Node\.Enums\.NodeEventSeverity\.Undefined') and [DiGi\.Node\.Enums\.NodeEventSeverity\.Info](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.info 'DiGi\.Node\.Enums\.NodeEventSeverity\.Info') and for every other severity\.
 
+<a name='DiGi.Node.UI.Query.IsUninstallSilent(string)'></a>
+
+## Query\.IsUninstallSilent\(string\) Method
+
+Determines whether the installer uninstalls silently, from its command line: it carries `--silent` or `-s`\.
+
+```csharp
+public static bool IsUninstallSilent(string? commandLine);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.IsUninstallSilent(string).commandLine'></a>
+
+`commandLine` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The command line of the installer\. When it is unknown the uninstall is not silent; its question answers itself, so nothing can hang\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when nobody may be asked\.
+
 <a name='DiGi.Node.UI.Query.IsWindowsSupported(System.Version,bool,string)'></a>
 
 ## Query\.IsWindowsSupported\(Version, bool, string\) Method
@@ -1975,6 +2027,20 @@ The code the user approves\.
 [System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')  
 The address to open, or null when an argument is missing or the address does not pass\.
 
+<a name='DiGi.Node.UI.Query.ParentCommandLine()'></a>
+
+## Query\.ParentCommandLine\(\) Method
+
+Gets the command line of the program that started this one\. The installer does not say whether it runs silently, but its own command line does \(09 §7\)\.
+
+```csharp
+internal static string? ParentCommandLine();
+```
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The command line, or null when that program has ended or Windows does not tell\.
+
 <a name='DiGi.Node.UI.Query.ProgressText(System.Nullable_long_,System.Nullable_long_)'></a>
 
 ## Query\.ProgressText\(Nullable\<long\>, Nullable\<long\>\) Method
@@ -2180,6 +2246,27 @@ The held jobs, or null\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text, or null when no job runs\.
+
+<a name='DiGi.Node.UI.Query.SizeText(long)'></a>
+
+## Query\.SizeText\(long\) Method
+
+Gets a size as the user reads it, in MB below 1 GB and else in GB, at least 1 MB\.
+
+```csharp
+public static string SizeText(long bytes);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.SizeText(long).bytes'></a>
+
+`bytes` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The size in bytes\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text, for example "1\.2 GB"\.
 
 <a name='DiGi.Node.UI.Query.SpecificationText(DiGi.Node.Classes.NodeSpecification)'></a>
 

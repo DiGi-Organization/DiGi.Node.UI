@@ -18,6 +18,7 @@ namespace DiGi.Node.UI
             VelopackApp.Build()
                 .SetAutoApplyOnStartup(false)
                 .SetAppUserModelId(Constants.RegistryName.ApplicationUserModelId)
+                .OnBeforeUninstallFastCallback(_ => Modify.Uninstall())
                 .Run();
 
             App app = new();

@@ -120,7 +120,7 @@ namespace DiGi.Node.UI.Classes
         /// <param name="func_NodeWorkerHost">Creates the part that runs packages, from the session and the current settings, or null when this version has none. It is called once, not for a second or blocked start, and the host ends with this context.</param>
         /// <param name="nodeToaster">Shows the toasts of the events, or null for none. The application disposes it through this context.</param>
         public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, Func<NodeSession, Func<NodeSettingOptions>, INodeWorkerHost?>? func_NodeWorkerHost = null, INodeToaster? nodeToaster = null)
-            : base("DiGi Node", new DiGi.UI.Windows.Classes.TrayApplicationContextOptions() { SingleInstanceName = "DiGi.Node.UI", ShowWindowOnStartup = showWindowOnStartup, HideOnMinimize = true, HideOnDeactivate = false })
+            : base("DiGi Node", new DiGi.UI.Windows.Classes.TrayApplicationContextOptions() { SingleInstanceName = ProductName.Id + ".UI", ShowWindowOnStartup = showWindowOnStartup, HideOnMinimize = true, HideOnDeactivate = false })
         {
             MainWindow? mainWindow = Window;
             if (mainWindow is null || NotifyIcon?.ContextMenuStrip is not ContextMenuStrip contextMenuStrip)

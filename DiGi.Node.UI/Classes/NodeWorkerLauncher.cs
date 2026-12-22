@@ -58,10 +58,7 @@ namespace DiGi.Node.UI.Classes
         /// </summary>
         public void DeleteLeftoverProfiles()
         {
-            foreach (string name in Query.SandboxProfileNames(profilePrefix))
-            {
-                Modify.TryDeleteSandboxProfile(name);
-            }
+            Modify.DeleteSandboxProfiles(profilePrefix);
         }
 
         /// <summary>

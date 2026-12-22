@@ -1055,3 +1055,68 @@ public bool Save();
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the changes were saved, or there were none\.
+
+<a name='DiGi.Node.UI.Windows.UninstallWindow'></a>
+
+## UninstallWindow Class
+
+Asks at an uninstall whether the downloaded scripts and tools stay for a later install \(09 §7\)\. It answers itself with "Remove", because the installer does not wait for long\.
+
+```csharp
+public class UninstallWindow : System.Windows.Window, System.Windows.Markup.IComponentConnector
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Threading\.DispatcherObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.threading.dispatcherobject 'System\.Windows\.Threading\.DispatcherObject') → [System\.Windows\.DependencyObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.dependencyobject 'System\.Windows\.DependencyObject') → [System\.Windows\.Media\.Visual](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.visual 'System\.Windows\.Media\.Visual') → [System\.Windows\.UIElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.uielement 'System\.Windows\.UIElement') → [System\.Windows\.FrameworkElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.frameworkelement 'System\.Windows\.FrameworkElement') → [System\.Windows\.Controls\.Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control 'System\.Windows\.Controls\.Control') → [System\.Windows\.Controls\.ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol 'System\.Windows\.Controls\.ContentControl') → [System\.Windows\.Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window 'System\.Windows\.Window') → UninstallWindow
+
+Implements [System\.Windows\.Markup\.IComponentConnector](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector 'System\.Windows\.Markup\.IComponentConnector')
+### Constructors
+
+<a name='DiGi.Node.UI.Windows.UninstallWindow.UninstallWindow(long,System.TimeSpan)'></a>
+
+## UninstallWindow\(long, TimeSpan\) Constructor
+
+Initializes a new instance of the [UninstallWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.UninstallWindow 'DiGi\.Node\.UI\.Windows\.UninstallWindow') class\. The time to answer starts now\.
+
+```csharp
+public UninstallWindow(long size, System.TimeSpan timeout);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.UninstallWindow.UninstallWindow(long,System.TimeSpan).size'></a>
+
+`size` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The size of the downloads in bytes\.
+
+<a name='DiGi.Node.UI.Windows.UninstallWindow.UninstallWindow(long,System.TimeSpan).timeout'></a>
+
+`timeout` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+The time after which the window closes with "Remove"\.
+### Properties
+
+<a name='DiGi.Node.UI.Windows.UninstallWindow.IsKept'></a>
+
+## UninstallWindow\.IsKept Property
+
+Gets whether the user chose to keep the downloads\.
+
+```csharp
+public bool IsKept { get; private set; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+### Methods
+
+<a name='DiGi.Node.UI.Windows.UninstallWindow.InitializeComponent()'></a>
+
+## UninstallWindow\.InitializeComponent\(\) Method
+
+InitializeComponent
+
+```csharp
+public void InitializeComponent();
+```
+
+Implements [InitializeComponent\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector.initializecomponent 'System\.Windows\.Markup\.IComponentConnector\.InitializeComponent')

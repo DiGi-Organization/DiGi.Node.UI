@@ -8,6 +8,6 @@ namespace DiGi.Node.UI.Constants
         /// <summary>
         /// The first characters of every node key name.
         /// </summary>
-        public const string Prefix = "DiGi.Node-";
+        public const string Prefix = ProductName.Id + "-";
     }
 }

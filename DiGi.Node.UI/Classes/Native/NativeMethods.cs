@@ -112,6 +112,12 @@ namespace DiGi.Node.UI.Classes
         [LibraryImport("kernel32.dll")]
         internal static partial int CloseHandle(nint handle);
 
+        [LibraryImport("kernel32.dll", SetLastError = true)]
+        internal static partial SafeNativeHandle OpenProcess(uint access, int inheritHandle, uint processId);
+
+        [LibraryImport("ntdll.dll")]
+        internal static partial int NtQueryInformationProcess(nint process, int informationClass, void* information, uint length, out uint returnLength);
+
         [LibraryImport("kernel32.dll")]
         internal static partial uint GetErrorMode();
 
