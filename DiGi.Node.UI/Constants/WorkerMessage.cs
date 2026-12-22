@@ -26,7 +26,7 @@ namespace DiGi.Node.UI.Constants
         internal const string Cancel = "cancel";
 
         /// <summary>
-        /// To the worker: the checkpoint of this number was accepted.
+        /// To the worker: the checkpoint of this number and all before it were accepted.
         /// </summary>
         internal const string CheckpointSaved = "checkpointSaved";
 
@@ -89,6 +89,16 @@ namespace DiGi.Node.UI.Constants
         /// The folder the job may write to.
         /// </summary>
         internal const string ScratchDirectory = "scratchDirectory";
+
+        /// <summary>
+        /// The largest size of a checkpoint in bytes.
+        /// </summary>
+        internal const string CheckpointBytes = "checkpointBytes";
+
+        /// <summary>
+        /// The largest size of the result in bytes.
+        /// </summary>
+        internal const string ResultBytes = "resultBytes";
 
         /// <summary>
         /// The sandbox the worker found itself in.

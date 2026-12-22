@@ -40,6 +40,12 @@ namespace DiGi.Node.UI.Interfaces
         Task<NodeWorkerOutcome?> PrepareAsync(NodeJobClaimResult nodeJobClaimResult, string jobDirectory, CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Sets the processor share of all jobs together, now and for later jobs. What one job leaves unused, another one can use (06 §3.2).
+        /// </summary>
+        /// <param name="cpuPercent">The share of the whole machine, 1 to 100.</param>
+        void SetCpuPercent(int cpuPercent);
+
+        /// <summary>
         /// Starts a worker for a prepared job inside its limits.
         /// </summary>
         /// <param name="nodeJobClaimResult">The claimed job.</param>

@@ -411,6 +411,9 @@ One running job\. Disposing it ends whatever of it still runs\.
 public interface INodeWorker : System.IDisposable
 ```
 
+Derived  
+↳ [WindowsNodeWorker](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeWorker 'DiGi\.Node\.UI\.Classes\.WindowsNodeWorker')
+
 Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
 ### Properties
 
@@ -460,23 +463,6 @@ Ends the job at once, whatever its code does\.
 ```csharp
 void Kill();
 ```
-
-<a name='DiGi.Node.UI.Interfaces.INodeWorker.SetCpuPercent(int)'></a>
-
-## INodeWorker\.SetCpuPercent\(int\) Method
-
-Changes the processor share of the job while it runs\.
-
-```csharp
-void SetCpuPercent(int cpuPercent);
-```
-#### Parameters
-
-<a name='DiGi.Node.UI.Interfaces.INodeWorker.SetCpuPercent(int).cpuPercent'></a>
-
-`cpuPercent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
-
-The share of the whole machine, 1 to 100\.
 ### Events
 
 <a name='DiGi.Node.UI.Interfaces.INodeWorker.Reported'></a>
@@ -585,6 +571,23 @@ The token that cancels the work\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 null when the job can start, else how the job ends without having run, for example a rejected package\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.SetCpuPercent(int)'></a>
+
+## INodeWorkerHost\.SetCpuPercent\(int\) Method
+
+Sets the processor share of all jobs together, now and for later jobs\. What one job leaves unused, another one can use \(06 §3\.2\)\.
+
+```csharp
+void SetCpuPercent(int cpuPercent);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.SetCpuPercent(int).cpuPercent'></a>
+
+`cpuPercent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The share of the whole machine, 1 to 100\.
 
 <a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.StartAsync(DiGi.Node.Classes.NodeJobClaimResult,string,string,System.Threading.CancellationToken)'></a>
 

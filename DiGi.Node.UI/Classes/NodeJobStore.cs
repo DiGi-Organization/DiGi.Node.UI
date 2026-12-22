@@ -104,7 +104,7 @@ namespace DiGi.Node.UI.Classes
                     {
                         if (!names.Contains(Path.GetFileName(path)))
                         {
-                            DeleteDirectory(path);
+                            Modify.TryDeleteDirectory(path);
                         }
                     }
                 }
@@ -186,7 +186,7 @@ namespace DiGi.Node.UI.Classes
                 }
 
                 Delete(ClaimPath(jobId));
-                DeleteDirectory(JobDirectory(jobId));
+                Modify.TryDeleteDirectory(JobDirectory(jobId));
             }
         }
 
@@ -242,44 +242,6 @@ namespace DiGi.Node.UI.Classes
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
                 Serilog.Modify.Log(exception, "{Type}: a file could not be deleted", nameof(NodeJobStore));
-            }
-        }
-
-        // A recursive delete removes a link and does not follow it.
-        private static void DeleteDirectory(string path)
-        {
-            try
-            {
-                DirectoryInfo directoryInfo = new(path);
-                if (directoryInfo.Exists)
-                {
-                    if (!directoryInfo.Attributes.HasFlag(FileAttributes.ReparsePoint))
-                    {
-                        DeleteLinks(directoryInfo);
-                    }
-
-                    directoryInfo.Delete(!directoryInfo.Attributes.HasFlag(FileAttributes.ReparsePoint));
-                }
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            {
-                Serilog.Modify.Log(exception, "{Type}: a job folder could not be deleted", nameof(NodeJobStore));
-            }
-        }
-
-        // Links go first and are not followed: the recursive delete fails over them.
-        private static void DeleteLinks(DirectoryInfo directoryInfo)
-        {
-            foreach (DirectoryInfo directoryInfo_Child in directoryInfo.GetDirectories())
-            {
-                if (directoryInfo_Child.Attributes.HasFlag(FileAttributes.ReparsePoint))
-                {
-                    directoryInfo_Child.Delete();
-                }
-                else
-                {
-                    DeleteLinks(directoryInfo_Child);
-                }
             }
         }
 

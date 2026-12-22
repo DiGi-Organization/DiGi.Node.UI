@@ -220,7 +220,9 @@ namespace DiGi.Node.UI.Classes
         {
             string? model = (RegistryValue(ProcessorSubKey, "ProcessorNameString") as string)?.Trim();
             int? baseClockMHz = RegistryValue(ProcessorSubKey, "~MHz") is int value && value > 0 ? value : null;
-            (int? physicalCores, int? logicalProcessors) = ProcessorCounts();
+            List<NodeProcessorCore> nodeProcessorCores = Create.NodeProcessorCores();
+            int? physicalCores = nodeProcessorCores.Count > 0 ? nodeProcessorCores.Count : null;
+            int? logicalProcessors = nodeProcessorCores.Count > 0 ? nodeProcessorCores.Sum(x => BitOperations.PopCount(x.Mask)) : null;
 
             if (string.IsNullOrEmpty(model) && baseClockMHz is null && logicalProcessors is null)
             {
@@ -284,64 +286,6 @@ namespace DiGi.Node.UI.Classes
             }
 
             return string.Join(' ', parts);
-        }
-
-        // Physical cores and logical processors of all processor groups.
-        private static (int? PhysicalCores, int? LogicalProcessors) ProcessorCounts()
-        {
-            const int relationProcessorCore = 0;
-
-            uint length = 0;
-            GetLogicalProcessorInformationEx(relationProcessorCore, IntPtr.Zero, ref length);
-            if (length == 0)
-            {
-                return (null, null);
-            }
-
-            IntPtr buffer = Marshal.AllocHGlobal((int)length);
-            try
-            {
-                if (!GetLogicalProcessorInformationEx(relationProcessorCore, buffer, ref length))
-                {
-                    return (null, null);
-                }
-
-                // One record per core: Relationship (4), Size (4), Flags (1), EfficiencyClass (1), Reserved (20),
-                // GroupCount (2), then one GROUP_AFFINITY per group: Mask (pointer size), Group (2), Reserved (6).
-                const int offset_Size = 4;
-                const int offset_GroupCount = 30;
-                const int offset_GroupMask = 32;
-                int size_GroupAffinity = IntPtr.Size + 8;
-
-                int physicalCores = 0;
-                int logicalProcessors = 0;
-
-                int offset = 0;
-                while (offset < length)
-                {
-                    int size = Marshal.ReadInt32(buffer, offset + offset_Size);
-                    if (size <= 0)
-                    {
-                        break;
-                    }
-
-                    int groupCount = Marshal.ReadInt16(buffer, offset + offset_GroupCount);
-                    for (int i = 0; i < groupCount; i++)
-                    {
-                        IntPtr mask = Marshal.ReadIntPtr(buffer, offset + offset_GroupMask + (i * size_GroupAffinity));
-                        logicalProcessors += BitOperations.PopCount(unchecked((ulong)mask.ToInt64()));
-                    }
-
-                    physicalCores++;
-                    offset += size;
-                }
-
-                return (physicalCores > 0 ? physicalCores : null, logicalProcessors > 0 ? logicalProcessors : null);
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(buffer);
-            }
         }
 
         private static object? RegistryValue(string subKey, string name)
@@ -460,10 +404,6 @@ namespace DiGi.Node.UI.Classes
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool GetLastInputInfo(ref LastInput lastInput);
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool GetLogicalProcessorInformationEx(int relationshipType, IntPtr buffer, ref uint returnedLength);
 
         [DllImport("kernel32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]

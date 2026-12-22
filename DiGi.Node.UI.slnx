@@ -7,4 +7,5 @@
     <File Path="SECURITY.md" />
   </Folder>
   <Project Path="DiGi.Node.UI/DiGi.Node.UI.csproj" />
+  <Project Path="DiGi.Node.Worker/DiGi.Node.Worker.csproj" />
 </Solution>

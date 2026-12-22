@@ -54,7 +54,6 @@ namespace DiGi.Node.UI.Classes
 
         private int checkpointSeq;
 
-        private int? cpuPercent;
 
         private long? current;
 
@@ -401,27 +400,6 @@ namespace DiGi.Node.UI.Classes
                 nodeWorker?.Dispose();
                 Changed?.Invoke(this, EventArgs.Empty);
             }
-        }
-
-        /// <summary>
-        /// Gives the processor share of the worker, now or when it starts.
-        /// </summary>
-        /// <param name="percent">The share of the whole machine, 1 to 100.</param>
-        public void SetCpuPercent(int percent)
-        {
-            INodeWorker? nodeWorker_Temp;
-            lock (@lock)
-            {
-                if (cpuPercent == percent)
-                {
-                    return;
-                }
-
-                cpuPercent = percent;
-                nodeWorker_Temp = nodeWorker;
-            }
-
-            nodeWorker_Temp?.SetCpuPercent(percent);
         }
 
         /// <summary>
@@ -1094,21 +1072,14 @@ namespace DiGi.Node.UI.Classes
 
             nodeWorker_New.Reported += OnReported;
 
-            int? percent;
             NodeJobReason nodeJobReason;
             lock (@lock)
             {
                 nodeWorker = nodeWorker_New;
-                percent = cpuPercent;
                 nodeJobReason = cancelReason;
             }
 
             Watch(nodeWorker_New.Completion);
-
-            if (percent is int percent_Value)
-            {
-                nodeWorker_New.SetCpuPercent(percent_Value);
-            }
 
             if (nodeJobReason == NodeJobReason.StoppedByOperator)
             {

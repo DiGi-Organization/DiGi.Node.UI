@@ -276,6 +276,19 @@ public static class ObjectName
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → ObjectName
 ### Fields
 
+<a name='DiGi.Node.UI.Constants.ObjectName.PackageCacheCapability'></a>
+
+## ObjectName\.PackageCacheCapability Field
+
+The capability that opens the package cache to a sandbox \(07 §4\.1\)\.
+
+```csharp
+public const string PackageCacheCapability = "DiGi.Node.PackageCache";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.ObjectName.Run'></a>
 
 ## ObjectName\.Run Field
@@ -297,6 +310,19 @@ The manual\-reset event a waiting profile sets\.
 
 ```csharp
 public const string RunWaiting = "Global\DiGi.Node.Run.Waiting";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.ObjectName.SandboxProfilePrefix'></a>
+
+## ObjectName\.SandboxProfilePrefix Field
+
+The start of the name of every sandbox profile; the number of the job follows\.
+
+```csharp
+public const string SandboxProfilePrefix = "DiGi.Node.Worker.";
 ```
 
 #### Field Value
@@ -1225,6 +1251,19 @@ internal const string Checkpoint = "checkpoint";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.WorkerMessage.CheckpointBytes'></a>
+
+## WorkerMessage\.CheckpointBytes Field
+
+The largest size of a checkpoint in bytes\.
+
+```csharp
+internal const string CheckpointBytes = "checkpointBytes";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.WorkerMessage.CheckpointJson'></a>
 
 ## WorkerMessage\.CheckpointJson Field
@@ -1242,7 +1281,7 @@ internal const string CheckpointJson = "checkpointJson";
 
 ## WorkerMessage\.CheckpointSaved Field
 
-To the worker: the checkpoint of this number was accepted\.
+To the worker: the checkpoint of this number and all before it were accepted\.
 
 ```csharp
 internal const string CheckpointSaved = "checkpointSaved";
@@ -1428,6 +1467,19 @@ From the worker: the job finished\.
 
 ```csharp
 internal const string Result = "result";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.ResultBytes'></a>
+
+## WorkerMessage\.ResultBytes Field
+
+The largest size of the result in bytes\.
+
+```csharp
+internal const string ResultBytes = "resultBytes";
 ```
 
 #### Field Value

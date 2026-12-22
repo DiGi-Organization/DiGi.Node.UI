@@ -14,5 +14,15 @@ namespace DiGi.Node.UI.Constants
         /// The manual-reset event a waiting profile sets.
         /// </summary>
         public const string RunWaiting = @"Global\DiGi.Node.Run.Waiting";
+
+        /// <summary>
+        /// The start of the name of every sandbox profile; the number of the job follows.
+        /// </summary>
+        public const string SandboxProfilePrefix = "DiGi.Node.Worker.";
+
+        /// <summary>
+        /// The capability that opens the package cache to a sandbox (07 §4.1).
+        /// </summary>
+        public const string PackageCacheCapability = "DiGi.Node.PackageCache";
     }
 }

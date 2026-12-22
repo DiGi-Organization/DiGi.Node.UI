@@ -70,10 +70,8 @@ namespace DiGi.Node.UI.Classes
 
         private long? lowMemoryAt;
 
-        // The processor share of the settings at the last look, and whether it was changed while this manager runs.
-        private int? maxCpuPercent_Seen;
-
-        private bool isMaxCpuPercentChanged;
+        // The processor share the host was given last.
+        private int? cpuPercent;
 
         private NodeBudget? nodeBudget;
 
@@ -576,8 +574,9 @@ namespace DiGi.Node.UI.Classes
         {
             List<NodeJobSupervisor> nodeJobSupervisors = Supervisors();
 
-            isMaxCpuPercentChanged |= maxCpuPercent_Seen is int maxCpuPercent && maxCpuPercent != nodeSettingOptions.MaxCpuPercent;
-            maxCpuPercent_Seen = nodeSettingOptions.MaxCpuPercent;
+            // Before anything that can end this look: also a changed setting counts at once for the running jobs (24 §4).
+            bool isUserActive = IsUserActive(nodeSettingOptions, idleTime);
+            SetCpuPercent(isUserActive ? nodeSettingOptions.InUseCpuPercent : nodeSettingOptions.MaxCpuPercent);
 
             if (nodeJobSupervisors.Count > 0 && onBattery == true && !nodeSettingOptions.RunOnBattery)
             {
@@ -605,34 +604,15 @@ namespace DiGi.Node.UI.Classes
                 lowMemoryAt = null;
             }
 
-            if (IsUserActive(nodeSettingOptions, idleTime))
+            if (isUserActive)
             {
                 // A graphics processor cannot be capped: its job is given up (D46).
                 await InterruptAsync(nodeJobSupervisors.FindAll(x => x.UsesGpu), NodeJobReason.UserActive, cancellationToken).ConfigureAwait(false);
-
-                List<NodeJobSupervisor> nodeJobSupervisors_Capped = nodeJobSupervisors.FindAll(x => !x.UsesGpu);
-                foreach (NodeJobSupervisor nodeJobSupervisor in nodeJobSupervisors_Capped)
-                {
-                    nodeJobSupervisor.SetCpuPercent(Math.Max(1, nodeSettingOptions.InUseCpuPercent / nodeJobSupervisors_Capped.Count));
-                }
-
-                lock (@lock)
-                {
-                    isSlowed = nodeJobSupervisors_Capped.Count > 0;
-                }
             }
-            else if (IsSlowed || isMaxCpuPercentChanged)
-            {
-                // Also a changed setting: it counts at once for the running jobs (24 §4). A job already given this share is left alone.
-                foreach (NodeJobSupervisor nodeJobSupervisor in nodeJobSupervisors)
-                {
-                    nodeJobSupervisor.SetCpuPercent(nodeSettingOptions.MaxCpuPercent);
-                }
 
-                lock (@lock)
-                {
-                    isSlowed = false;
-                }
+            lock (@lock)
+            {
+                isSlowed = isUserActive && nodeJobSupervisors.Exists(x => !x.UsesGpu);
             }
         }
 
@@ -1021,6 +1001,17 @@ namespace DiGi.Node.UI.Classes
             {
                 await ClaimAsync(nodeSettingOptions, cancellationToken).ConfigureAwait(false);
             }
+        }
+
+        private void SetCpuPercent(int percent)
+        {
+            if (nodeWorkerHost is null || cpuPercent == percent)
+            {
+                return;
+            }
+
+            cpuPercent = percent;
+            nodeWorkerHost.SetCpuPercent(percent);
         }
 
         private void Signal()

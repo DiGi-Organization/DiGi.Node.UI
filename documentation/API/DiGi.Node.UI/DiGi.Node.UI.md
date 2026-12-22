@@ -102,6 +102,27 @@ The icon of the application, or null\.
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Drawing\.Icon](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.icon 'System\.Drawing\.Icon')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The frames, empty without an icon\.
 
+<a name='DiGi.Node.UI.Create.NodeCapability(string)'></a>
+
+## Create\.NodeCapability\(string\) Method
+
+Derives the security identifier of a capability of our own\. The same name gives the same identifier on every computer\.
+
+```csharp
+internal static DiGi.Node.UI.Classes.NodeCapability? NodeCapability(string name);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeCapability(string).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the capability\.
+
+#### Returns
+[NodeCapability](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCapability 'DiGi\.Node\.UI\.Classes\.NodeCapability')  
+The capability, or null when Windows refuses the name\.
+
 <a name='DiGi.Node.UI.Create.NodeDataRows()'></a>
 
 ## Create\.NodeDataRows\(\) Method
@@ -185,6 +206,60 @@ The answer of the resume, or null\.
 [DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')  
 The claim, or null without an earlier one\.
 
+<a name='DiGi.Node.UI.Create.NodeJobObject(int)'></a>
+
+## Create\.NodeJobObject\(int\) Method
+
+Creates the Job Object of the budget, which holds every worker: the hard processor limit and the memory backstop \(06 §3\.2\)\.
+
+```csharp
+internal static DiGi.Node.UI.Classes.NodeJobObject? NodeJobObject(int cpuPercent);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeJobObject(int).cpuPercent'></a>
+
+`cpuPercent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The share of the whole machine all jobs may use together, 1 to 100\.
+
+#### Returns
+[NodeJobObject](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobObject 'DiGi\.Node\.UI\.Classes\.NodeJobObject')  
+The job, or null when Windows refuses a limit\.
+
+<a name='DiGi.Node.UI.Create.NodeJobObject(int,int,DiGi.Node.UI.Classes.NodeCoreGrant)'></a>
+
+## Create\.NodeJobObject\(int, int, NodeCoreGrant\) Method
+
+Creates the Job Object of one job with all of its limits, so that no code of the job ever runs without them\.
+
+```csharp
+internal static DiGi.Node.UI.Classes.NodeJobObject? NodeJobObject(int memoryMiB, int processes, DiGi.Node.UI.Classes.NodeCoreGrant nodeCoreGrant);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeJobObject(int,int,DiGi.Node.UI.Classes.NodeCoreGrant).memoryMiB'></a>
+
+`memoryMiB` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The memory limit in MiB\.
+
+<a name='DiGi.Node.UI.Create.NodeJobObject(int,int,DiGi.Node.UI.Classes.NodeCoreGrant).processes'></a>
+
+`processes` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The highest number of processes at once\.
+
+<a name='DiGi.Node.UI.Create.NodeJobObject(int,int,DiGi.Node.UI.Classes.NodeCoreGrant).nodeCoreGrant'></a>
+
+`nodeCoreGrant` [NodeCoreGrant](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCoreGrant 'DiGi\.Node\.UI\.Classes\.NodeCoreGrant')
+
+The logical processors of the job\.
+
+#### Returns
+[NodeJobObject](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobObject 'DiGi\.Node\.UI\.Classes\.NodeJobObject')  
+The job, or null when Windows refuses a limit\.
+
 <a name='DiGi.Node.UI.Create.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.DateTimeOffset)'></a>
 
 ## Create\.NodeOutboxEntry\(Guid, Guid, NodeWorkerOutcome, DateTimeOffset\) Method
@@ -223,6 +298,92 @@ The time of the entry\.
 #### Returns
 [NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry')  
 The entry to keep in the outbox\.
+
+<a name='DiGi.Node.UI.Create.NodeProcessorCores()'></a>
+
+## Create\.NodeProcessorCores\(\) Method
+
+Reads the physical cores of this computer, of all processor groups\.
+
+```csharp
+public static System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeProcessorCore> NodeProcessorCores();
+```
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeProcessorCore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeProcessorCore 'DiGi\.Node\.UI\.Classes\.NodeProcessorCore')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The cores, or an empty list when Windows does not tell\.
+
+<a name='DiGi.Node.UI.Create.NodeSandboxProcess(string,DiGi.Node.UI.Classes.NodeSandboxProfile,DiGi.Node.UI.Classes.NodeCapability,DiGi.Node.Enums.NodeSandboxMode,string,int)'></a>
+
+## Create\.NodeSandboxProcess\(string, NodeSandboxProfile, NodeCapability, NodeSandboxMode, string, int\) Method
+
+Creates a process in an AppContainer\. It is suspended: nothing of it runs until its limits are set and it is resumed\.
+
+```csharp
+internal static DiGi.Node.UI.Classes.NodeSandboxProcess? NodeSandboxProcess(string path, DiGi.Node.UI.Classes.NodeSandboxProfile nodeSandboxProfile, DiGi.Node.UI.Classes.NodeCapability nodeCapability, DiGi.Node.Enums.NodeSandboxMode nodeSandboxMode, string directory, int threads);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeSandboxProcess(string,DiGi.Node.UI.Classes.NodeSandboxProfile,DiGi.Node.UI.Classes.NodeCapability,DiGi.Node.Enums.NodeSandboxMode,string,int).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The program\.
+
+<a name='DiGi.Node.UI.Create.NodeSandboxProcess(string,DiGi.Node.UI.Classes.NodeSandboxProfile,DiGi.Node.UI.Classes.NodeCapability,DiGi.Node.Enums.NodeSandboxMode,string,int).nodeSandboxProfile'></a>
+
+`nodeSandboxProfile` [NodeSandboxProfile](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSandboxProfile 'DiGi\.Node\.UI\.Classes\.NodeSandboxProfile')
+
+The profile of the job\.
+
+<a name='DiGi.Node.UI.Create.NodeSandboxProcess(string,DiGi.Node.UI.Classes.NodeSandboxProfile,DiGi.Node.UI.Classes.NodeCapability,DiGi.Node.Enums.NodeSandboxMode,string,int).nodeCapability'></a>
+
+`nodeCapability` [NodeCapability](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCapability 'DiGi\.Node\.UI\.Classes\.NodeCapability')
+
+The only capability the process gets\.
+
+<a name='DiGi.Node.UI.Create.NodeSandboxProcess(string,DiGi.Node.UI.Classes.NodeSandboxProfile,DiGi.Node.UI.Classes.NodeCapability,DiGi.Node.Enums.NodeSandboxMode,string,int).nodeSandboxMode'></a>
+
+`nodeSandboxMode` [DiGi\.Node\.Enums\.NodeSandboxMode](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodesandboxmode 'DiGi\.Node\.Enums\.NodeSandboxMode')
+
+The sandbox, LPAC or a plain AppContainer\. Anything else is refused\.
+
+<a name='DiGi.Node.UI.Create.NodeSandboxProcess(string,DiGi.Node.UI.Classes.NodeSandboxProfile,DiGi.Node.UI.Classes.NodeCapability,DiGi.Node.Enums.NodeSandboxMode,string,int).directory'></a>
+
+`directory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder the process may write to, which is also its working folder\.
+
+<a name='DiGi.Node.UI.Create.NodeSandboxProcess(string,DiGi.Node.UI.Classes.NodeSandboxProfile,DiGi.Node.UI.Classes.NodeCapability,DiGi.Node.Enums.NodeSandboxMode,string,int).threads'></a>
+
+`threads` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of processors \.NET counts with\.
+
+#### Returns
+[NodeSandboxProcess](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSandboxProcess 'DiGi\.Node\.UI\.Classes\.NodeSandboxProcess')  
+The process, or null when it could not be created\.
+
+<a name='DiGi.Node.UI.Create.NodeSandboxProfile(string)'></a>
+
+## Create\.NodeSandboxProfile\(string\) Method
+
+Creates a new AppContainer profile without any capability\. One of the same name, left by a tray that crashed, is deleted first: its folder may hold what another run of the job wrote\.
+
+```csharp
+internal static DiGi.Node.UI.Classes.NodeSandboxProfile? NodeSandboxProfile(string name);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeSandboxProfile(string).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the profile, at most 64 characters\.
+
+#### Returns
+[NodeSandboxProfile](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSandboxProfile 'DiGi\.Node\.UI\.Classes\.NodeSandboxProfile')  
+The profile, or null when Windows refuses it\.
 
 <a name='DiGi.Node.UI.Create.NodeSettingOptions(string)'></a>
 
@@ -332,6 +493,39 @@ The folder the job may write to\.
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The line without its end, or null when the package has no entry point or the place of a file is missing\.
 
+<a name='DiGi.Node.UI.Create.SandboxDirectory(string,string,bool)'></a>
+
+## Create\.SandboxDirectory\(string, string, bool\) Method
+
+Creates a folder that only Windows, this user and one sandbox can open\. The rights are part of the same call, so there is no moment without them; a path that already exists is refused, also a link \(07 §4\.2\)\.
+
+```csharp
+internal static string? SandboxDirectory(string path, string sid, bool isWritable);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.SandboxDirectory(string,string,bool).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The new folder\.
+
+<a name='DiGi.Node.UI.Create.SandboxDirectory(string,string,bool).sid'></a>
+
+`sid` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The security identifier of the sandbox or of a capability\.
+
+<a name='DiGi.Node.UI.Create.SandboxDirectory(string,string,bool).isWritable'></a>
+
+`isWritable` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the sandbox may also write\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The path, or null when the folder could not be created\.
+
 <a name='DiGi.Node.UI.Modify'></a>
 
 ## Modify Class
@@ -429,6 +623,81 @@ The number of days to keep the swept files; values below 1 count as 1\.
 `today` [System\.DateTime](https://learn.microsoft.com/en-us/dotnet/api/system.datetime 'System\.DateTime')
 
 The reference date; only files dated before `today.Date` are moved and only swept files dated before `today.Date` minus the effective days are deleted\.
+
+<a name='DiGi.Node.UI.Modify.TryDeleteDirectory(string,int)'></a>
+
+## Modify\.TryDeleteDirectory\(string, int\) Method
+
+Deletes a folder a job could write to\. Links in it are removed as links and never followed: the recursive delete fails over them, and following one would delete what it points to \(18 §12\.1\)\.
+
+```csharp
+public static bool TryDeleteDirectory(string? path, int tries=1);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.TryDeleteDirectory(string,int).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder, or null\.
+
+<a name='DiGi.Node.UI.Modify.TryDeleteDirectory(string,int).tries'></a>
+
+`tries` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+How often a file another program still holds is tried, 100 ms apart\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when the folder is gone\.
+
+<a name='DiGi.Node.UI.Modify.TryDeleteSandboxProfile(string)'></a>
+
+## Modify\.TryDeleteSandboxProfile\(string\) Method
+
+Deletes an AppContainer profile with its folder and its part of the registry\. A profile that does not exist counts as deleted\.
+
+```csharp
+internal static bool TryDeleteSandboxProfile(string name);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.TryDeleteSandboxProfile(string).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the profile\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when the profile is gone\.
+
+<a name='DiGi.Node.UI.Modify.TryGrantSandboxRead(string,System.Collections.Generic.IReadOnlyCollection_string_)'></a>
+
+## Modify\.TryGrantSandboxRead\(string, IReadOnlyCollection\<string\>\) Method
+
+Lets sandboxes read and start what is in a folder, and reads the rights back: an update that replaced the folder dropped them \(07 §4\.2\)\.
+
+```csharp
+internal static bool TryGrantSandboxRead(string path, System.Collections.Generic.IReadOnlyCollection<string> sids);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.TryGrantSandboxRead(string,System.Collections.Generic.IReadOnlyCollection_string_).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder\.
+
+<a name='DiGi.Node.UI.Modify.TryGrantSandboxRead(string,System.Collections.Generic.IReadOnlyCollection_string_).sids'></a>
+
+`sids` [System\.Collections\.Generic\.IReadOnlyCollection&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')
+
+The security identifiers to grant it to\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when each of them can read the folder and none of them can change it\.
 
 <a name='DiGi.Node.UI.Modify.TrySet(thisDiGi.Node.UI.Classes.NodeSettingOptions,System.Collections.Generic.IEnumerable_System.Collections.Generic.KeyValuePair_string,string__,System.Collections.Generic.List_string_)'></a>
 
@@ -1637,6 +1906,27 @@ The full path of the executable\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The command, or null when [path](DiGi.Node.UI.md#DiGi.Node.UI.Query.RunCommand(string).path 'DiGi\.Node\.UI\.Query\.RunCommand\(string\)\.path') is null or white space\.
+
+<a name='DiGi.Node.UI.Query.SandboxProfileNames(string)'></a>
+
+## Query\.SandboxProfileNames\(string\) Method
+
+Gets the names of the AppContainer profiles of this user that start with a text\.
+
+```csharp
+internal static System.Collections.Generic.List<string> SandboxProfileNames(string prefix);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.SandboxProfileNames(string).prefix'></a>
+
+`prefix` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The start of the names\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The names\.
 
 <a name='DiGi.Node.UI.Query.ShutdownBlockText(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_)'></a>
 

@@ -48,6 +48,8 @@ namespace DiGi.Node.UI
                 [WorkerMessage.Json] = inputJson,
                 [WorkerMessage.CheckpointJson] = checkpointJson,
                 [WorkerMessage.ScratchDirectory] = scratchDirectory,
+                [WorkerMessage.CheckpointBytes] = DiGi.Node.Constants.Limit.CheckpointJsonBytes,
+                [WorkerMessage.ResultBytes] = DiGi.Node.Constants.Limit.ResultJsonBytes,
             };
 
             return jsonObject.ToJsonString(jsonSerializerOptions_WorkerLine);

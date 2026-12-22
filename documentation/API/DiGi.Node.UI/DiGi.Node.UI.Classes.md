@@ -219,6 +219,18 @@ Implements [Open\(string\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.I
 [INodeKey](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKey 'DiGi\.Node\.UI\.Interfaces\.INodeKey')  
 The key, or null when there is none of this name or it cannot be opened\.
 
+<a name='DiGi.Node.UI.Classes.NativeMethods'></a>
+
+## NativeMethods Class
+
+The Windows functions and structures the launcher of the worker needs\. No logic here\.
+
+```csharp
+internal static class NativeMethods
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NativeMethods
+
 <a name='DiGi.Node.UI.Classes.NodeBenchmarkState'></a>
 
 ## NodeBenchmarkState Class
@@ -374,6 +386,69 @@ public System.Nullable<int> MemoryMiB { get; }
 
 #### Property Value
 [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeCapability'></a>
+
+## NodeCapability Class
+
+The capability that opens the package cache to a sandbox: every worker gets this one and no other \(07 §4\.1\)\.
+
+```csharp
+internal sealed class NodeCapability
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeCapability
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeCapability.NodeCapability(byte[],string)'></a>
+
+## NodeCapability\(byte\[\], string\) Constructor
+
+Initializes a new instance of the [NodeCapability](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCapability 'DiGi\.Node\.UI\.Classes\.NodeCapability') class\.
+
+```csharp
+public NodeCapability(byte[] bytes, string sidText);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeCapability.NodeCapability(byte[],string).bytes'></a>
+
+`bytes` [System\.Byte](https://learn.microsoft.com/en-us/dotnet/api/system.byte 'System\.Byte')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+The security identifier in its binary form\.
+
+<a name='DiGi.Node.UI.Classes.NodeCapability.NodeCapability(byte[],string).sidText'></a>
+
+`sidText` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The same identifier as text\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeCapability.Bytes'></a>
+
+## NodeCapability\.Bytes Property
+
+Gets the security identifier in its binary form\.
+
+```csharp
+public byte[] Bytes { get; }
+```
+
+#### Property Value
+[System\.Byte](https://learn.microsoft.com/en-us/dotnet/api/system.byte 'System\.Byte')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+<a name='DiGi.Node.UI.Classes.NodeCapability.SidText'></a>
+
+## NodeCapability\.SidText Property
+
+Gets the security identifier as text\.
+
+```csharp
+public string SidText { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 <a name='DiGi.Node.UI.Classes.NodeConnectionLoop'></a>
 
@@ -2467,6 +2542,196 @@ public event EventHandler<string>? Resumed;
 #### Event Type
 [System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
 
+<a name='DiGi.Node.UI.Classes.NodeJobObject'></a>
+
+## NodeJobObject Class
+
+A Windows Job Object\. Every process in it ends when this object is disposed or the tray ends, however that happens\.
+
+```csharp
+internal sealed class NodeJobObject : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeJobObject
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.NodeJobObject(DiGi.Node.UI.Classes.SafeNativeHandle,DiGi.Node.UI.Classes.SafeNativeHandle)'></a>
+
+## NodeJobObject\(SafeNativeHandle, SafeNativeHandle\) Constructor
+
+Initializes a new instance of the [NodeJobObject](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobObject 'DiGi\.Node\.UI\.Classes\.NodeJobObject') class\.
+
+```csharp
+public NodeJobObject(DiGi.Node.UI.Classes.SafeNativeHandle safeNativeHandle, DiGi.Node.UI.Classes.SafeNativeHandle? safeNativeHandle_Port);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.NodeJobObject(DiGi.Node.UI.Classes.SafeNativeHandle,DiGi.Node.UI.Classes.SafeNativeHandle).safeNativeHandle'></a>
+
+`safeNativeHandle` [SafeNativeHandle](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.SafeNativeHandle 'DiGi\.Node\.UI\.Classes\.SafeNativeHandle')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.NodeJobObject(DiGi.Node.UI.Classes.SafeNativeHandle,DiGi.Node.UI.Classes.SafeNativeHandle).safeNativeHandle_Port'></a>
+
+`safeNativeHandle_Port` [SafeNativeHandle](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.SafeNativeHandle 'DiGi\.Node\.UI\.Classes\.SafeNativeHandle')
+
+The completion port the job reports to, or null\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.ActiveProcesses'></a>
+
+## NodeJobObject\.ActiveProcesses Property
+
+Gets the number of processes that run in the job now\.
+
+```csharp
+public int ActiveProcesses { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.CpuSeconds'></a>
+
+## NodeJobObject\.CpuSeconds Property
+
+Gets the processor time of all processes of the job so far, in seconds\.
+
+```csharp
+public double CpuSeconds { get; }
+```
+
+#### Property Value
+[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.PeakMemoryMiB'></a>
+
+## NodeJobObject\.PeakMemoryMiB Property
+
+Gets the highest memory of the whole job so far in MiB\.
+
+```csharp
+public int PeakMemoryMiB { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.Dispose()'></a>
+
+## NodeJobObject\.Dispose\(\) Method
+
+Performs application\-defined tasks associated with freeing, releasing, or resetting unmanaged resources\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.IsMemoryLimitHit()'></a>
+
+## NodeJobObject\.IsMemoryLimitHit\(\) Method
+
+Gets whether Windows reported so far that the job reached its memory limit\. It takes the waiting messages, so it is asked regularly by one caller\.
+
+```csharp
+public bool IsMemoryLimitHit();
+```
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True once the limit was reached\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.Terminate()'></a>
+
+## NodeJobObject\.Terminate\(\) Method
+
+Ends every process of the job\.
+
+```csharp
+public void Terminate();
+```
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.TryAssign(DiGi.Node.UI.Classes.SafeNativeHandle)'></a>
+
+## NodeJobObject\.TryAssign\(SafeNativeHandle\) Method
+
+Puts a process into the job\.
+
+```csharp
+public bool TryAssign(DiGi.Node.UI.Classes.SafeNativeHandle safeNativeHandle_Process);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.TryAssign(DiGi.Node.UI.Classes.SafeNativeHandle).safeNativeHandle_Process'></a>
+
+`safeNativeHandle_Process` [SafeNativeHandle](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.SafeNativeHandle 'DiGi\.Node\.UI\.Classes\.SafeNativeHandle')
+
+The process\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True on success\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.TrySetCpuPercent(int)'></a>
+
+## NodeJobObject\.TrySetCpuPercent\(int\) Method
+
+Sets the hard limit of the processor share\. It counts at once, also for running processes\.
+
+```csharp
+public bool TrySetCpuPercent(int cpuPercent);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.TrySetCpuPercent(int).cpuPercent'></a>
+
+`cpuPercent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The share of the whole machine, 1 to 100\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True on success\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.TrySetLimits(System.Nullable_long_,System.Nullable_int_,System.Nullable_uint_)'></a>
+
+## NodeJobObject\.TrySetLimits\(Nullable\<long\>, Nullable\<int\>, Nullable\<uint\>\) Method
+
+Sets the limits that Windows keeps in one structure; each call replaces all of them\.
+
+```csharp
+public bool TrySetLimits(System.Nullable<long> memoryMiB, System.Nullable<int> processes, System.Nullable<uint> priorityClass);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.TrySetLimits(System.Nullable_long_,System.Nullable_int_,System.Nullable_uint_).memoryMiB'></a>
+
+`memoryMiB` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The memory of the whole job in MiB, or null for no limit\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.TrySetLimits(System.Nullable_long_,System.Nullable_int_,System.Nullable_uint_).processes'></a>
+
+`processes` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The highest number of processes at once, or null for no limit\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobObject.TrySetLimits(System.Nullable_long_,System.Nullable_int_,System.Nullable_uint_).priorityClass'></a>
+
+`priorityClass` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.UInt32](https://learn.microsoft.com/en-us/dotnet/api/system.uint32 'System\.UInt32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The priority class of every process, or null for no limit\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True on success\.
+
 <a name='DiGi.Node.UI.Classes.NodeJobStore'></a>
 
 ## NodeJobStore Class
@@ -2899,23 +3164,6 @@ The token that ends the job with the tray\.
 #### Returns
 [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
 A task that ends with the job\.
-
-<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.SetCpuPercent(int)'></a>
-
-## NodeJobSupervisor\.SetCpuPercent\(int\) Method
-
-Gives the processor share of the worker, now or when it starts\.
-
-```csharp
-public void SetCpuPercent(int percent);
-```
-#### Parameters
-
-<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.SetCpuPercent(int).percent'></a>
-
-`percent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
-
-The share of the whole machine, 1 to 100\.
 
 <a name='DiGi.Node.UI.Classes.NodeJobSupervisor.Wake()'></a>
 
@@ -3966,6 +4214,378 @@ The token that cancels the request; only a requested cancellation is thrown\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 True when the server knows that the machine is gone, false when it could not be told, null when nothing was removed because the identity file could not be read or deleted\.
+
+<a name='DiGi.Node.UI.Classes.NodeSandbox'></a>
+
+## NodeSandbox Class
+
+What belongs to the sandbox of one job\. A start fills it step by step; disposing it takes back whatever is there, in the order Windows needs\.
+
+```csharp
+internal sealed class NodeSandbox : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeSandbox
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeSandbox.Directory'></a>
+
+## NodeSandbox\.Directory Property
+
+Gets or sets the folder the job may write to\.
+
+```csharp
+public string? Directory { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeSandbox.NodeJobObject'></a>
+
+## NodeSandbox\.NodeJobObject Property
+
+Gets or sets the Job Object of the job\.
+
+```csharp
+public DiGi.Node.UI.Classes.NodeJobObject? NodeJobObject { get; set; }
+```
+
+#### Property Value
+[NodeJobObject](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobObject 'DiGi\.Node\.UI\.Classes\.NodeJobObject')
+
+<a name='DiGi.Node.UI.Classes.NodeSandbox.NodeSandboxProcess'></a>
+
+## NodeSandbox\.NodeSandboxProcess Property
+
+Gets or sets the process\.
+
+```csharp
+public DiGi.Node.UI.Classes.NodeSandboxProcess? NodeSandboxProcess { get; set; }
+```
+
+#### Property Value
+[NodeSandboxProcess](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSandboxProcess 'DiGi\.Node\.UI\.Classes\.NodeSandboxProcess')
+
+<a name='DiGi.Node.UI.Classes.NodeSandbox.NodeSandboxProfile'></a>
+
+## NodeSandbox\.NodeSandboxProfile Property
+
+Gets or sets the profile\.
+
+```csharp
+public DiGi.Node.UI.Classes.NodeSandboxProfile? NodeSandboxProfile { get; set; }
+```
+
+#### Property Value
+[NodeSandboxProfile](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSandboxProfile 'DiGi\.Node\.UI\.Classes\.NodeSandboxProfile')
+
+<a name='DiGi.Node.UI.Classes.NodeSandbox.Release'></a>
+
+## NodeSandbox\.Release Property
+
+Gets or sets what gives the processors and the memory of the job back\.
+
+```csharp
+public System.Action? Release { get; set; }
+```
+
+#### Property Value
+[System\.Action](https://learn.microsoft.com/en-us/dotnet/api/system.action 'System\.Action')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeSandbox.Dispose()'></a>
+
+## NodeSandbox\.Dispose\(\) Method
+
+Performs application\-defined tasks associated with freeing, releasing, or resetting unmanaged resources\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess'></a>
+
+## NodeSandboxProcess Class
+
+A process in a sandbox, created suspended, with its three pipes\.
+
+```csharp
+internal sealed class NodeSandboxProcess : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeSandboxProcess
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.NodeSandboxProcess(uint,DiGi.Node.UI.Classes.SafeNativeHandle,DiGi.Node.UI.Classes.SafeNativeHandle,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream)'></a>
+
+## NodeSandboxProcess\(uint, SafeNativeHandle, SafeNativeHandle, AnonymousPipeServerStream, AnonymousPipeServerStream, AnonymousPipeServerStream\) Constructor
+
+Initializes a new instance of the [NodeSandboxProcess](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSandboxProcess 'DiGi\.Node\.UI\.Classes\.NodeSandboxProcess') class\.
+
+```csharp
+public NodeSandboxProcess(uint processId, DiGi.Node.UI.Classes.SafeNativeHandle safeNativeHandle, DiGi.Node.UI.Classes.SafeNativeHandle safeNativeHandle_Thread, System.IO.Pipes.AnonymousPipeServerStream input, System.IO.Pipes.AnonymousPipeServerStream output, System.IO.Pipes.AnonymousPipeServerStream error);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.NodeSandboxProcess(uint,DiGi.Node.UI.Classes.SafeNativeHandle,DiGi.Node.UI.Classes.SafeNativeHandle,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream).processId'></a>
+
+`processId` [System\.UInt32](https://learn.microsoft.com/en-us/dotnet/api/system.uint32 'System\.UInt32')
+
+The number of the process\.
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.NodeSandboxProcess(uint,DiGi.Node.UI.Classes.SafeNativeHandle,DiGi.Node.UI.Classes.SafeNativeHandle,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream).safeNativeHandle'></a>
+
+`safeNativeHandle` [SafeNativeHandle](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.SafeNativeHandle 'DiGi\.Node\.UI\.Classes\.SafeNativeHandle')
+
+The process\.
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.NodeSandboxProcess(uint,DiGi.Node.UI.Classes.SafeNativeHandle,DiGi.Node.UI.Classes.SafeNativeHandle,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream).safeNativeHandle_Thread'></a>
+
+`safeNativeHandle_Thread` [SafeNativeHandle](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.SafeNativeHandle 'DiGi\.Node\.UI\.Classes\.SafeNativeHandle')
+
+Its first thread\.
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.NodeSandboxProcess(uint,DiGi.Node.UI.Classes.SafeNativeHandle,DiGi.Node.UI.Classes.SafeNativeHandle,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream).input'></a>
+
+`input` [System\.IO\.Pipes\.AnonymousPipeServerStream](https://learn.microsoft.com/en-us/dotnet/api/system.io.pipes.anonymouspipeserverstream 'System\.IO\.Pipes\.AnonymousPipeServerStream')
+
+What the process reads\.
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.NodeSandboxProcess(uint,DiGi.Node.UI.Classes.SafeNativeHandle,DiGi.Node.UI.Classes.SafeNativeHandle,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream).output'></a>
+
+`output` [System\.IO\.Pipes\.AnonymousPipeServerStream](https://learn.microsoft.com/en-us/dotnet/api/system.io.pipes.anonymouspipeserverstream 'System\.IO\.Pipes\.AnonymousPipeServerStream')
+
+What the process writes\.
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.NodeSandboxProcess(uint,DiGi.Node.UI.Classes.SafeNativeHandle,DiGi.Node.UI.Classes.SafeNativeHandle,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream,System.IO.Pipes.AnonymousPipeServerStream).error'></a>
+
+`error` [System\.IO\.Pipes\.AnonymousPipeServerStream](https://learn.microsoft.com/en-us/dotnet/api/system.io.pipes.anonymouspipeserverstream 'System\.IO\.Pipes\.AnonymousPipeServerStream')
+
+What the process writes for diagnostics\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.Error'></a>
+
+## NodeSandboxProcess\.Error Property
+
+Gets what the process writes for diagnostics\.
+
+```csharp
+public System.IO.Pipes.AnonymousPipeServerStream Error { get; }
+```
+
+#### Property Value
+[System\.IO\.Pipes\.AnonymousPipeServerStream](https://learn.microsoft.com/en-us/dotnet/api/system.io.pipes.anonymouspipeserverstream 'System\.IO\.Pipes\.AnonymousPipeServerStream')
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.ExitCode'></a>
+
+## NodeSandboxProcess\.ExitCode Property
+
+Gets the exit code, or null when Windows does not tell\. It means something only after the end\.
+
+```csharp
+public System.Nullable<uint> ExitCode { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.UInt32](https://learn.microsoft.com/en-us/dotnet/api/system.uint32 'System\.UInt32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.Handle'></a>
+
+## NodeSandboxProcess\.Handle Property
+
+Gets the process\.
+
+```csharp
+public DiGi.Node.UI.Classes.SafeNativeHandle Handle { get; }
+```
+
+#### Property Value
+[SafeNativeHandle](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.SafeNativeHandle 'DiGi\.Node\.UI\.Classes\.SafeNativeHandle')
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.Input'></a>
+
+## NodeSandboxProcess\.Input Property
+
+Gets what the process reads\.
+
+```csharp
+public System.IO.Pipes.AnonymousPipeServerStream Input { get; }
+```
+
+#### Property Value
+[System\.IO\.Pipes\.AnonymousPipeServerStream](https://learn.microsoft.com/en-us/dotnet/api/system.io.pipes.anonymouspipeserverstream 'System\.IO\.Pipes\.AnonymousPipeServerStream')
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.NodeSandboxMode'></a>
+
+## NodeSandboxProcess\.NodeSandboxMode Property
+
+Gets the sandbox Windows really gave the process\.
+
+```csharp
+public DiGi.Node.Enums.NodeSandboxMode NodeSandboxMode { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Enums\.NodeSandboxMode](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodesandboxmode 'DiGi\.Node\.Enums\.NodeSandboxMode')
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.Output'></a>
+
+## NodeSandboxProcess\.Output Property
+
+Gets what the process writes\.
+
+```csharp
+public System.IO.Pipes.AnonymousPipeServerStream Output { get; }
+```
+
+#### Property Value
+[System\.IO\.Pipes\.AnonymousPipeServerStream](https://learn.microsoft.com/en-us/dotnet/api/system.io.pipes.anonymouspipeserverstream 'System\.IO\.Pipes\.AnonymousPipeServerStream')
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.ProcessId'></a>
+
+## NodeSandboxProcess\.ProcessId Property
+
+Gets the number of the process\.
+
+```csharp
+public int ProcessId { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.Dispose()'></a>
+
+## NodeSandboxProcess\.Dispose\(\) Method
+
+Performs application\-defined tasks associated with freeing, releasing, or resetting unmanaged resources\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.Terminate()'></a>
+
+## NodeSandboxProcess\.Terminate\(\) Method
+
+Ends the process at once\.
+
+```csharp
+public void Terminate();
+```
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.TryResume()'></a>
+
+## NodeSandboxProcess\.TryResume\(\) Method
+
+Lets the process run\.
+
+```csharp
+public bool TryResume();
+```
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True on success\.
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.WaitForExit(System.TimeSpan)'></a>
+
+## NodeSandboxProcess\.WaitForExit\(TimeSpan\) Method
+
+Waits for the end of the process\.
+
+```csharp
+public bool WaitForExit(System.TimeSpan timeSpan);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProcess.WaitForExit(System.TimeSpan).timeSpan'></a>
+
+`timeSpan` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+The longest wait\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when it ended\.
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProfile'></a>
+
+## NodeSandboxProfile Class
+
+The AppContainer profile of one job\. Disposing it deletes the profile with everything the job left in it \(T26\)\.
+
+```csharp
+internal sealed class NodeSandboxProfile : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeSandboxProfile
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProfile.Name'></a>
+
+## NodeSandboxProfile\.Name Property
+
+Gets the name of the profile\.
+
+```csharp
+public string Name { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProfile.Sid'></a>
+
+## NodeSandboxProfile\.Sid Property
+
+Gets the security identifier, valid until this object is disposed\.
+
+```csharp
+public nint Sid { get; }
+```
+
+#### Property Value
+[nint](https://learn.microsoft.com/en-us/dotnet/api/system.intptr 'System\.IntPtr')
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProfile.SidText'></a>
+
+## NodeSandboxProfile\.SidText Property
+
+Gets the security identifier as text\.
+
+```csharp
+public string SidText { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeSandboxProfile.Dispose()'></a>
+
+## NodeSandboxProfile\.Dispose\(\) Method
+
+Performs application\-defined tasks associated with freeing, releasing, or resetting unmanaged resources\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
 
 <a name='DiGi.Node.UI.Classes.NodeSession'></a>
 
@@ -5703,6 +6323,169 @@ public DiGi.Node.UI.Classes.NodeWorkerMessage? NodeWorkerMessage { get; init; }
 #### Property Value
 [NodeWorkerMessage](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerMessage 'DiGi\.Node\.UI\.Classes\.NodeWorkerMessage')
 
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher'></a>
+
+## NodeWorkerLauncher Class
+
+Starts workers in their sandboxes and keeps all of them inside one budget\. It never starts one without a sandbox \(07 §4\)\.
+
+```csharp
+internal sealed class NodeWorkerLauncher : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeWorkerLauncher
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.NodeWorkerLauncher(string,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeProcessorCore_,string)'></a>
+
+## NodeWorkerLauncher\(string, IEnumerable\<NodeProcessorCore\>, string\) Constructor
+
+Initializes a new instance of the [NodeWorkerLauncher](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerLauncher 'DiGi\.Node\.UI\.Classes\.NodeWorkerLauncher') class\.
+
+```csharp
+public NodeWorkerLauncher(string path, System.Collections.Generic.IEnumerable<DiGi.Node.UI.Classes.NodeProcessorCore> nodeProcessorCores, string profilePrefix="DiGi.Node.Worker.");
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.NodeWorkerLauncher(string,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeProcessorCore_,string).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The program of the worker\. Its folder is opened to sandboxes for reading\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.NodeWorkerLauncher(string,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeProcessorCore_,string).nodeProcessorCores'></a>
+
+`nodeProcessorCores` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[NodeProcessorCore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeProcessorCore 'DiGi\.Node\.UI\.Classes\.NodeProcessorCore')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The physical cores of the computer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.NodeWorkerLauncher(string,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeProcessorCore_,string).profilePrefix'></a>
+
+`profilePrefix` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The start of the names of the sandbox profiles\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.CancelGrace'></a>
+
+## NodeWorkerLauncher\.CancelGrace Property
+
+Gets the time between asking a job to stop at its time limit and ending it\.
+
+```csharp
+public System.TimeSpan CancelGrace { get; init; }
+```
+
+#### Property Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.CapabilitySid'></a>
+
+## NodeWorkerLauncher\.CapabilitySid Property
+
+Gets the security identifier the package cache is opened to, as text, or null before [TryPrepare\(int\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerLauncher.TryPrepare(int) 'DiGi\.Node\.UI\.Classes\.NodeWorkerLauncher\.TryPrepare\(int\)')\.
+
+```csharp
+public string? CapabilitySid { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.DeleteLeftoverProfiles()'></a>
+
+## NodeWorkerLauncher\.DeleteLeftoverProfiles\(\) Method
+
+Deletes the profiles that workers of an earlier run left behind\. Called before any worker starts\.
+
+```csharp
+public void DeleteLeftoverProfiles();
+```
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.Dispose()'></a>
+
+## NodeWorkerLauncher\.Dispose\(\) Method
+
+Ends every worker at once\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.Start(DiGi.Node.UI.Classes.NodeWorkerStart,System.Threading.CancellationToken)'></a>
+
+## NodeWorkerLauncher\.Start\(NodeWorkerStart, CancellationToken\) Method
+
+Starts the worker of a job: suspended, then into the budget and into its own limits, then resumed\. Whatever goes wrong on the way, nothing of it stays behind\.
+
+```csharp
+public DiGi.Node.UI.Classes.WindowsNodeWorker? Start(DiGi.Node.UI.Classes.NodeWorkerStart nodeWorkerStart, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.Start(DiGi.Node.UI.Classes.NodeWorkerStart,System.Threading.CancellationToken).nodeWorkerStart'></a>
+
+`nodeWorkerStart` [NodeWorkerStart](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerStart 'DiGi\.Node\.UI\.Classes\.NodeWorkerStart')
+
+What to start\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.Start(DiGi.Node.UI.Classes.NodeWorkerStart,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the start\.
+
+#### Returns
+[WindowsNodeWorker](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeWorker 'DiGi\.Node\.UI\.Classes\.WindowsNodeWorker')  
+The running worker, or null when it could not be started\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.TryPrepare(int)'></a>
+
+## NodeWorkerLauncher\.TryPrepare\(int\) Method
+
+Gets ready to start workers: creates the budget and opens the folder of the worker to sandboxes\. Called at every start of the tray, because an update drops those rights\.
+
+```csharp
+public bool TryPrepare(int cpuPercent);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.TryPrepare(int).cpuPercent'></a>
+
+`cpuPercent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The processor share of all jobs together, 1 to 100\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when workers can be started\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.TrySetCpuPercent(int)'></a>
+
+## NodeWorkerLauncher\.TrySetCpuPercent\(int\) Method
+
+Sets the processor share of all jobs together\. It counts at once, also for running jobs\.
+
+```csharp
+public bool TrySetCpuPercent(int cpuPercent);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLauncher.TrySetCpuPercent(int).cpuPercent'></a>
+
+`cpuPercent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The share of the whole machine, 1 to 100\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True on success\.
+
 <a name='DiGi.Node.UI.Classes.NodeWorkerLineReader'></a>
 
 ## NodeWorkerLineReader Class
@@ -6249,6 +7032,186 @@ public System.Nullable<long> Total { get; }
 #### Property Value
 [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart'></a>
+
+## NodeWorkerStart Class
+
+Everything the launcher needs to start the worker of one job\. The package was verified and its limits were checked before\.
+
+```csharp
+public class NodeWorkerStart
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeWorkerStart
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.CheckpointJson'></a>
+
+## NodeWorkerStart\.CheckpointJson Property
+
+Gets the checkpoint to continue from, or null to start from the beginning\.
+
+```csharp
+public string? CheckpointJson { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.InputJson'></a>
+
+## NodeWorkerStart\.InputJson Property
+
+Gets the input of the job as JSON text, or null\.
+
+```csharp
+public string? InputJson { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.JobDirectory'></a>
+
+## NodeWorkerStart\.JobDirectory Property
+
+Gets the folder of the job, which stays closed to the job itself\.
+
+```csharp
+public string? JobDirectory { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.JobId'></a>
+
+## NodeWorkerStart\.JobId Property
+
+Gets the job\.
+
+```csharp
+public System.Guid JobId { get; init; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.MemoryMiB'></a>
+
+## NodeWorkerStart\.MemoryMiB Property
+
+Gets the memory limit in MiB\.
+
+```csharp
+public int MemoryMiB { get; init; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.PackageManifest'></a>
+
+## NodeWorkerStart\.PackageManifest Property
+
+Gets the verified manifest of the package\.
+
+```csharp
+public DiGi.Node.Classes.PackageManifest? PackageManifest { get; init; }
+```
+
+#### Property Value
+[DiGi\.Node\.Classes\.PackageManifest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagemanifest 'DiGi\.Node\.Classes\.PackageManifest')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.Paths'></a>
+
+## NodeWorkerStart\.Paths Property
+
+Gets the place of each file of the package on this computer, by its path in the manifest\.
+
+```csharp
+public System.Collections.Generic.IReadOnlyDictionary<string,string>? Paths { get; init; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.Threads'></a>
+
+## NodeWorkerStart\.Threads Property
+
+Gets the number of threads the server granted\.
+
+```csharp
+public int Threads { get; init; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.WallClock'></a>
+
+## NodeWorkerStart\.WallClock Property
+
+Gets the longest time the job may run, without time asleep, or null for no limit\.
+
+```csharp
+public System.Nullable<System.TimeSpan> WallClock { get; init; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.SafeNativeHandle'></a>
+
+## SafeNativeHandle Class
+
+A handle of Windows that is closed exactly once\.
+
+```csharp
+internal sealed class SafeNativeHandle : Microsoft.Win32.SafeHandles.SafeHandleZeroOrMinusOneIsInvalid
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Runtime\.ConstrainedExecution\.CriticalFinalizerObject](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.constrainedexecution.criticalfinalizerobject 'System\.Runtime\.ConstrainedExecution\.CriticalFinalizerObject') → [System\.Runtime\.InteropServices\.SafeHandle](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.safehandle 'System\.Runtime\.InteropServices\.SafeHandle') → [Microsoft\.Win32\.SafeHandles\.SafeHandleZeroOrMinusOneIsInvalid](https://learn.microsoft.com/en-us/dotnet/api/microsoft.win32.safehandles.safehandlezeroorminusoneisinvalid 'Microsoft\.Win32\.SafeHandles\.SafeHandleZeroOrMinusOneIsInvalid') → SafeNativeHandle
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.SafeNativeHandle.SafeNativeHandle()'></a>
+
+## SafeNativeHandle\(\) Constructor
+
+Initializes a new instance of the [SafeNativeHandle](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.SafeNativeHandle 'DiGi\.Node\.UI\.Classes\.SafeNativeHandle') class without a handle\.
+
+```csharp
+public SafeNativeHandle();
+```
+### Methods
+
+<a name='DiGi.Node.UI.Classes.SafeNativeHandle.ReleaseHandle()'></a>
+
+## SafeNativeHandle\.ReleaseHandle\(\) Method
+
+When overridden in a derived class, executes the code required to free the handle\.
+
+```csharp
+protected override bool ReleaseHandle();
+```
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+[true](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/builtin\-types/bool') if the handle is released successfully; otherwise, in the event of a catastrophic failure, [false](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/builtin\-types/bool')\. In this case, it generates a releaseHandleFailed Managed Debugging Assistant\.
+
+<a name='DiGi.Node.UI.Classes.SandboxToken'></a>
+
+## SandboxToken Class
+
+Reads from the token of a process which sandbox Windows really gave it\. The worker compiles this file too\.
+
+```csharp
+internal static class SandboxToken
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → SandboxToken
+
 <a name='DiGi.Node.UI.Classes.WindowsNodeMachine'></a>
 
 ## WindowsNodeMachine Class
@@ -6607,3 +7570,192 @@ Implements [Activated](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeT
 
 #### Event Type
 [System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker'></a>
+
+## WindowsNodeWorker Class
+
+A job that runs in its sandbox\. Everything the worker writes counts as hostile: its lines are checked, limited in size and slowed down, and reported a few times a second whatever it sends\.
+
+```csharp
+internal sealed class WindowsNodeWorker : DiGi.Node.UI.Interfaces.INodeWorker, System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → WindowsNodeWorker
+
+Implements [INodeWorker](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorker 'DiGi\.Node\.UI\.Interfaces\.INodeWorker'), [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan)'></a>
+
+## WindowsNodeWorker\(NodeSandbox, NodeSandboxMode, int, bool, Nullable\<TimeSpan\>, TimeSpan\) Constructor
+
+Initializes a new instance of the [WindowsNodeWorker](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeWorker 'DiGi\.Node\.UI\.Classes\.WindowsNodeWorker') class\.
+
+```csharp
+public WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox nodeSandbox, DiGi.Node.Enums.NodeSandboxMode nodeSandboxMode, int threads, bool usesGpu, System.Nullable<System.TimeSpan> wallClock, System.TimeSpan cancelGrace);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).nodeSandbox'></a>
+
+`nodeSandbox` [NodeSandbox](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSandbox 'DiGi\.Node\.UI\.Classes\.NodeSandbox')
+
+The sandbox with the process\. This object disposes it\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).nodeSandboxMode'></a>
+
+`nodeSandboxMode` [DiGi\.Node\.Enums\.NodeSandboxMode](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodesandboxmode 'DiGi\.Node\.Enums\.NodeSandboxMode')
+
+The sandbox the worker has to report\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).threads'></a>
+
+`threads` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of threads the job got\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).usesGpu'></a>
+
+`usesGpu` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the job uses the graphics processor\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).wallClock'></a>
+
+`wallClock` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The longest run, without time asleep, or null\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.WindowsNodeWorker(DiGi.Node.UI.Classes.NodeSandbox,DiGi.Node.Enums.NodeSandboxMode,int,bool,System.Nullable_System.TimeSpan_,System.TimeSpan).cancelGrace'></a>
+
+`cancelGrace` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+The time between asking the job to stop at its time limit and ending it\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.Completion'></a>
+
+## WindowsNodeWorker\.Completion Property
+
+Gets the task that ends when the job ends, with how it ended\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWorkerOutcome> Completion { get; }
+```
+
+Implements [Completion](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorker.Completion 'DiGi\.Node\.UI\.Interfaces\.INodeWorker\.Completion')
+
+#### Property Value
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.ErrorText'></a>
+
+## WindowsNodeWorker\.ErrorText Property
+
+Gets the end of what the worker wrote to its error output\. It is text of the job and is never trusted\.
+
+```csharp
+public string ErrorText { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.ProcessId'></a>
+
+## WindowsNodeWorker\.ProcessId Property
+
+Gets the number of the process\.
+
+```csharp
+public int ProcessId { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.UsesGpu'></a>
+
+## WindowsNodeWorker\.UsesGpu Property
+
+Gets whether the job uses the graphics processor\.
+
+```csharp
+public bool UsesGpu { get; }
+```
+
+Implements [UsesGpu](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorker.UsesGpu 'DiGi\.Node\.UI\.Interfaces\.INodeWorker\.UsesGpu')
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.Cancel()'></a>
+
+## WindowsNodeWorker\.Cancel\(\) Method
+
+Asks the job to stop by itself; it may answer with a last checkpoint\.
+
+```csharp
+public void Cancel();
+```
+
+Implements [Cancel\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorker.Cancel() 'DiGi\.Node\.UI\.Interfaces\.INodeWorker\.Cancel\(\)')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.Dispose()'></a>
+
+## WindowsNodeWorker\.Dispose\(\) Method
+
+Performs application\-defined tasks associated with freeing, releasing, or resetting unmanaged resources\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.Kill()'></a>
+
+## WindowsNodeWorker\.Kill\(\) Method
+
+Ends the job at once, whatever its code does\.
+
+```csharp
+public void Kill();
+```
+
+Implements [Kill\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorker.Kill() 'DiGi\.Node\.UI\.Interfaces\.INodeWorker\.Kill\(\)')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.Run(string)'></a>
+
+## WindowsNodeWorker\.Run\(string\) Method
+
+Sends the job to the resumed process and follows it to its end\. Called once\.
+
+```csharp
+public void Run(string line);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.Run(string).line'></a>
+
+`line` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The line that says what to run\.
+### Events
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.Reported'></a>
+
+## WindowsNodeWorker\.Reported Event
+
+Occurs when the job reports progress, log lines or a checkpoint\. It is raised on any thread\.
+
+```csharp
+public event EventHandler<NodeWorkerReport>? Reported;
+```
+
+Implements [Reported](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorker.Reported 'DiGi\.Node\.UI\.Interfaces\.INodeWorker\.Reported')
+
+#### Event Type
+[System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[NodeWorkerReport](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerReport 'DiGi\.Node\.UI\.Classes\.NodeWorkerReport')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')

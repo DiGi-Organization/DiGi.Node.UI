@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Same folder as the tray, which starts it from there. -->
+    <OutputPath>..\bin\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <!-- Packages choose their own culture data; the worker itself needs none beyond en-US. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- Nothing else on purpose: whatever the worker brought along would pin the version every package gets. -->
+  <ItemGroup>
+    <Reference Include="DiGi.Node.Runtime">
+      <HintPath>..\..\DiGi.Node\bin\DiGi.Node.Runtime.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <!-- What both sides of the pipe share. -->
+  <ItemGroup>
+    <Compile Include="..\DiGi.Node.UI\Constants\WorkerMessage.cs" Link="Constants\WorkerMessage.cs" />
+    <Compile Include="..\DiGi.Node.UI\Classes\Native\SandboxToken.cs" Link="Classes\SandboxToken.cs" />
+  </ItemGroup>
+
+</Project>

@@ -33,11 +33,5 @@ namespace DiGi.Node.UI.Interfaces
         /// Ends the job at once, whatever its code does.
         /// </summary>
         void Kill();
-
-        /// <summary>
-        /// Changes the processor share of the job while it runs.
-        /// </summary>
-        /// <param name="cpuPercent">The share of the whole machine, 1 to 100.</param>
-        void SetCpuPercent(int cpuPercent);
     }
 }
