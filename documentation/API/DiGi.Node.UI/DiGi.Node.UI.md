@@ -547,6 +547,45 @@ Whether the sandbox may also write\.
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The path, or null when the folder could not be created\.
 
+<a name='DiGi.Node.UI.Create.WindowsNodeWorkerHost(string,string,DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_)'></a>
+
+## Create\.WindowsNodeWorkerHost\(string, string, NodeSession, Func\<NodeSettingOptions\>\) Method
+
+Creates the part that runs packages: the launcher of the workers, the package cache with a connection of its own, and the self\-check\. Nothing runs yet, and a missing worker shows as a failed self\-check\.
+
+```csharp
+internal static DiGi.Node.UI.Classes.WindowsNodeWorkerHost WindowsNodeWorkerHost(string dataDirectory, string workerDirectory, DiGi.Node.UI.Classes.NodeSession nodeSession, System.Func<DiGi.Node.UI.Classes.NodeSettingOptions> func_NodeSettingOptions);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.WindowsNodeWorkerHost(string,string,DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_).dataDirectory'></a>
+
+`dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The data folder of the tray\.
+
+<a name='DiGi.Node.UI.Create.WindowsNodeWorkerHost(string,string,DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_).workerDirectory'></a>
+
+`workerDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder of the program, which holds the worker and the package of the self\-check\.
+
+<a name='DiGi.Node.UI.Create.WindowsNodeWorkerHost(string,string,DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_).nodeSession'></a>
+
+`nodeSession` [NodeSession](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession 'DiGi\.Node\.UI\.Classes\.NodeSession')
+
+The session the packages are downloaded with\.
+
+<a name='DiGi.Node.UI.Create.WindowsNodeWorkerHost(string,string,DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_).func_NodeSettingOptions'></a>
+
+`func_NodeSettingOptions` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
+
+Gets the current settings\.
+
+#### Returns
+[WindowsNodeWorkerHost](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeWorkerHost 'DiGi\.Node\.UI\.Classes\.WindowsNodeWorkerHost')  
+The host\. The caller disposes it\.
+
 <a name='DiGi.Node.UI.Modify'></a>
 
 ## Modify Class
@@ -644,6 +683,39 @@ The number of days to keep the swept files; values below 1 count as 1\.
 `today` [System\.DateTime](https://learn.microsoft.com/en-us/dotnet/api/system.datetime 'System\.DateTime')
 
 The reference date; only files dated before `today.Date` are moved and only swept files dated before `today.Date` minus the effective days are deleted\.
+
+<a name='DiGi.Node.UI.Modify.TryAppendJobLog(string,System.Collections.Generic.IEnumerable_string_,System.DateTimeOffset)'></a>
+
+## Modify\.TryAppendJobLog\(string, IEnumerable\<string\>, DateTimeOffset\) Method
+
+Appends lines to the local log of a job, each with its time\. A log that reached 10 MiB stays as it is, so that a job cannot fill the disk through it\.
+
+```csharp
+public static bool TryAppendJobLog(string path, System.Collections.Generic.IEnumerable<string> lines, System.DateTimeOffset dateTimeOffset);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.TryAppendJobLog(string,System.Collections.Generic.IEnumerable_string_,System.DateTimeOffset).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The file\. Its folder has to exist and must not be writable for the job\.
+
+<a name='DiGi.Node.UI.Modify.TryAppendJobLog(string,System.Collections.Generic.IEnumerable_string_,System.DateTimeOffset).lines'></a>
+
+`lines` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The lines\.
+
+<a name='DiGi.Node.UI.Modify.TryAppendJobLog(string,System.Collections.Generic.IEnumerable_string_,System.DateTimeOffset).dateTimeOffset'></a>
+
+`dateTimeOffset` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+The time of the lines\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+False when the file could not be written\.
 
 <a name='DiGi.Node.UI.Modify.TryDeleteDirectory(string,int)'></a>
 
@@ -1589,7 +1661,7 @@ The name, `Job` when the claim names no entry point\.
 
 ## Query\.JobText\(NodeJobInfo\) Method
 
-Gets the one line of a job for the hover text of the tray icon \(08 §2\): its name and its progress\.
+Gets the one line of a job for the hover text of the tray icon \(08 §2\): its name, its progress and, while it is offline, how long it goes on\.
 
 ```csharp
 public static string? JobText(DiGi.Node.UI.Classes.NodeJobInfo? nodeJobInfo);
@@ -1928,6 +2000,20 @@ The text to redact; null passes through\.
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text with every secret replaced by "\[removed\]", or null when the text is null\.
 
+<a name='DiGi.Node.UI.Query.ReleasePackageKeys()'></a>
+
+## Query\.ReleasePackageKeys\(\) Method
+
+Gets the public keys of the release that this version trusts \(07 §5\)\. They are part of the program on purpose: nothing on the computer or the server can add one\.
+
+```csharp
+public static System.Collections.Generic.List<DiGi.Node.Classes.PackageKey> ReleasePackageKeys();
+```
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.Node\.Classes\.PackageKey](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagekey 'DiGi\.Node\.Classes\.PackageKey')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The keys\. Without one every downloaded package is refused\.
+
 <a name='DiGi.Node.UI.Query.RetryDelay(int,System.TimeSpan,System.TimeSpan)'></a>
 
 ## Query\.RetryDelay\(int, TimeSpan, TimeSpan\) Method
@@ -2003,6 +2089,27 @@ The start of the names\.
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The names\.
 
+<a name='DiGi.Node.UI.Query.SandboxText(DiGi.Node.Enums.NodeSandboxMode)'></a>
+
+## Query\.SandboxText\(NodeSandboxMode\) Method
+
+Gets the sentence that says in which sandbox a job runs\. It is shown with the job and is the first line of its log\.
+
+```csharp
+public static string? SandboxText(DiGi.Node.Enums.NodeSandboxMode nodeSandboxMode);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.SandboxText(DiGi.Node.Enums.NodeSandboxMode).nodeSandboxMode'></a>
+
+`nodeSandboxMode` [DiGi\.Node\.Enums\.NodeSandboxMode](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodesandboxmode 'DiGi\.Node\.Enums\.NodeSandboxMode')
+
+The sandbox\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The sentence, or null for a job that does not run in one yet\.
+
 <a name='DiGi.Node.UI.Query.Sha256Async(string,System.Threading.CancellationToken)'></a>
 
 ## Query\.Sha256Async\(string, CancellationToken\) Method
@@ -2055,7 +2162,7 @@ The text, or null when no job runs\.
 
 ## Query\.SpecificationText\(NodeSpecification\) Method
 
-Gets the one line that describes the computer: processor, cores and threads, memory and graphics, such as "AMD Ryzen 9 7950X · 16C/32T · 64 GB · NVIDIA GeForce RTX 5090 32 GB"\. What is unknown is left out\.
+Gets the one line that describes the computer: processor, cores and threads, memory, graphics and measured speed, such as "AMD Ryzen 9 7950X · 16C/32T · 64 GB · NVIDIA GeForce RTX 5090 32 GB · speed 31,200"\. What is unknown is left out\.
 
 ```csharp
 public static string? SpecificationText(DiGi.Node.Classes.NodeSpecification? nodeSpecification);
@@ -2134,6 +2241,27 @@ The state of the machine\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text of the state\.
+
+<a name='DiGi.Node.UI.Query.TimeLeftText(System.Nullable_System.TimeSpan_)'></a>
+
+## Query\.TimeLeftText\(Nullable\<TimeSpan\>\) Method
+
+Gets how much time is left as text, rounded down, such as "8 min left"\.
+
+```csharp
+public static string? TimeLeftText(System.Nullable<System.TimeSpan> timeSpan);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.TimeLeftText(System.Nullable_System.TimeSpan_).timeSpan'></a>
+
+`timeSpan` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The time, or null when there is no limit\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text, or null without a limit\.
 
 <a name='DiGi.Node.UI.Query.ToastXml(DiGi.Node.Classes.NodeEvent)'></a>
 

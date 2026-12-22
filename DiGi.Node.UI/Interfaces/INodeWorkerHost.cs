@@ -51,6 +51,11 @@ namespace DiGi.Node.UI.Interfaces
         void DeleteLeftoverProfiles();
 
         /// <summary>
+        /// Deletes cached packages that nobody used for a long time or that have no room (08 §8). Called at the start and once a day.
+        /// </summary>
+        void Sweep();
+
+        /// <summary>
         /// Gets the package of a claimed job ready to run: downloaded, verified and unpacked.
         /// </summary>
         /// <param name="nodeJobClaimResult">The claimed job.</param>

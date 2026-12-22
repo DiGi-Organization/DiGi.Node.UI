@@ -26,6 +26,21 @@ namespace DiGi.Node.UI.Constants
         public const string Benchmark = "benchmark.json";
 
         /// <summary>
+        /// The package of the self-check and the benchmark, in the folder of the program.
+        /// </summary>
+        public const string Canary = "DiGi.Node.Canary.dll";
+
+        /// <summary>
+        /// The local copy of the log of a job, in the part of its folder the job cannot reach.
+        /// </summary>
+        public const string JobLog = "job.log";
+
+        /// <summary>
+        /// The program that runs one job, in the folder of the program.
+        /// </summary>
+        public const string Worker = "DiGi.Node.Worker.exe";
+
+        /// <summary>
         /// The jobs this computer holds (16 §6.1); it holds no secret.
         /// </summary>
         public const string Journal = "journal.json";

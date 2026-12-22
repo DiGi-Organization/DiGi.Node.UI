@@ -52,6 +52,8 @@ namespace DiGi.Node.UI.Classes
 
         private readonly DispatcherTimer? dispatcherTimer_Logs;
 
+        private readonly DispatcherTimer? dispatcherTimer_Offline;
+
         private readonly string? path_Identity;
 
         private readonly CngNodeKeyStore? nodeKeyStore;
@@ -115,9 +117,9 @@ namespace DiGi.Node.UI.Classes
         /// </summary>
         /// <param name="dataDirectory">The data folder that holds the settings and the identity.</param>
         /// <param name="showWindowOnStartup">Whether the window is shown: true for a start by the user, false for a start by Windows.</param>
-        /// <param name="nodeWorkerHost">The part that runs packages, or null when this version has none.</param>
+        /// <param name="func_NodeWorkerHost">Creates the part that runs packages, from the session and the current settings, or null when this version has none. It is called once, not for a second or blocked start, and the host ends with this context.</param>
         /// <param name="nodeToaster">Shows the toasts of the events, or null for none. The application disposes it through this context.</param>
-        public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, INodeWorkerHost? nodeWorkerHost = null, INodeToaster? nodeToaster = null)
+        public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, Func<NodeSession, Func<NodeSettingOptions>, INodeWorkerHost?>? func_NodeWorkerHost = null, INodeToaster? nodeToaster = null)
             : base("DiGi Node", new DiGi.UI.Windows.Classes.TrayApplicationContextOptions() { SingleInstanceName = "DiGi.Node.UI", ShowWindowOnStartup = showWindowOnStartup, HideOnMinimize = true, HideOnDeactivate = false })
         {
             MainWindow? mainWindow = Window;
@@ -126,7 +128,6 @@ namespace DiGi.Node.UI.Classes
                 return;
             }
 
-            this.nodeWorkerHost = nodeWorkerHost;
             this.nodeToaster = nodeToaster;
             directory_Data = dataDirectory;
 
@@ -167,13 +168,16 @@ namespace DiGi.Node.UI.Classes
 
             nodeTrayData = Create.NodeTrayData(path_State);
 
+            // Its first look at the settings needs them read.
+            mainWindow.SetData(Create.NodeSettingOptions(path_Settings), path_Settings, IsPaired());
+
+            nodeWorkerHost = func_NodeWorkerHost?.Invoke(nodeSession, () => mainWindow.NodeSettingOptions);
             if (nodeWorkerHost is not null)
             {
                 nodeRunTurn = new WindowsNodeRunTurn();
                 nodePowerRequest = new NodePowerRequest(new WindowInteropHelper(mainWindow).EnsureHandle());
             }
 
-            mainWindow.SetData(Create.NodeSettingOptions(path_Settings), path_Settings, IsPaired());
             mainWindow.SetBudgetNoticeClosed(nodeTrayData.IsBudgetNoticeClosed);
             mainWindow.BudgetNoticeClosed += OnBudgetNoticeClosed;
             mainWindow.NodeSettingOptionsChanged += OnNodeSettingOptionsChanged;
@@ -183,6 +187,7 @@ namespace DiGi.Node.UI.Classes
             mainWindow.PairingPageRequested += OnPairingPageRequested;
             mainWindow.JobCancelRequested += OnJobCancelRequested;
             mainWindow.JobHandBackRequested += OnJobHandBackRequested;
+            mainWindow.MeasureRequested += OnMeasureRequested;
             mainWindow.SetWorkerHost(nodeWorkerHost is not null, nodeWorkerHost?.SandboxOk);
             mainWindow.SetVersion(nodeWebAPIClient.ApplicationVersion);
             mainWindow.LogsFolderRequested += OnLogsFolderRequested;
@@ -198,6 +203,10 @@ namespace DiGi.Node.UI.Classes
             dispatcherTimer_Logs = new DispatcherTimer { Interval = Timing.LogSweep };
             dispatcherTimer_Logs.Tick += (s, e) => SweepLogs();
             dispatcherTimer_Logs.Start();
+
+            // Runs only while a job is offline: nothing else tells the window that a minute went by.
+            dispatcherTimer_Offline = new DispatcherTimer { Interval = Timing.OfflineRefresh };
+            dispatcherTimer_Offline.Tick += (s, e) => UpdateJobs();
 
             UpdateTray();
             ApplyStartWithWindows();
@@ -250,6 +259,7 @@ namespace DiGi.Node.UI.Classes
 
             SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             dispatcherTimer_Logs?.Stop();
+            dispatcherTimer_Offline?.Stop();
             nodeToaster?.Dispose();
 
             // Before anything is cancelled: the abandon needs the session and the connection.
@@ -293,6 +303,7 @@ namespace DiGi.Node.UI.Classes
             }
 
             nodeJobManager?.Dispose();
+            (nodeWorkerHost as IDisposable)?.Dispose();
             nodeEventFeed?.Dispose();
             nodeRunTurn?.Dispose();
             nodePowerRequest?.Dispose();
@@ -634,6 +645,11 @@ namespace DiGi.Node.UI.Classes
             nodeJobManager?.Cancel(e);
         }
 
+        private void OnMeasureRequested(object? sender, EventArgs e)
+        {
+            nodeJobManager?.RequestBenchmark();
+        }
+
         private void OnJobHandBackRequested(object? sender, Guid e)
         {
             MainWindow? mainWindow = Window;
@@ -746,7 +762,13 @@ namespace DiGi.Node.UI.Classes
             bool isRunning = nodeJobManager_Temp?.IsRunning == true;
 
             mainWindow.SetWorkerHost(nodeWorkerHost is not null, nodeWorkerHost?.SandboxOk);
+            mainWindow.SetMeasuring(nodeJobManager_Temp?.IsMeasuring == true, nodeJobManager_Temp?.IsBenchmarkRequested == true);
             mainWindow.SetJobs(nodeJobInfos, isRunning);
+
+            if (dispatcherTimer_Offline is not null)
+            {
+                dispatcherTimer_Offline.IsEnabled = nodeJobInfos.Exists(x => x.IsOffline);
+            }
 
             nodePowerRequest?.KeepAwake(nodeJobManager_Temp?.IsKeepAwakeWanted == true);
             nodePowerRequest?.BlockShutdown(isRunning ? Query.ShutdownBlockText(nodeJobInfos) : null);
@@ -781,7 +803,8 @@ namespace DiGi.Node.UI.Classes
                     NodeSpecification? nodeSpecification = windowsNodeMachine_Temp.Specification();
                     if (nodeSpecification is not null)
                     {
-                        Window?.Dispatcher.BeginInvoke(() => Window?.SetSpecification(nodeSpecification));
+                        // The heartbeat may have shown the one with the measured speed already.
+                        Window?.Dispatcher.BeginInvoke(() => Window?.SetSpecification(nodeHeartbeatLoop?.NodeSpecification ?? nodeSpecification));
                     }
                 }
                 catch (Exception exception)

@@ -289,6 +289,19 @@ public const string Benchmark = "benchmark.json";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.FileName.Canary'></a>
+
+## FileName\.Canary Field
+
+The package of the self\-check and the benchmark, in the folder of the program\.
+
+```csharp
+public const string Canary = "DiGi.Node.Canary.dll";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.FileName.Events'></a>
 
 ## FileName\.Events Field
@@ -310,6 +323,19 @@ The node id and the names of the node keys; it holds no secret\.
 
 ```csharp
 public const string Identity = "identity.json";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.FileName.JobLog'></a>
+
+## FileName\.JobLog Field
+
+The local copy of the log of a job, in the part of its folder the job cannot reach\.
+
+```csharp
+public const string JobLog = "job.log";
 ```
 
 #### Field Value
@@ -349,6 +375,19 @@ What the tray remembers between starts and the user does not set; it holds no se
 
 ```csharp
 public const string State = "state.json";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.FileName.Worker'></a>
+
+## FileName\.Worker Field
+
+The program that runs one job, in the folder of the program\.
+
+```csharp
+public const string Worker = "DiGi.Node.Worker.exe";
 ```
 
 #### Field Value
@@ -1233,6 +1272,19 @@ How long less than half of the free memory the settings ask for must last before
 
 ```csharp
 public static readonly TimeSpan LowMemoryInterrupt;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.OfflineRefresh'></a>
+
+## Timing\.OfflineRefresh Field
+
+How often the time an offline job has left is shown anew\.
+
+```csharp
+public static readonly TimeSpan OfflineRefresh;
 ```
 
 #### Field Value

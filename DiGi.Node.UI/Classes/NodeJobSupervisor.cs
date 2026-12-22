@@ -6,6 +6,7 @@ using DiGi.Node.UI.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -75,6 +76,8 @@ namespace DiGi.Node.UI.Classes
         private bool isInterrupted;
 
         private bool isKilled;
+
+        private bool isLogBroken;
 
         private bool isLost;
 
@@ -208,6 +211,20 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Gets whether the package lets the job run on battery. A job whose worker did not start yet says true.
+        /// </summary>
+        public bool AllowOnBattery
+        {
+            get
+            {
+                lock (@lock)
+                {
+                    return nodeWorker?.AllowOnBattery != false;
+                }
+            }
+        }
+
+        /// <summary>
         /// Stops the job because it was canceled: the worker gets 10 seconds to stop by itself, then it is killed; an operator's stop kills at once.
         /// </summary>
         /// <param name="nodeJobReason">Why the job is canceled.</param>
@@ -262,6 +279,7 @@ namespace DiGi.Node.UI.Classes
             {
                 NodeJobOwner? nodeJobOwner = nodeJobClaimResult.JobOwner;
                 bool isStopping = cancelReason != NodeJobReason.Undefined;
+                bool isOffline = isInterrupted || failures > 0;
 
                 return new NodeJobInfo(
                     nodeJobClaimResult.JobId,
@@ -272,8 +290,12 @@ namespace DiGi.Node.UI.Classes
                     nodeJobOwner?.MaskedEmail,
                     nodeJobOwner is not null && !nodeJobOwner.IsNodeOwner,
                     nodeJobClaimResult.Execution?.Idempotent == true && !isStopping,
-                    isInterrupted || failures > 0,
-                    isStopping);
+                    isOffline,
+                    isStopping)
+                {
+                    NodeSandboxMode = nodeWorker?.NodeSandboxMode ?? NodeSandboxMode.Undefined,
+                    TimeLeft = isOffline ? TimeLeft() : null
+                };
             }
         }
 
@@ -611,6 +633,7 @@ namespace DiGi.Node.UI.Classes
 
         private void OnReported(object? sender, NodeWorkerReport nodeWorkerReport)
         {
+            List<string> lines_Taken = [];
             string? text_Resumed = null;
             lock (@lock)
             {
@@ -624,7 +647,9 @@ namespace DiGi.Node.UI.Classes
                     {
                         if (line is not null)
                         {
-                            logLines.AddLast(line.Length <= DiGi.Node.Constants.Limit.LogLineLength ? line : line[..DiGi.Node.Constants.Limit.LogLineLength]);
+                            string line_Taken = line.Length <= DiGi.Node.Constants.Limit.LogLineLength ? line : line[..DiGi.Node.Constants.Limit.LogLineLength];
+                            logLines.AddLast(line_Taken);
+                            lines_Taken.Add(line_Taken);
                         }
                     }
 
@@ -655,6 +680,11 @@ namespace DiGi.Node.UI.Classes
                 }
 
                 Signal();
+            }
+
+            if (lines_Taken.Count > 0)
+            {
+                WriteLog(lines_Taken);
             }
 
             if (text_Resumed is not null)
@@ -957,10 +987,7 @@ namespace DiGi.Node.UI.Classes
                     return;
                 }
 
-                // Past this no server can take the job back anymore (16 §7).
-                TimeSpan resumeLimit = TimeSpan.FromSeconds(nodeJobClaimResult.ResumeLimitSeconds > 0 ? nodeJobClaimResult.ResumeLimitSeconds : 86400);
-                TimeSpan lease = nodeJobClaimResult.LeaseSeconds > 0 ? TimeSpan.FromSeconds(nodeJobClaimResult.LeaseSeconds) : DiGi.Node.Constants.Duration.Lease;
-                isExpired = Elapsed(renewedAt) >= lease + resumeLimit || (abandonedAt is long abandonedAt_Value && Elapsed(abandonedAt_Value) >= resumeLimit);
+                isExpired = TimeLeft() <= TimeSpan.Zero;
             }
 
             if (!isCompleted && (isExpired || isLost))
@@ -1070,14 +1097,27 @@ namespace DiGi.Node.UI.Classes
                 return;
             }
 
-            nodeWorker_New.Reported += OnReported;
-
             NodeJobReason nodeJobReason;
+            string? text_Sandbox = Query.SandboxText(nodeWorker_New.NodeSandboxMode);
             lock (@lock)
             {
                 nodeWorker = nodeWorker_New;
                 nodeJobReason = cancelReason;
+
+                if (text_Sandbox is not null)
+                {
+                    logLines.AddLast(text_Sandbox);
+                    isDirty = true;
+                }
             }
+
+            if (text_Sandbox is not null)
+            {
+                WriteLog([text_Sandbox]);
+            }
+
+            // After the first line of the log.
+            nodeWorker_New.Reported += OnReported;
 
             Watch(nodeWorker_New.Completion);
 
@@ -1123,6 +1163,30 @@ namespace DiGi.Node.UI.Classes
 
             Signal();
             Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        // How long the job may go on without the server; past this no server can take it back anymore (16 §7). Called under the lock.
+        private TimeSpan TimeLeft()
+        {
+            TimeSpan resumeLimit = TimeSpan.FromSeconds(nodeJobClaimResult.ResumeLimitSeconds > 0 ? nodeJobClaimResult.ResumeLimitSeconds : 86400);
+            TimeSpan lease = nodeJobClaimResult.LeaseSeconds > 0 ? TimeSpan.FromSeconds(nodeJobClaimResult.LeaseSeconds) : DiGi.Node.Constants.Duration.Lease;
+
+            TimeSpan result = lease + resumeLimit - Elapsed(renewedAt);
+            if (abandonedAt is long abandonedAt_Value && resumeLimit - Elapsed(abandonedAt_Value) < result)
+            {
+                result = resumeLimit - Elapsed(abandonedAt_Value);
+            }
+
+            return result < TimeSpan.Zero ? TimeSpan.Zero : result;
+        }
+
+        // The local copy of the log (08 §7), beside the folder the job can write to. One failure ends it: the server has the log too.
+        private void WriteLog(IEnumerable<string> lines)
+        {
+            if (!isLogBroken)
+            {
+                isLogBroken = !Modify.TryAppendJobLog(Path.Combine(nodeJobStore.JobDirectory(JobId), FileName.JobLog), lines, timeProvider.GetUtcNow());
+            }
         }
 
         // Wakes the loop when the task ends, and observes its failure.

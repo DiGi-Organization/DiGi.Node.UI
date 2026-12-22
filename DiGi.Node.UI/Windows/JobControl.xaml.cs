@@ -7,7 +7,7 @@ using System.Windows.Controls;
 namespace DiGi.Node.UI.Windows
 {
     /// <summary>
-    /// One held job in the window of DiGi Node: its name, whose it is, its progress and what can be done with it (08 §3).
+    /// One held job in the window of DiGi Node: its name, whose it is, its sandbox, its progress and what can be done with it (08 §3).
     /// </summary>
     public partial class JobControl : UserControl
     {
@@ -45,6 +45,7 @@ namespace DiGi.Node.UI.Windows
             TextBlock_Name.Text = nodeJobInfo.Name;
             TextBlock_Name.ToolTip = nodeJobInfo.Name;
             Show(TextBlock_Owner, nodeJobInfo.OwnerText);
+            Show(TextBlock_Sandbox, Query.SandboxText(nodeJobInfo.NodeSandboxMode));
             ProgressBar_Job.IsIndeterminate = nodeJobInfo.IsIndeterminate;
             ProgressBar_Job.Value = nodeJobInfo.PercentValue;
             Show(TextBlock_Progress, nodeJobInfo.ProgressText);

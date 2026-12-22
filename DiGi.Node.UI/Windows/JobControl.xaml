@@ -5,6 +5,7 @@
         <StackPanel>
             <TextBlock x:Name="TextBlock_Name" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
             <TextBlock x:Name="TextBlock_Owner" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="TextBlock_Sandbox" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextTrimming="CharacterEllipsis" />
             <ProgressBar x:Name="ProgressBar_Job" Height="8" Margin="0,6,0,0" Maximum="100" />
             <TextBlock x:Name="TextBlock_Progress" Margin="0,4,0,0" TextWrapping="Wrap" />
             <TextBlock x:Name="TextBlock_Status" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" />

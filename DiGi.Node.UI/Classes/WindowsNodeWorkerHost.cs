@@ -4,6 +4,7 @@ using DiGi.Node.UI.Enums;
 using DiGi.Node.UI.Interfaces;
 using System;
 using System.Collections.Concurrent;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -42,6 +43,11 @@ namespace DiGi.Node.UI.Classes
 
         /// <inheritdoc/>
         public int? RuntimeApi => NodePackageCache.RuntimeApi;
+
+        /// <summary>
+        /// Gets the connection the packages are downloaded with, or null when it belongs to somebody else. It ends with the host.
+        /// </summary>
+        public HttpClient? HttpClient { get; init; }
 
         /// <inheritdoc/>
         public bool? SandboxOk { get; private set; }
@@ -102,6 +108,12 @@ namespace DiGi.Node.UI.Classes
             nodeWorkerLauncher.DeleteLeftoverProfiles();
         }
 
+        /// <inheritdoc/>
+        public void Sweep()
+        {
+            nodePackageCache.Sweep();
+        }
+
         /// <summary>
         /// Ends every worker at once.
         /// </summary>
@@ -109,6 +121,7 @@ namespace DiGi.Node.UI.Classes
         {
             nodeWorkerLauncher.Dispose();
             nodePackageCache.Dispose();
+            HttpClient?.Dispose();
         }
 
         /// <inheritdoc/>

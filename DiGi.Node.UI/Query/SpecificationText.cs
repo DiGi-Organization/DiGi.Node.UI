@@ -8,7 +8,7 @@ namespace DiGi.Node.UI
     public static partial class Query
     {
         /// <summary>
-        /// Gets the one line that describes the computer: processor, cores and threads, memory and graphics, such as "AMD Ryzen 9 7950X · 16C/32T · 64 GB · NVIDIA GeForce RTX 5090 32 GB". What is unknown is left out.
+        /// Gets the one line that describes the computer: processor, cores and threads, memory, graphics and measured speed, such as "AMD Ryzen 9 7950X · 16C/32T · 64 GB · NVIDIA GeForce RTX 5090 32 GB · speed 31,200". What is unknown is left out.
         /// </summary>
         /// <param name="nodeSpecification">The specification, or null.</param>
         /// <returns>The line, or null when nothing is known.</returns>
@@ -55,6 +55,11 @@ namespace DiGi.Node.UI
                 }
 
                 parts.Add(gpu);
+            }
+
+            if (nodeSpecification.Benchmark?.MultiThread is int multiThread)
+            {
+                parts.Add(string.Format(CultureInfo.InvariantCulture, "speed {0:N0}", multiThread));
             }
 
             return parts.Count == 0 ? null : string.Join(" \u00b7 ", parts);

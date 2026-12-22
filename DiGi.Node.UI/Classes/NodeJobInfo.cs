@@ -1,3 +1,4 @@
+using DiGi.Node.Enums;
 using System;
 
 namespace DiGi.Node.UI.Classes
@@ -95,6 +96,16 @@ namespace DiGi.Node.UI.Classes
         public string? Message { get; }
 
         /// <summary>
+        /// Gets the sandbox the job runs in, or Undefined before its worker started.
+        /// </summary>
+        public NodeSandboxMode NodeSandboxMode { get; init; }
+
+        /// <summary>
+        /// Gets how long an offline job goes on before the server can no longer take it back, or null while it is not offline.
+        /// </summary>
+        public TimeSpan? TimeLeft { get; init; }
+
+        /// <summary>
         /// Gets the name of the job.
         /// </summary>
         public string Name { get; }
@@ -131,7 +142,7 @@ namespace DiGi.Node.UI.Classes
                     return "Stopping\u2026";
                 }
 
-                return IsOffline ? "Offline \u2014 the job continues and reports when the connection is back." : Message;
+                return IsOffline ? string.Concat("Offline \u2014 the job continues and reports when the connection is back", TimeLeft is null ? string.Empty : string.Concat(" (", Query.TimeLeftText(TimeLeft), ")"), ".") : Message;
             }
         }
 

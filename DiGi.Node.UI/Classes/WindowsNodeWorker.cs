@@ -29,6 +29,9 @@ namespace DiGi.Node.UI.Classes
 
         private static readonly TimeSpan drainTimeout = TimeSpan.FromSeconds(5);
 
+        // How long the first messages wait for somebody who listens.
+        private static readonly TimeSpan listenerTimeout = TimeSpan.FromSeconds(2);
+
         private static readonly TimeSpan tick = TimeSpan.FromMilliseconds(250);
 
         private readonly TimeSpan cancelGrace;
@@ -36,7 +39,6 @@ namespace DiGi.Node.UI.Classes
         private readonly Lock @lock = new();
         private readonly List<string> logLines = [];
         private readonly NodeSandbox nodeSandbox;
-        private readonly NodeSandboxMode nodeSandboxMode;
         private readonly SemaphoreSlim semaphoreSlim = new(1, 1);
         private readonly TaskCompletionSource<NodeWorkerOutcome> taskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly int? speedSingle;
@@ -50,6 +52,7 @@ namespace DiGi.Node.UI.Classes
         private bool isStopRequested;
         private bool isTimedOut;
         private int lineCount;
+        private double startedAt;
         private NodeWorkerMessage? nodeWorkerMessage_End;
         private NodeWorkerMessage? nodeWorkerMessage_Progress;
 
@@ -66,7 +69,7 @@ namespace DiGi.Node.UI.Classes
         public WindowsNodeWorker(NodeSandbox nodeSandbox, NodeSandboxMode nodeSandboxMode, int threads, int? speedSingle, bool usesGpu, TimeSpan? wallClock, TimeSpan cancelGrace)
         {
             this.nodeSandbox = nodeSandbox;
-            this.nodeSandboxMode = nodeSandboxMode;
+            NodeSandboxMode = nodeSandboxMode;
             this.threads = threads;
             this.speedSingle = speedSingle;
             this.wallClock = wallClock;
@@ -98,6 +101,12 @@ namespace DiGi.Node.UI.Classes
                 }
             }
         }
+
+        /// <inheritdoc/>
+        public bool AllowOnBattery { get; init; } = true;
+
+        /// <inheritdoc/>
+        public NodeSandboxMode NodeSandboxMode { get; }
 
         /// <summary>
         /// Gets the number of the process.
@@ -193,7 +202,7 @@ namespace DiGi.Node.UI.Classes
             NodeSandboxProcess nodeSandboxProcess = nodeSandbox.NodeSandboxProcess!;
             NodeJobObject nodeJobObject = nodeSandbox.NodeJobObject!;
 
-            double startedAt = Now();
+            startedAt = Now();
             double? timedOutAt = null;
             _ = SendAsync(line);
             Task task_Output = Task.Run(ReadOutputAsync);
@@ -253,6 +262,17 @@ namespace DiGi.Node.UI.Classes
         // Reports what came since the last time, as one report.
         private async Task FlushAsync()
         {
+            // The job runs a moment before its supervisor listens: what it says until then is kept, not lost. Not for longer, because a job that saves a checkpoint waits for the answer.
+            if (Reported is null && Now() - startedAt < listenerTimeout.TotalSeconds && !nodeSandbox.NodeSandboxProcess!.WaitForExit(TimeSpan.Zero))
+            {
+                lock (@lock)
+                {
+                    lineCount = 0;
+                }
+
+                return;
+            }
+
             NodeWorkerReport? nodeWorkerReport = null;
             long? id;
             lock (@lock)
@@ -393,7 +413,7 @@ namespace DiGi.Node.UI.Classes
             {
                 case NodeWorkerMessageType.Started:
                     isStarted = true;
-                    return nodeWorkerMessage.NodeSandboxMode == nodeSandboxMode;
+                    return nodeWorkerMessage.NodeSandboxMode == NodeSandboxMode;
 
                 case NodeWorkerMessageType.Progress:
                     nodeWorkerMessage_Progress = nodeWorkerMessage;

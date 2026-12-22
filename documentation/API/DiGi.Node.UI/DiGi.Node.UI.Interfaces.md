@@ -417,6 +417,19 @@ Derived
 Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
 ### Properties
 
+<a name='DiGi.Node.UI.Interfaces.INodeWorker.AllowOnBattery'></a>
+
+## INodeWorker\.AllowOnBattery Property
+
+Gets whether the signed manifest lets the job run on battery\. It can only forbid \(08 §5\.1\)\.
+
+```csharp
+bool AllowOnBattery { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
 <a name='DiGi.Node.UI.Interfaces.INodeWorker.Completion'></a>
 
 ## INodeWorker\.Completion Property
@@ -429,6 +442,19 @@ System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWorkerOutcome> Completion {
 
 #### Property Value
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorker.NodeSandboxMode'></a>
+
+## INodeWorker\.NodeSandboxMode Property
+
+Gets the sandbox the job runs in, as Windows applied it\.
+
+```csharp
+DiGi.Node.Enums.NodeSandboxMode NodeSandboxMode { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Enums\.NodeSandboxMode](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodesandboxmode 'DiGi\.Node\.Enums\.NodeSandboxMode')
 
 <a name='DiGi.Node.UI.Interfaces.INodeWorker.UsesGpu'></a>
 
@@ -691,3 +717,13 @@ The token that cancels the start\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[INodeWorker](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorker 'DiGi\.Node\.UI\.Interfaces\.INodeWorker')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The running worker, or null when it could not be started\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.Sweep()'></a>
+
+## INodeWorkerHost\.Sweep\(\) Method
+
+Deletes cached packages that nobody used for a long time or that have no room \(08 §8\)\. Called at the start and once a day\.
+
+```csharp
+void Sweep();
+```

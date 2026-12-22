@@ -40,6 +40,8 @@ namespace DiGi.Node.UI.Windows
         private bool isBudgetNoticeClosed;
         private bool? isDelivered;
         private bool isPairing;
+        private bool isMeasuring;
+        private bool isMeasurementRequested;
         private bool isRunning;
         private bool isUpdateRequired;
         private bool keyUnavailable;
@@ -89,6 +91,11 @@ namespace DiGi.Node.UI.Windows
         /// Occurs when the user cancels a job in the window.
         /// </summary>
         public event EventHandler<Guid>? JobCancelRequested;
+
+        /// <summary>
+        /// Occurs when the user wants the speed of the computer measured.
+        /// </summary>
+        public event EventHandler? MeasureRequested;
 
         /// <summary>
         /// Occurs when the user wants a job handed back.
@@ -239,6 +246,19 @@ namespace DiGi.Node.UI.Windows
         {
             this.hasWorkerHost = hasWorkerHost;
             this.sandboxOk = sandboxOk;
+
+            RefreshState();
+        }
+
+        /// <summary>
+        /// Says whether the speed of the computer is measured now, or waits to be.
+        /// </summary>
+        /// <param name="isMeasuring">Whether it is measured now.</param>
+        /// <param name="isRequested">Whether the user asked for it and it did not end yet.</param>
+        public void SetMeasuring(bool isMeasuring, bool isRequested)
+        {
+            this.isMeasuring = isMeasuring;
+            isMeasurementRequested = isRequested;
 
             RefreshState();
         }
@@ -824,6 +844,11 @@ namespace DiGi.Node.UI.Windows
 
             TextBlock_Version.Text = Query.VersionText(version, hasWorkerHost, sandboxOk);
             Show(TextBlock_Specification, Query.SpecificationText(nodeSpecification));
+
+            // Only a computer that may run jobs is measured, in their sandbox.
+            Button_Measure.Visibility = paired && !isPairing && hasWorkerHost && sandboxOk == true ? Visibility.Visible : Visibility.Collapsed;
+            Button_Measure.IsEnabled = !isMeasuring && !isMeasurementRequested;
+            Button_Measure.Content = isMeasuring ? "Measuring the speed\u2026" : isMeasurementRequested ? "Waiting to measure the speed\u2026" : nodeSpecification?.Benchmark is null ? "Meas_ure the speed" : "Meas_ure again";
             GroupBox_Activity.Visibility = paired && !isPairing ? Visibility.Visible : Visibility.Collapsed;
 
             string? text_WindowsTooOld = paired && IsWindowsTooOld ? string.Format(CultureInfo.CurrentCulture, "This version of Windows is too old for DiGi Node jobs. Windows build {0} or newer is needed; install the updates in Windows Update.", minimumWindowsBuild) : null;
@@ -840,6 +865,11 @@ namespace DiGi.Node.UI.Windows
             StackPanel_Connect.Visibility = connectable && !isPairing ? Visibility.Visible : Visibility.Collapsed;
             StackPanel_Pairing.Visibility = isPairing ? Visibility.Visible : Visibility.Collapsed;
             Button_Connect.Content = nodeSessionState_Shown == NodeSessionState.Refused ? "Connect _again" : "Conn_ect this machine to your DiGi account";
+        }
+
+        private void Button_Measure_Click(object sender, RoutedEventArgs e)
+        {
+            MeasureRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void SaveMaxCpuPercent()

@@ -248,6 +248,11 @@ namespace DiGi.Node.UI.Constants
         public static readonly TimeSpan SandboxRetry = TimeSpan.FromMinutes(1);
 
         /// <summary>
+        /// How often the time an offline job has left is shown anew.
+        /// </summary>
+        public static readonly TimeSpan OfflineRefresh = TimeSpan.FromSeconds(15);
+
+        /// <summary>
         /// The pause before the self-check of the sandbox runs again after it failed.
         /// </summary>
         public static readonly TimeSpan SandboxRecheck = TimeSpan.FromHours(1);

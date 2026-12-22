@@ -1,14 +1,20 @@
 # DiGi.Node.UI
 
-The Windows tray application of DiGi Node: it connects a computer to a DiGi account and will run calculation jobs on it, within a budget the person at the machine sets.
+The Windows tray application of DiGi Node: it connects a computer to a DiGi account and runs calculation jobs on it, within a budget the person at the machine sets.
 
-**This version runs no jobs yet**: the part that runs them (the worker and its sandbox) is [DiGi.Node#8](https://github.com/DiGi-Organization/DiGi.Node/issues/8). There is no installer yet.
+| Project | What it is |
+|---|---|
+| `DiGi.Node.UI` | The tray: pairing, settings, claiming jobs, the package cache, and the launcher that starts each job in a sandbox |
+| `DiGi.Node.Worker` | The process that runs one job. It references only `DiGi.Node.Runtime` |
+| `DiGi.Node.Canary` | The package of the sandbox self-check, which runs at every start, and of the speed measurement |
+
+**No package runs yet**: a package has to be signed with a release key, and none is compiled in (`TODO [NodeReleaseKey]`). There is no installer yet ([DiGi.Node#9](https://github.com/DiGi-Organization/DiGi.Node/issues/9)).
 
 Starting the program adds it to the programs that start with Windows (`HKCU\...\Run`); **Start with Windows** in the window switches that off. It sends nothing until the machine is connected to an account.
 
 Design: [08 - Tray Application](https://github.com/DiGi-Organization/DiGi.Node/blob/0.1.0/documentation/08%20-%20Tray%20Application.md) in DiGi.Node.
 
-Build `DiGi.Core`, `DiGi.Serilog`, `DiGi.UI.Windows` and `DiGi.Node` first: they are referenced from the sibling folders.
+Build `DiGi.Core`, `DiGi.Serilog`, `DiGi.UI.Windows` and `DiGi.Node` first: they are referenced from the sibling folders. The build uses the installed .NET 10; `DiGi.Maintenance/Scripts/PublishNode.ps1` writes the self-contained program into `publish`.
 
 ## 💻 Coding Guidelines for Developers & AI Agents
 

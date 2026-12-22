@@ -104,7 +104,7 @@ Implements [InitializeComponent\(\)](https://learn.microsoft.com/en-us/dotnet/ap
 
 ## JobControl Class
 
-One held job in the window of DiGi Node: its name, whose it is, its progress and what can be done with it \(08 §3\)\.
+One held job in the window of DiGi Node: its name, whose it is, its sandbox, its progress and what can be done with it \(08 §3\)\.
 
 ```csharp
 public class JobControl : System.Windows.Controls.UserControl, System.Windows.Markup.IComponentConnector
@@ -483,6 +483,29 @@ The jobs, or null for none\.
 
 Whether a job runs now, which shows the machine as busy\.
 
+<a name='DiGi.Node.UI.Windows.MainWindow.SetMeasuring(bool,bool)'></a>
+
+## MainWindow\.SetMeasuring\(bool, bool\) Method
+
+Says whether the speed of the computer is measured now, or waits to be\.
+
+```csharp
+public void SetMeasuring(bool isMeasuring, bool isRequested);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetMeasuring(bool,bool).isMeasuring'></a>
+
+`isMeasuring` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether it is measured now\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetMeasuring(bool,bool).isRequested'></a>
+
+`isRequested` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the user asked for it and it did not end yet\.
+
 <a name='DiGi.Node.UI.Windows.MainWindow.SetNodeEvents(System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_,bool)'></a>
 
 ## MainWindow\.SetNodeEvents\(IEnumerable\<NodeEvent\>, bool\) Method
@@ -794,6 +817,19 @@ Occurs when the user wants the folder of the logs opened\.
 
 ```csharp
 public event EventHandler? LogsFolderRequested;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Windows.MainWindow.MeasureRequested'></a>
+
+## MainWindow\.MeasureRequested Event
+
+Occurs when the user wants the speed of the computer measured\.
+
+```csharp
+public event EventHandler? MeasureRequested;
 ```
 
 #### Event Type

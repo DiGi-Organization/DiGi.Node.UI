@@ -1,3 +1,4 @@
+using DiGi.Node.Enums;
 using DiGi.Node.UI.Classes;
 using System;
 using System.Threading.Tasks;
@@ -15,9 +16,19 @@ namespace DiGi.Node.UI.Interfaces
         event EventHandler<NodeWorkerReport>? Reported;
 
         /// <summary>
+        /// Gets whether the signed manifest lets the job run on battery. It can only forbid (08 §5.1).
+        /// </summary>
+        bool AllowOnBattery { get; }
+
+        /// <summary>
         /// Gets the task that ends when the job ends, with how it ended.
         /// </summary>
         Task<NodeWorkerOutcome> Completion { get; }
+
+        /// <summary>
+        /// Gets the sandbox the job runs in, as Windows applied it.
+        /// </summary>
+        NodeSandboxMode NodeSandboxMode { get; }
 
         /// <summary>
         /// Gets whether the job uses the graphics processor.

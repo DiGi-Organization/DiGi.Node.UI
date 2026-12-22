@@ -31,6 +31,9 @@ namespace DiGi.Node.UI.Classes
 
         private readonly Lock @lock = new();
 
+        // The interrupted jobs whose package forbids battery: they wait for mains power whatever the settings say.
+        private readonly HashSet<Guid> mainsOnly = [];
+
         private readonly NodeJobChannel nodeJobChannel;
 
         private readonly NodeJobStore nodeJobStore;
@@ -178,6 +181,20 @@ namespace DiGi.Node.UI.Classes
                 lock (@lock)
                 {
                     return supervisors.Count > 0;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the user asked for a measurement that did not end yet; it waits for the jobs and for mains power.
+        /// </summary>
+        public bool IsBenchmarkRequested
+        {
+            get
+            {
+                lock (@lock)
+                {
+                    return isBenchmarkRequested;
                 }
             }
         }
@@ -410,6 +427,7 @@ namespace DiGi.Node.UI.Classes
             {
                 isJobAvailable = false;
                 interrupts.Clear();
+                mainsOnly.Clear();
                 resumeBackoffs.Clear();
             }
 
@@ -442,6 +460,7 @@ namespace DiGi.Node.UI.Classes
             }
 
             Signal();
+            Changed?.Invoke(this, EventArgs.Empty);
         }
 
         /// <summary>
@@ -577,7 +596,8 @@ namespace DiGi.Node.UI.Classes
                     return;
                 }
 
-                if (!isRecovered || timeProvider.GetElapsedTime(sweptAt) >= TimeSpan.FromDays(1))
+                bool isSweepDue = !isRecovered || timeProvider.GetElapsedTime(sweptAt) >= TimeSpan.FromDays(1);
+                if (isSweepDue)
                 {
                     nodeOutboxStore.Sweep();
                     sweptAt = timeProvider.GetTimestamp();
@@ -600,6 +620,18 @@ namespace DiGi.Node.UI.Classes
                     }
 
                     isRecovered = true;
+                }
+
+                if (isSweepDue)
+                {
+                    try
+                    {
+                        nodeWorkerHost?.Sweep();
+                    }
+                    catch (Exception exception)
+                    {
+                        Serilog.Modify.Log(exception, "{Type}: the package cache could not be tidied", nameof(NodeJobManager));
+                    }
                 }
 
                 CheckSandbox(cancellationToken);
@@ -651,13 +683,15 @@ namespace DiGi.Node.UI.Classes
             bool isUserActive = IsUserActive(nodeSettingOptions, idleTime);
             SetCpuPercent(isUserActive ? nodeSettingOptions.InUseCpuPercent : nodeSettingOptions.MaxCpuPercent);
 
-            if (nodeJobSupervisors.Count > 0 && onBattery == true && !nodeSettingOptions.RunOnBattery)
+            // A package that forbids battery is treated as if the setting were off (08 §5.1).
+            List<NodeJobSupervisor> nodeJobSupervisors_MainsOnly = nodeSettingOptions.RunOnBattery ? nodeJobSupervisors.FindAll(x => !x.AllowOnBattery) : nodeJobSupervisors;
+            if (nodeJobSupervisors_MainsOnly.Count > 0 && onBattery == true)
             {
                 // A level that cannot be read counts as below the line.
                 int? batteryPercent = nodeMachine.BatteryPercent();
                 if (batteryPercent is null || batteryPercent <= nodeSettingOptions.StopOnBatteryPercent)
                 {
-                    await InterruptAsync(nodeJobSupervisors, NodeJobReason.OnBattery, cancellationToken).ConfigureAwait(false);
+                    await InterruptAsync(nodeJobSupervisors_MainsOnly, NodeJobReason.OnBattery, cancellationToken).ConfigureAwait(false);
                     return;
                 }
             }
@@ -830,6 +864,10 @@ namespace DiGi.Node.UI.Classes
                 foreach (NodeJobSupervisor nodeJobSupervisor in nodeJobSupervisors)
                 {
                     interrupts[nodeJobSupervisor.JobId] = nodeJobReason;
+                    if (!nodeJobSupervisor.AllowOnBattery)
+                    {
+                        mainsOnly.Add(nodeJobSupervisor.JobId);
+                    }
                 }
             }
 
@@ -1044,7 +1082,8 @@ namespace DiGi.Node.UI.Classes
                 if (canRun)
                 {
                     nodeJournalEntries_Resumable = nodeJournalEntries_Suspended.FindAll(x =>
-                        !(userActive && interrupts.GetValueOrDefault(x.JobId) == NodeJobReason.UserActive)
+                        !(onBattery == true && mainsOnly.Contains(x.JobId))
+                        && !(userActive && interrupts.GetValueOrDefault(x.JobId) == NodeJobReason.UserActive)
                         && !(resumeBackoffs.TryGetValue(x.JobId, out (int Failures, long Timestamp) backoff) && timeProvider.GetElapsedTime(backoff.Timestamp) < Query.RetryDelay(backoff.Failures, Timing.FirstOutboxRetry, Timing.LongestOutboxRetry)));
                 }
 

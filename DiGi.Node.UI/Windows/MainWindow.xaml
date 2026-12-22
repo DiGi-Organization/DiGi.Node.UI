@@ -38,6 +38,9 @@
                 <TextBlock x:Name="TextBlock_Version" Margin="0,8,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" />
                 <TextBlock x:Name="TextBlock_Specification" Margin="0,2,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Visibility="Collapsed" />
 
+                <!-- Next to the speed in the line above (D60) -->
+                <Button x:Name="Button_Measure" Margin="0,6,0,0" Padding="12,2" HorizontalAlignment="Left" Visibility="Collapsed" ToolTipService.ShowOnDisabled="True" ToolTip="Takes a few seconds. It waits until no job runs and the computer is not on battery." Click="Button_Measure_Click" />
+
                 <Border x:Name="Border_Sandbox" Margin="0,12,0,0" Padding="8" Background="#B91C1C" Visibility="Collapsed">
                     <TextBlock Foreground="White" TextWrapping="Wrap">
                         <Run Text="The sandbox check failed, so this machine takes no jobs." />
