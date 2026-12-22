@@ -219,6 +219,162 @@ Implements [Open\(string\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.I
 [INodeKey](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKey 'DiGi\.Node\.UI\.Interfaces\.INodeKey')  
 The key, or null when there is none of this name or it cannot be opened\.
 
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState'></a>
+
+## NodeBenchmarkState Class
+
+The last benchmark of this computer and what it was measured on\.
+
+```csharp
+public class NodeBenchmarkState : DiGi.Core.Classes.SerializableObject, DiGi.Node.Interfaces.INodeSerializableObject, DiGi.Node.Interfaces.INodeObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → NodeBenchmarkState
+
+Implements [DiGi\.Node\.Interfaces\.INodeSerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeserializableobject 'DiGi\.Node\.Interfaces\.INodeSerializableObject'), [DiGi\.Node\.Interfaces\.INodeObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeobject 'DiGi\.Node\.Interfaces\.INodeObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.NodeBenchmarkState(DiGi.Node.Classes.BenchmarkSpecification,string,System.Nullable_int_,System.Nullable_int_,int)'></a>
+
+## NodeBenchmarkState\(BenchmarkSpecification, string, Nullable\<int\>, Nullable\<int\>, int\) Constructor
+
+Initializes a new instance of the [NodeBenchmarkState](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeBenchmarkState 'DiGi\.Node\.UI\.Classes\.NodeBenchmarkState') class\.
+
+```csharp
+public NodeBenchmarkState(DiGi.Node.Classes.BenchmarkSpecification? benchmarkSpecification, string? cpuModel, System.Nullable<int> logicalProcessors, System.Nullable<int> memoryMiB, int maxCpuPercent);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.NodeBenchmarkState(DiGi.Node.Classes.BenchmarkSpecification,string,System.Nullable_int_,System.Nullable_int_,int).benchmarkSpecification'></a>
+
+`benchmarkSpecification` [DiGi\.Node\.Classes\.BenchmarkSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.benchmarkspecification 'DiGi\.Node\.Classes\.BenchmarkSpecification')
+
+The scores\.
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.NodeBenchmarkState(DiGi.Node.Classes.BenchmarkSpecification,string,System.Nullable_int_,System.Nullable_int_,int).cpuModel'></a>
+
+`cpuModel` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The model of the processor\.
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.NodeBenchmarkState(DiGi.Node.Classes.BenchmarkSpecification,string,System.Nullable_int_,System.Nullable_int_,int).logicalProcessors'></a>
+
+`logicalProcessors` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The number of logical processors\.
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.NodeBenchmarkState(DiGi.Node.Classes.BenchmarkSpecification,string,System.Nullable_int_,System.Nullable_int_,int).memoryMiB'></a>
+
+`memoryMiB` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The physical memory in MiB\.
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.NodeBenchmarkState(DiGi.Node.Classes.BenchmarkSpecification,string,System.Nullable_int_,System.Nullable_int_,int).maxCpuPercent'></a>
+
+`maxCpuPercent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The processor share jobs could use\.
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.NodeBenchmarkState(DiGi.Node.UI.Classes.NodeBenchmarkState)'></a>
+
+## NodeBenchmarkState\(NodeBenchmarkState\) Constructor
+
+Initializes a new instance of the [NodeBenchmarkState](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeBenchmarkState 'DiGi\.Node\.UI\.Classes\.NodeBenchmarkState') class as a copy of another instance\.
+
+```csharp
+public NodeBenchmarkState(DiGi.Node.UI.Classes.NodeBenchmarkState? nodeBenchmarkState);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.NodeBenchmarkState(DiGi.Node.UI.Classes.NodeBenchmarkState).nodeBenchmarkState'></a>
+
+`nodeBenchmarkState` [NodeBenchmarkState](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeBenchmarkState 'DiGi\.Node\.UI\.Classes\.NodeBenchmarkState')
+
+The instance to copy, or null for an empty instance\.
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.NodeBenchmarkState(System.Text.Json.Nodes.JsonObject)'></a>
+
+## NodeBenchmarkState\(JsonObject\) Constructor
+
+Initializes a new instance of the [NodeBenchmarkState](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeBenchmarkState 'DiGi\.Node\.UI\.Classes\.NodeBenchmarkState') class from its JSON representation\.
+
+```csharp
+public NodeBenchmarkState(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.NodeBenchmarkState(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to read\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.BenchmarkSpecification'></a>
+
+## NodeBenchmarkState\.BenchmarkSpecification Property
+
+Gets the scores\.
+
+```csharp
+public DiGi.Node.Classes.BenchmarkSpecification? BenchmarkSpecification { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Classes\.BenchmarkSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.benchmarkspecification 'DiGi\.Node\.Classes\.BenchmarkSpecification')
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.CpuModel'></a>
+
+## NodeBenchmarkState\.CpuModel Property
+
+Gets the model of the processor\.
+
+```csharp
+public string? CpuModel { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.LogicalProcessors'></a>
+
+## NodeBenchmarkState\.LogicalProcessors Property
+
+Gets the number of logical processors\.
+
+```csharp
+public System.Nullable<int> LogicalProcessors { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.MaxCpuPercent'></a>
+
+## NodeBenchmarkState\.MaxCpuPercent Property
+
+Gets the processor share jobs could use\.
+
+```csharp
+public int MaxCpuPercent { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodeBenchmarkState.MemoryMiB'></a>
+
+## NodeBenchmarkState\.MemoryMiB Property
+
+Gets the physical memory in MiB\.
+
+```csharp
+public System.Nullable<int> MemoryMiB { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
 <a name='DiGi.Node.UI.Classes.NodeConnectionLoop'></a>
 
 ## NodeConnectionLoop Class
@@ -282,6 +438,171 @@ The token that ends the loop\.
 #### Returns
 [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
 A task that ends only with the cancellation\.
+
+<a name='DiGi.Node.UI.Classes.NodeCoreAllocator'></a>
+
+## NodeCoreAllocator Class
+
+Shares the logical processors among the running jobs so that no two jobs use the same one \(06 §3\.2\)\. Whole physical cores go first, so jobs share a core only when nothing else is left\.
+
+A job stays inside one processor group: on a computer with several groups it gets at most the size of one.
+
+```csharp
+public class NodeCoreAllocator
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeCoreAllocator
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeCoreAllocator.NodeCoreAllocator(System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeProcessorCore_)'></a>
+
+## NodeCoreAllocator\(IEnumerable\<NodeProcessorCore\>\) Constructor
+
+Initializes a new instance of the [NodeCoreAllocator](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCoreAllocator 'DiGi\.Node\.UI\.Classes\.NodeCoreAllocator') class\.
+
+```csharp
+public NodeCoreAllocator(System.Collections.Generic.IEnumerable<DiGi.Node.UI.Classes.NodeProcessorCore>? nodeProcessorCores);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeCoreAllocator.NodeCoreAllocator(System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeProcessorCore_).nodeProcessorCores'></a>
+
+`nodeProcessorCores` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[NodeProcessorCore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeProcessorCore 'DiGi\.Node\.UI\.Classes\.NodeProcessorCore')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The physical cores of the computer\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeCoreAllocator.Release(System.Guid)'></a>
+
+## NodeCoreAllocator\.Release\(Guid\) Method
+
+Gives the logical processors of a job back\. An unknown job changes nothing\.
+
+```csharp
+public void Release(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeCoreAllocator.Release(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeCoreAllocator.TryTake(System.Guid,int,int,DiGi.Node.UI.Classes.NodeCoreGrant)'></a>
+
+## NodeCoreAllocator\.TryTake\(Guid, int, int, NodeCoreGrant\) Method
+
+Takes logical processors for a job\. When fewer are free than asked for, the job gets what is free, but never less than its minimum\.
+
+```csharp
+public bool TryTake(System.Guid jobId, int threads, int minThreads, out DiGi.Node.UI.Classes.NodeCoreGrant? nodeCoreGrant);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeCoreAllocator.TryTake(System.Guid,int,int,DiGi.Node.UI.Classes.NodeCoreGrant).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\. One that already has a grant gets no second one\.
+
+<a name='DiGi.Node.UI.Classes.NodeCoreAllocator.TryTake(System.Guid,int,int,DiGi.Node.UI.Classes.NodeCoreGrant).threads'></a>
+
+`threads` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of threads the server granted\.
+
+<a name='DiGi.Node.UI.Classes.NodeCoreAllocator.TryTake(System.Guid,int,int,DiGi.Node.UI.Classes.NodeCoreGrant).minThreads'></a>
+
+`minThreads` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The lowest number of threads the package runs with\.
+
+<a name='DiGi.Node.UI.Classes.NodeCoreAllocator.TryTake(System.Guid,int,int,DiGi.Node.UI.Classes.NodeCoreGrant).nodeCoreGrant'></a>
+
+`nodeCoreGrant` [NodeCoreGrant](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCoreGrant 'DiGi\.Node\.UI\.Classes\.NodeCoreGrant')
+
+The logical processors of the job, or null without success\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when the job can start\.
+
+<a name='DiGi.Node.UI.Classes.NodeCoreGrant'></a>
+
+## NodeCoreGrant Class
+
+The logical processors one job runs on\. No other job runs on them\.
+
+```csharp
+public class NodeCoreGrant
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeCoreGrant
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeCoreGrant.NodeCoreGrant(ushort,ulong)'></a>
+
+## NodeCoreGrant\(ushort, ulong\) Constructor
+
+Initializes a new instance of the [NodeCoreGrant](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCoreGrant 'DiGi\.Node\.UI\.Classes\.NodeCoreGrant') class\.
+
+```csharp
+public NodeCoreGrant(ushort group, ulong mask);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeCoreGrant.NodeCoreGrant(ushort,ulong).group'></a>
+
+`group` [System\.UInt16](https://learn.microsoft.com/en-us/dotnet/api/system.uint16 'System\.UInt16')
+
+The processor group\.
+
+<a name='DiGi.Node.UI.Classes.NodeCoreGrant.NodeCoreGrant(ushort,ulong).mask'></a>
+
+`mask` [System\.UInt64](https://learn.microsoft.com/en-us/dotnet/api/system.uint64 'System\.UInt64')
+
+The logical processors in that group, one bit each\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeCoreGrant.Group'></a>
+
+## NodeCoreGrant\.Group Property
+
+Gets the processor group\.
+
+```csharp
+public ushort Group { get; }
+```
+
+#### Property Value
+[System\.UInt16](https://learn.microsoft.com/en-us/dotnet/api/system.uint16 'System\.UInt16')
+
+<a name='DiGi.Node.UI.Classes.NodeCoreGrant.Mask'></a>
+
+## NodeCoreGrant\.Mask Property
+
+Gets the logical processors in the group, one bit each\.
+
+```csharp
+public ulong Mask { get; }
+```
+
+#### Property Value
+[System\.UInt64](https://learn.microsoft.com/en-us/dotnet/api/system.uint64 'System\.UInt64')
+
+<a name='DiGi.Node.UI.Classes.NodeCoreGrant.Threads'></a>
+
+## NodeCoreGrant\.Threads Property
+
+Gets the number of threads the job may use\.
+
+```csharp
+public int Threads { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 <a name='DiGi.Node.UI.Classes.NodeDataRow'></a>
 
@@ -3519,6 +3840,69 @@ public void KeepAwake(bool value);
 
 Whether idle sleep is held off\.
 
+<a name='DiGi.Node.UI.Classes.NodeProcessorCore'></a>
+
+## NodeProcessorCore Class
+
+A physical core of the computer\.
+
+```csharp
+public class NodeProcessorCore
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeProcessorCore
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeProcessorCore.NodeProcessorCore(ushort,ulong)'></a>
+
+## NodeProcessorCore\(ushort, ulong\) Constructor
+
+Initializes a new instance of the [NodeProcessorCore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeProcessorCore 'DiGi\.Node\.UI\.Classes\.NodeProcessorCore') class\.
+
+```csharp
+public NodeProcessorCore(ushort group, ulong mask);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeProcessorCore.NodeProcessorCore(ushort,ulong).group'></a>
+
+`group` [System\.UInt16](https://learn.microsoft.com/en-us/dotnet/api/system.uint16 'System\.UInt16')
+
+The processor group, 0 on a computer with at most 64 logical processors\.
+
+<a name='DiGi.Node.UI.Classes.NodeProcessorCore.NodeProcessorCore(ushort,ulong).mask'></a>
+
+`mask` [System\.UInt64](https://learn.microsoft.com/en-us/dotnet/api/system.uint64 'System\.UInt64')
+
+The logical processors of the core in that group, one bit each\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeProcessorCore.Group'></a>
+
+## NodeProcessorCore\.Group Property
+
+Gets the processor group\.
+
+```csharp
+public ushort Group { get; }
+```
+
+#### Property Value
+[System\.UInt16](https://learn.microsoft.com/en-us/dotnet/api/system.uint16 'System\.UInt16')
+
+<a name='DiGi.Node.UI.Classes.NodeProcessorCore.Mask'></a>
+
+## NodeProcessorCore\.Mask Property
+
+Gets the logical processors of the core in its group, one bit each\.
+
+```csharp
+public ulong Mask { get; }
+```
+
+#### Property Value
+[System\.UInt64](https://learn.microsoft.com/en-us/dotnet/api/system.uint64 'System\.UInt64')
+
 <a name='DiGi.Node.UI.Classes.NodeRemovalFlow'></a>
 
 ## NodeRemovalFlow Class
@@ -5214,6 +5598,325 @@ public T? Value { get; }
 
 #### Property Value
 [T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_.T 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\.T')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerExit'></a>
+
+## NodeWorkerExit Class
+
+What the tray saw when a worker ended\.
+
+```csharp
+public class NodeWorkerExit
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeWorkerExit
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerExit.ExitCode'></a>
+
+## NodeWorkerExit\.ExitCode Property
+
+Gets the exit code of the process, or null when unknown\.
+
+```csharp
+public System.Nullable<uint> ExitCode { get; init; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.UInt32](https://learn.microsoft.com/en-us/dotnet/api/system.uint32 'System\.UInt32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerExit.IsMemoryLimitHit'></a>
+
+## NodeWorkerExit\.IsMemoryLimitHit Property
+
+Gets a value indicating whether Windows reported that the job reached its memory limit\.
+
+```csharp
+public bool IsMemoryLimitHit { get; init; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerExit.IsProtocolBroken'></a>
+
+## NodeWorkerExit\.IsProtocolBroken Property
+
+Gets a value indicating whether the worker wrote a line it never writes\.
+
+```csharp
+public bool IsProtocolBroken { get; init; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerExit.IsStopRequested'></a>
+
+## NodeWorkerExit\.IsStopRequested Property
+
+Gets a value indicating whether the tray asked the job to stop or killed it for another reason than its time limit\.
+
+```csharp
+public bool IsStopRequested { get; init; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerExit.IsTimedOut'></a>
+
+## NodeWorkerExit\.IsTimedOut Property
+
+Gets a value indicating whether the job reached its wall\-clock limit\.
+
+```csharp
+public bool IsTimedOut { get; init; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerExit.NodeJobMeasures'></a>
+
+## NodeWorkerExit\.NodeJobMeasures Property
+
+Gets what the job used, or null\.
+
+```csharp
+public DiGi.Node.Classes.NodeJobMeasures? NodeJobMeasures { get; init; }
+```
+
+#### Property Value
+[DiGi\.Node\.Classes\.NodeJobMeasures](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobmeasures 'DiGi\.Node\.Classes\.NodeJobMeasures')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerExit.NodeWorkerMessage'></a>
+
+## NodeWorkerExit\.NodeWorkerMessage Property
+
+Gets the last result or error the worker reported, or null when it ended without one\.
+
+```csharp
+public DiGi.Node.UI.Classes.NodeWorkerMessage? NodeWorkerMessage { get; init; }
+```
+
+#### Property Value
+[NodeWorkerMessage](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerMessage 'DiGi\.Node\.UI\.Classes\.NodeWorkerMessage')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLineReader'></a>
+
+## NodeWorkerLineReader Class
+
+Reads the lines a worker writes\. Unlike a stream reader it stops at a line that is too long, so job code cannot fill the memory of the tray\.
+
+```csharp
+public class NodeWorkerLineReader
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeWorkerLineReader
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLineReader.NodeWorkerLineReader(System.IO.Stream,int)'></a>
+
+## NodeWorkerLineReader\(Stream, int\) Constructor
+
+Initializes a new instance of the [NodeWorkerLineReader](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerLineReader 'DiGi\.Node\.UI\.Classes\.NodeWorkerLineReader') class\.
+
+```csharp
+public NodeWorkerLineReader(System.IO.Stream stream, int lineBytes=4194304);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLineReader.NodeWorkerLineReader(System.IO.Stream,int).stream'></a>
+
+`stream` [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream')
+
+The output of the worker\. It is not closed\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLineReader.NodeWorkerLineReader(System.IO.Stream,int).lineBytes'></a>
+
+`lineBytes` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The largest size of one line in bytes\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLineReader.IsBroken'></a>
+
+## NodeWorkerLineReader\.IsBroken Property
+
+Gets a value indicating whether a line was too long or no UTF\-8\. Nothing is read after it\.
+
+```csharp
+public bool IsBroken { get; private set; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLineReader.ReadAsync(System.Threading.CancellationToken)'></a>
+
+## NodeWorkerLineReader\.ReadAsync\(CancellationToken\) Method
+
+Reads the next line\.
+
+```csharp
+public System.Threading.Tasks.Task<string?> ReadAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerLineReader.ReadAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the read\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The line without its end, or null at the end of the stream or after a broken line\. A last line without an end is dropped: the worker was ended while it wrote it\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage'></a>
+
+## NodeWorkerMessage Class
+
+One checked line of the worker\. Its texts come from job code and are only shown or passed on, never read as DiGi objects\.
+
+```csharp
+public class NodeWorkerMessage
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeWorkerMessage
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.Current'></a>
+
+## NodeWorkerMessage\.Current Property
+
+Gets the number of finished units\.
+
+```csharp
+public long Current { get; init; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.ErrorType'></a>
+
+## NodeWorkerMessage\.ErrorType Property
+
+Gets the type of an error, or null\.
+
+```csharp
+public string? ErrorType { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.Id'></a>
+
+## NodeWorkerMessage\.Id Property
+
+Gets the number of a checkpoint\.
+
+```csharp
+public long Id { get; init; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.IsOutOfMemory'></a>
+
+## NodeWorkerMessage\.IsOutOfMemory Property
+
+Gets a value indicating whether the job failed because it got no more memory\.
+
+```csharp
+public bool IsOutOfMemory { get; init; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.Json'></a>
+
+## NodeWorkerMessage\.Json Property
+
+Gets the checkpoint or the result as JSON text, or null for a job without a result\.
+
+```csharp
+public string? Json { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.Message'></a>
+
+## NodeWorkerMessage\.Message Property
+
+Gets the text of a progress, a log line or an error, or null\.
+
+```csharp
+public string? Message { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.NodeLogLevel'></a>
+
+## NodeWorkerMessage\.NodeLogLevel Property
+
+Gets the level of a log line\.
+
+```csharp
+public DiGi.Node.Runtime.Enums.NodeLogLevel NodeLogLevel { get; init; }
+```
+
+#### Property Value
+[DiGi\.Node\.Runtime\.Enums\.NodeLogLevel](https://learn.microsoft.com/en-us/dotnet/api/digi.node.runtime.enums.nodeloglevel 'DiGi\.Node\.Runtime\.Enums\.NodeLogLevel')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.NodeSandboxMode'></a>
+
+## NodeWorkerMessage\.NodeSandboxMode Property
+
+Gets the sandbox the worker found itself in; set for a started worker\.
+
+```csharp
+public DiGi.Node.Enums.NodeSandboxMode NodeSandboxMode { get; init; }
+```
+
+#### Property Value
+[DiGi\.Node\.Enums\.NodeSandboxMode](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodesandboxmode 'DiGi\.Node\.Enums\.NodeSandboxMode')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.NodeWorkerMessageType'></a>
+
+## NodeWorkerMessage\.NodeWorkerMessageType Property
+
+Gets what the line says\.
+
+```csharp
+public DiGi.Node.UI.Enums.NodeWorkerMessageType NodeWorkerMessageType { get; init; }
+```
+
+#### Property Value
+[NodeWorkerMessageType](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeWorkerMessageType 'DiGi\.Node\.UI\.Enums\.NodeWorkerMessageType')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.Total'></a>
+
+## NodeWorkerMessage\.Total Property
+
+Gets the number of all units, or null when unknown\.
+
+```csharp
+public System.Nullable<long> Total { get; init; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 <a name='DiGi.Node.UI.Classes.NodeWorkerOutcome'></a>
 

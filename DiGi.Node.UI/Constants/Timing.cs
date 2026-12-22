@@ -196,5 +196,10 @@ namespace DiGi.Node.UI.Constants
         /// How often the tray sweeps its log files while it runs.
         /// </summary>
         public static readonly TimeSpan LogSweep = TimeSpan.FromHours(1);
+
+        /// <summary>
+        /// The age of a benchmark from which the computer is measured again (D60).
+        /// </summary>
+        public static readonly TimeSpan BenchmarkAge = TimeSpan.FromDays(30);
     }
 }

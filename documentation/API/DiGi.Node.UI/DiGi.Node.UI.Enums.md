@@ -195,3 +195,56 @@ A downloaded update waits to be installed\.
 `WindowsTooOld` 6
 
 The Windows build is below the one the server needs for jobs\.
+
+<a name='DiGi.Node.UI.Enums.NodeWorkerMessageType'></a>
+
+## NodeWorkerMessageType Enum
+
+What a line of the worker says\.
+
+```csharp
+public enum NodeWorkerMessageType
+```
+### Fields
+
+<a name='DiGi.Node.UI.Enums.NodeWorkerMessageType.Undefined'></a>
+
+`Undefined` 0
+
+Not set\.
+
+<a name='DiGi.Node.UI.Enums.NodeWorkerMessageType.Started'></a>
+
+`Started` 1
+
+The worker runs\.
+
+<a name='DiGi.Node.UI.Enums.NodeWorkerMessageType.Progress'></a>
+
+`Progress` 2
+
+The progress of the job\.
+
+<a name='DiGi.Node.UI.Enums.NodeWorkerMessageType.Log'></a>
+
+`Log` 3
+
+A line for the log of the job\.
+
+<a name='DiGi.Node.UI.Enums.NodeWorkerMessageType.Checkpoint'></a>
+
+`Checkpoint` 4
+
+A checkpoint\.
+
+<a name='DiGi.Node.UI.Enums.NodeWorkerMessageType.Result'></a>
+
+`Result` 5
+
+The job finished\.
+
+<a name='DiGi.Node.UI.Enums.NodeWorkerMessageType.Error'></a>
+
+`Error` 6
+
+The job failed\.

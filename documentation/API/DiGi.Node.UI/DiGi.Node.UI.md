@@ -266,6 +266,72 @@ The path of the file\.
 [NodeTrayData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayData 'DiGi\.Node\.UI\.Classes\.NodeTrayData')  
 What the tray remembers; never null\.
 
+<a name='DiGi.Node.UI.Create.NodeWorkerMessage(string)'></a>
+
+## Create\.NodeWorkerMessage\(string\) Method
+
+Reads a line of the worker\. Job code can write anything there, so every member is checked and every text has a limit\.
+
+```csharp
+public static DiGi.Node.UI.Classes.NodeWorkerMessage? NodeWorkerMessage(string? line);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeWorkerMessage(string).line'></a>
+
+`line` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The line, or null\.
+
+#### Returns
+[NodeWorkerMessage](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerMessage 'DiGi\.Node\.UI\.Classes\.NodeWorkerMessage')  
+The message, or null when the line is not one the worker writes\.
+
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string)'></a>
+
+## Create\.NodeWorkerStartLine\(PackageManifest, IReadOnlyDictionary\<string,string\>, string, string, string\) Method
+
+Creates the line that tells the worker what to run\.
+
+```csharp
+public static string? NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest? packageManifest, System.Collections.Generic.IReadOnlyDictionary<string,string>? paths, string? inputJson, string? checkpointJson, string? scratchDirectory);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string).packageManifest'></a>
+
+`packageManifest` [DiGi\.Node\.Classes\.PackageManifest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagemanifest 'DiGi\.Node\.Classes\.PackageManifest')
+
+The verified manifest of the package\.
+
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string).paths'></a>
+
+`paths` [System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')
+
+The place of each file on this computer, by its path in the manifest\.
+
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string).inputJson'></a>
+
+`inputJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The input of the job as JSON text, or null\.
+
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string).checkpointJson'></a>
+
+`checkpointJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The checkpoint to continue from, or null to start from the beginning\.
+
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string).scratchDirectory'></a>
+
+`scratchDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder the job may write to\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The line without its end, or null when the package has no entry point or the place of a file is missing\.
+
 <a name='DiGi.Node.UI.Modify'></a>
 
 ## Modify Class
@@ -944,6 +1010,102 @@ The command line arguments of this start\.
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the arguments hold the autostart argument, in any letter case\.
 
+<a name='DiGi.Node.UI.Query.IsBenchmarkAllowed(bool,bool,bool,System.Nullable_bool_,System.Nullable_int_,bool)'></a>
+
+## Query\.IsBenchmarkAllowed\(bool, bool, bool, Nullable\<bool\>, Nullable\<int\>, bool\) Method
+
+Gets whether a due benchmark may start now \(D60\)\. It waits for a quiet computer; a job always goes first\.
+
+```csharp
+public static bool IsBenchmarkAllowed(bool hasJob, bool canClaim, bool hasTurn, System.Nullable<bool> onBattery, System.Nullable<int> otherCpuPercent, bool isRequested);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkAllowed(bool,bool,bool,System.Nullable_bool_,System.Nullable_int_,bool).hasJob'></a>
+
+`hasJob` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether a job is held or can be claimed\.
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkAllowed(bool,bool,bool,System.Nullable_bool_,System.Nullable_int_,bool).canClaim'></a>
+
+`canClaim` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the settings and the state of the computer let jobs run now\.
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkAllowed(bool,bool,bool,System.Nullable_bool_,System.Nullable_int_,bool).hasTurn'></a>
+
+`hasTurn` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether this Windows profile has the turn \(D55\)\.
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkAllowed(bool,bool,bool,System.Nullable_bool_,System.Nullable_int_,bool).onBattery'></a>
+
+`onBattery` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+Whether the computer runs on battery, or null when unknown\.
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkAllowed(bool,bool,bool,System.Nullable_bool_,System.Nullable_int_,bool).otherCpuPercent'></a>
+
+`otherCpuPercent` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The processor share of other programs, or null when unknown, which waits\.
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkAllowed(bool,bool,bool,System.Nullable_bool_,System.Nullable_int_,bool).isRequested'></a>
+
+`isRequested` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the user asked with Measure again, which skips only the check of other programs\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when the benchmark may start\.
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkDue(DiGi.Node.UI.Classes.NodeBenchmarkState,DiGi.Node.Classes.NodeSpecification,int,int,System.DateTimeOffset)'></a>
+
+## Query\.IsBenchmarkDue\(NodeBenchmarkState, NodeSpecification, int, int, DateTimeOffset\) Method
+
+Gets whether the speed of the computer has to be measured \(D60\): never measured, another processor, memory or processor share, a new benchmark version, or a score 30 days old\. A new version of DiGi Node alone is no reason\.
+
+```csharp
+public static bool IsBenchmarkDue(DiGi.Node.UI.Classes.NodeBenchmarkState? nodeBenchmarkState, DiGi.Node.Classes.NodeSpecification? nodeSpecification, int maxCpuPercent, int version, System.DateTimeOffset now);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkDue(DiGi.Node.UI.Classes.NodeBenchmarkState,DiGi.Node.Classes.NodeSpecification,int,int,System.DateTimeOffset).nodeBenchmarkState'></a>
+
+`nodeBenchmarkState` [NodeBenchmarkState](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeBenchmarkState 'DiGi\.Node\.UI\.Classes\.NodeBenchmarkState')
+
+The last measurement, or null when there is none\.
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkDue(DiGi.Node.UI.Classes.NodeBenchmarkState,DiGi.Node.Classes.NodeSpecification,int,int,System.DateTimeOffset).nodeSpecification'></a>
+
+`nodeSpecification` [DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')
+
+The computer as it is now, or null when unknown, which answers no\.
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkDue(DiGi.Node.UI.Classes.NodeBenchmarkState,DiGi.Node.Classes.NodeSpecification,int,int,System.DateTimeOffset).maxCpuPercent'></a>
+
+`maxCpuPercent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The processor share jobs may use now\.
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkDue(DiGi.Node.UI.Classes.NodeBenchmarkState,DiGi.Node.Classes.NodeSpecification,int,int,System.DateTimeOffset).version'></a>
+
+`version` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The version of the benchmark this tray has\.
+
+<a name='DiGi.Node.UI.Query.IsBenchmarkDue(DiGi.Node.UI.Classes.NodeBenchmarkState,DiGi.Node.Classes.NodeSpecification,int,int,System.DateTimeOffset).now'></a>
+
+`now` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+The current time\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when a measurement is due\.
+
 <a name='DiGi.Node.UI.Query.IsToast(DiGi.Node.Classes.NodeEvent,bool)'></a>
 
 ## Query\.IsToast\(NodeEvent, bool\) Method
@@ -1323,6 +1485,29 @@ The name of the property of [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.No
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text, or null when there are no settings, the key is unknown or the display name is not set\.
+
+<a name='DiGi.Node.UI.Query.NodeWorkerOutcome(DiGi.Node.UI.Classes.NodeWorkerExit)'></a>
+
+## Query\.NodeWorkerOutcome\(NodeWorkerExit\) Method
+
+Gets how a job ended from what the tray saw\. The first matching rule wins: a finished result counts even when a stop was asked for or the memory was short on the way; then the stop, the time limit, the memory limit, a broken protocol, the error of the job, and last a crash\.
+
+The peak memory decides nothing: .NET gives up at three quarters of the limit (18 §12.1). A stack overflow for lack of memory that Windows did not report stays a crash.
+
+```csharp
+public static DiGi.Node.UI.Classes.NodeWorkerOutcome NodeWorkerOutcome(DiGi.Node.UI.Classes.NodeWorkerExit? nodeWorkerExit);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.NodeWorkerOutcome(DiGi.Node.UI.Classes.NodeWorkerExit).nodeWorkerExit'></a>
+
+`nodeWorkerExit` [NodeWorkerExit](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerExit 'DiGi\.Node\.UI\.Classes\.NodeWorkerExit')
+
+What the tray saw, or null when nothing is known\.
+
+#### Returns
+[NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')  
+How the job ended\.
 
 <a name='DiGi.Node.UI.Query.PairingUri(string,string)'></a>
 
@@ -1797,3 +1982,30 @@ The result of the sandbox check, or null before one\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The sentence, or null when jobs can run\.
+
+<a name='DiGi.Node.UI.Query.WorkerRejectionMessage(DiGi.Node.Classes.PackageManifest,DiGi.Node.Classes.NodeJobLimits)'></a>
+
+## Query\.WorkerRejectionMessage\(PackageManifest, NodeJobLimits\) Method
+
+Gets why this version of the worker does not run a verified package for a job\. Such a job ends as rejected package\.
+
+```csharp
+public static string? WorkerRejectionMessage(DiGi.Node.Classes.PackageManifest? packageManifest, DiGi.Node.Classes.NodeJobLimits? nodeJobLimits);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.WorkerRejectionMessage(DiGi.Node.Classes.PackageManifest,DiGi.Node.Classes.NodeJobLimits).packageManifest'></a>
+
+`packageManifest` [DiGi\.Node\.Classes\.PackageManifest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagemanifest 'DiGi\.Node\.Classes\.PackageManifest')
+
+The verified manifest of the package\.
+
+<a name='DiGi.Node.UI.Query.WorkerRejectionMessage(DiGi.Node.Classes.PackageManifest,DiGi.Node.Classes.NodeJobLimits).nodeJobLimits'></a>
+
+`nodeJobLimits` [DiGi\.Node\.Classes\.NodeJobLimits](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejoblimits 'DiGi\.Node\.Classes\.NodeJobLimits')
+
+The limits the server gave the job, or null for those of the package\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The reason, or null when the job may run\.
