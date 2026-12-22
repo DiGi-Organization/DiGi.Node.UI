@@ -80,7 +80,10 @@ namespace DiGi.Node.UI.Classes
                     bool isTemporary = path.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)
                         && (!string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), directory_Root, StringComparison.OrdinalIgnoreCase) || string.Equals(Path.GetFileName(path), FileName.Journal + ".tmp", StringComparison.OrdinalIgnoreCase));
 
-                    if (isTemporary || path.EndsWith(".partial", StringComparison.OrdinalIgnoreCase))
+                    // An unfinished download goes on after a restart; the package cache deletes the old ones.
+                    bool isDownload = string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), Path.Combine(directory_Root, DirectoryName.Packages), StringComparison.OrdinalIgnoreCase);
+
+                    if (isTemporary || (!isDownload && path.EndsWith(".partial", StringComparison.OrdinalIgnoreCase)))
                     {
                         Delete(path);
                     }

@@ -205,6 +205,140 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Gets the signed manifest of a package this machine has a job of.
+        /// </summary>
+        /// <param name="sha256">The SHA-256 of the package, lowercase hexadecimal.</param>
+        /// <param name="sessionToken">The session token of the machine.</param>
+        /// <param name="cancellationToken">The token that cancels the request; only a requested cancellation is thrown.</param>
+        /// <returns>The answer of the server.</returns>
+        public Task<NodeWebAPIResult<NodeSignedManifestResult>> PackageManifestAsync(string sha256, string? sessionToken, CancellationToken cancellationToken = default)
+        {
+            return SendAsync(string.Concat(RouteName.Package, sha256, RouteName.PackageManifest), null, sessionToken, x => new NodeSignedManifestResult(x), timeout ?? Timing.Request, JobAnswerBytes, cancellationToken);
+        }
+
+        /// <summary>
+        /// Downloads a package into a stream and goes on where the stream ends (16 §8.4). There is no limit for the whole time, only for the time without a byte.
+        /// <para>The caller checks the hash. What arrived before an error stays in the stream. An error of the stream itself is thrown.</para>
+        /// </summary>
+        /// <param name="sha256">The SHA-256 of the package, lowercase hexadecimal.</param>
+        /// <param name="stream">The seekable stream with what was downloaded so far.</param>
+        /// <param name="sessionToken">The session token of the machine.</param>
+        /// <param name="cancellationToken">The token that cancels the download.</param>
+        /// <returns>The answer of the server; a success only when everything it announced has arrived.</returns>
+        public async Task<NodeWebAPIResult<NodePackageDownload>> DownloadPackageAsync(string sha256, Stream stream, string? sessionToken, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            TimeSpan stall = timeout ?? Timing.DownloadStall;
+            using CancellationTokenSource cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            cancellationTokenSource.CancelAfter(stall);
+
+            bool isWriting = false;
+            try
+            {
+                string eTag = string.Concat("\"", sha256, "\"");
+                long offset = stream.Length;
+
+                using HttpRequestMessage httpRequestMessage = Request(HttpMethod.Get, string.Concat(RouteName.Package, sha256), sessionToken);
+
+                // Offsets count the bytes of the package, so nothing on the way may compress them.
+                httpRequestMessage.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("identity"));
+                if (offset > 0)
+                {
+                    httpRequestMessage.Headers.Range = new RangeHeaderValue(offset, null);
+                    httpRequestMessage.Headers.IfRange = new RangeConditionHeaderValue(new EntityTagHeaderValue(eTag));
+                }
+
+                using HttpResponseMessage httpResponseMessage = await httpClient.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationTokenSource.Token).ConfigureAwait(false);
+
+                int statusCode = (int)httpResponseMessage.StatusCode;
+                HttpContentHeaders httpContentHeaders = httpResponseMessage.Content.Headers;
+                if (statusCode == 416 && offset > 0)
+                {
+                    if (httpContentHeaders.ContentRange?.Length == offset)
+                    {
+                        // Everything was there already.
+                        return new NodeWebAPIResult<NodePackageDownload>(200, new NodePackageDownload(offset), null, null, null);
+                    }
+
+                    isWriting = true;
+                    stream.SetLength(0);
+                    return new NodeWebAPIResult<NodePackageDownload>(0, null, null, "The part does not fit the package.", null);
+                }
+
+                if (statusCode is not (200 or 206))
+                {
+                    string? text = await ReadAsync(httpResponseMessage.Content, AnswerBytes, cancellationTokenSource.Token).ConfigureAwait(false);
+
+                    // Any other success is not an answer of the server, so it carries no value.
+                    return Result<NodePackageDownload>(statusCode, text, RetryAfter(httpResponseMessage), _ => null!);
+                }
+
+                long? length = httpContentHeaders.ContentLength;
+                if (statusCode == 206)
+                {
+                    bool isSame = httpResponseMessage.Headers.ETag is null || string.Equals(httpResponseMessage.Headers.ETag.Tag, eTag, StringComparison.Ordinal);
+                    if (offset == 0 || !isSame || httpContentHeaders.ContentRange?.From != offset || httpContentHeaders.ContentRange.Length is not long length_Total)
+                    {
+                        isWriting = true;
+                        stream.SetLength(0);
+                        return new NodeWebAPIResult<NodePackageDownload>(0, null, null, "The server sent another part than asked for.", null);
+                    }
+
+                    length = length_Total;
+                }
+                else
+                {
+                    // The server sends the whole package, whatever was asked for.
+                    offset = 0;
+                    isWriting = true;
+                    stream.SetLength(0);
+                    isWriting = false;
+                }
+
+                if (length > DiGi.Node.Constants.Limit.SystemPackageBytes)
+                {
+                    return new NodeWebAPIResult<NodePackageDownload>(413, null, null, "The package is too large.", null);
+                }
+
+                stream.Position = offset;
+                using Stream stream_Content = await httpResponseMessage.Content.ReadAsStreamAsync(cancellationTokenSource.Token).ConfigureAwait(false);
+                byte[] bytes = new byte[64 * 1024];
+                while (true)
+                {
+                    cancellationTokenSource.CancelAfter(stall);
+                    int count = await stream_Content.ReadAsync(bytes, cancellationTokenSource.Token).ConfigureAwait(false);
+                    if (count == 0)
+                    {
+                        break;
+                    }
+
+                    offset += count;
+                    if (offset > DiGi.Node.Constants.Limit.SystemPackageBytes)
+                    {
+                        return new NodeWebAPIResult<NodePackageDownload>(413, null, null, "The package is too large.", null);
+                    }
+
+                    isWriting = true;
+                    await stream.WriteAsync(bytes.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
+                    isWriting = false;
+                }
+
+                return length is null || offset == length
+                    ? new NodeWebAPIResult<NodePackageDownload>(200, new NodePackageDownload(offset), null, null, null)
+                    : new NodeWebAPIResult<NodePackageDownload>(0, null, null, "The download ended too early.", null);
+            }
+            catch (Exception exception) when (!isWriting)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Debug, "{Type}: a package download was interrupted ({Error})", nameof(NodeWebAPIClient), exception.GetType().Name);
+
+                return new NodeWebAPIResult<NodePackageDownload>(0, null, null, string.Format(CultureInfo.InvariantCulture, "No answer ({0}).", exception.GetType().Name), null);
+            }
+        }
+
+        /// <summary>
         /// Removes this machine from the account; it needs no session, only a challenge signed by the node key (04 §2.6).
         /// </summary>
         /// <param name="nodeSelfRemoveRequest">The machine, the challenge and its signature.</param>
@@ -342,6 +476,23 @@ namespace DiGi.Node.UI.Classes
             return new NodeWebAPIResult<T>(statusCode, value, code, message, retryAfter, minimumVersion);
         }
 
+        private HttpRequestMessage Request(HttpMethod httpMethod, string route, string? sessionToken)
+        {
+            HttpRequestMessage result = new(httpMethod, new Uri(route, UriKind.Relative));
+
+            if (!string.IsNullOrWhiteSpace(ApplicationVersion))
+            {
+                result.Headers.TryAddWithoutValidation(DiGi.Node.Constants.HeaderName.Version, ApplicationVersion);
+            }
+
+            if (!string.IsNullOrWhiteSpace(sessionToken))
+            {
+                result.Headers.Authorization = new AuthenticationHeaderValue("Bearer", sessionToken);
+            }
+
+            return result;
+        }
+
         private Task<NodeWebAPIResult<T>> SendJobAsync<T>(string route, Guid jobId, string body, string? sessionToken, Func<JsonObject, T> func, int answerBytes, CancellationToken cancellationToken)
             where T : class
         {
@@ -360,20 +511,8 @@ namespace DiGi.Node.UI.Classes
 
             try
             {
-                using HttpRequestMessage httpRequestMessage = new(body is null ? HttpMethod.Get : HttpMethod.Post, new Uri(route, UriKind.Relative))
-                {
-                    Content = body is null ? null : new StringContent(body, Encoding.UTF8, "application/json")
-                };
-
-                if (!string.IsNullOrWhiteSpace(ApplicationVersion))
-                {
-                    httpRequestMessage.Headers.TryAddWithoutValidation(DiGi.Node.Constants.HeaderName.Version, ApplicationVersion);
-                }
-
-                if (!string.IsNullOrWhiteSpace(sessionToken))
-                {
-                    httpRequestMessage.Headers.Authorization = new AuthenticationHeaderValue("Bearer", sessionToken);
-                }
+                using HttpRequestMessage httpRequestMessage = Request(body is null ? HttpMethod.Get : HttpMethod.Post, route, sessionToken);
+                httpRequestMessage.Content = body is null ? null : new StringContent(body, Encoding.UTF8, "application/json");
 
                 using HttpResponseMessage httpResponseMessage = await httpClient.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationTokenSource.Token).ConfigureAwait(false);
 

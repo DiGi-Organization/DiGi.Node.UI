@@ -201,5 +201,30 @@ namespace DiGi.Node.UI.Constants
         /// The age of a benchmark from which the computer is measured again (D60).
         /// </summary>
         public static readonly TimeSpan BenchmarkAge = TimeSpan.FromDays(30);
+
+        /// <summary>
+        /// How long a download may go without a byte before it counts as broken (16 §8.2). There is no limit for the whole download.
+        /// </summary>
+        public static readonly TimeSpan DownloadStall = TimeSpan.FromSeconds(60);
+
+        /// <summary>
+        /// The longest first pause before a broken download goes on.
+        /// </summary>
+        public static readonly TimeSpan FirstDownloadRetry = TimeSpan.FromSeconds(1);
+
+        /// <summary>
+        /// The longest pause before a broken download goes on.
+        /// </summary>
+        public static readonly TimeSpan LongestDownloadRetry = TimeSpan.FromSeconds(60);
+
+        /// <summary>
+        /// How long a package nobody uses stays in the cache (08 §8).
+        /// </summary>
+        public static readonly TimeSpan PackageAge = TimeSpan.FromDays(30);
+
+        /// <summary>
+        /// How long an unfinished download is kept to be continued.
+        /// </summary>
+        public static readonly TimeSpan PartialAge = TimeSpan.FromDays(7);
     }
 }

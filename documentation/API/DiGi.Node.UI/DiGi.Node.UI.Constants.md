@@ -107,6 +107,19 @@ public const string Data = "DiGi.Node.Data";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.DirectoryName.Files'></a>
+
+## DirectoryName\.Files Field
+
+The folder of the unpacked package files, inside the data folder\. Sandboxes can read it\.
+
+```csharp
+public const string Files = "files";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.DirectoryName.Jobs'></a>
 
 ## DirectoryName\.Jobs Field
@@ -141,6 +154,19 @@ The folder of the final transitions the server has not confirmed, inside the dat
 
 ```csharp
 public const string Outbox = "outbox";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.DirectoryName.Packages'></a>
+
+## DirectoryName\.Packages Field
+
+The folder of the downloaded packages and unfinished downloads, inside the data folder\. Closed to sandboxes\.
+
+```csharp
+public const string Packages = "packages";
 ```
 
 #### Field Value
@@ -588,6 +614,32 @@ public const string KeyRotationConfirm = "node/key/rotate/confirm";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.RouteName.Package'></a>
+
+## RouteName\.Package Field
+
+The ZIP of a package this machine has a job of, followed by its SHA\-256\.
+
+```csharp
+public const string Package = "node/packages/";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.PackageManifest'></a>
+
+## RouteName\.PackageManifest Field
+
+The end of the route of the signed manifest, after [Package](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.RouteName.Package 'DiGi\.Node\.UI\.Constants\.RouteName\.Package') and the SHA\-256 of the ZIP\.
+
+```csharp
+public const string PackageManifest = "/manifest";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.RouteName.Pairing'></a>
 
 ## RouteName\.Pairing Field
@@ -744,6 +796,19 @@ public static readonly TimeSpan Checkpoint;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.DownloadStall'></a>
+
+## Timing\.DownloadStall Field
+
+How long a download may go without a byte before it counts as broken \(16 §8\.2\)\. There is no limit for the whole download\.
+
+```csharp
+public static readonly TimeSpan DownloadStall;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.EarlyAnswer'></a>
 
 ## Timing\.EarlyAnswer Field
@@ -778,6 +843,19 @@ How long the tray keeps the events about this machine \(08 §2\)\.
 
 ```csharp
 public static readonly TimeSpan EventRetention;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.FirstDownloadRetry'></a>
+
+## Timing\.FirstDownloadRetry Field
+
+The longest first pause before a broken download goes on\.
+
+```csharp
+public static readonly TimeSpan FirstDownloadRetry;
 ```
 
 #### Field Value
@@ -913,6 +991,19 @@ public static readonly TimeSpan LogSweep;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.LongestDownloadRetry'></a>
+
+## Timing\.LongestDownloadRetry Field
+
+The longest pause before a broken download goes on\.
+
+```csharp
+public static readonly TimeSpan LongestDownloadRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.LongestHeldRetry'></a>
 
 ## Timing\.LongestHeldRetry Field
@@ -1012,6 +1103,32 @@ How long less than half of the free memory the settings ask for must last before
 
 ```csharp
 public static readonly TimeSpan LowMemoryInterrupt;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.PackageAge'></a>
+
+## Timing\.PackageAge Field
+
+How long a package nobody uses stays in the cache \(08 §8\)\.
+
+```csharp
+public static readonly TimeSpan PackageAge;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.PartialAge'></a>
+
+## Timing\.PartialAge Field
+
+How long an unfinished download is kept to be continued\.
+
+```csharp
+public static readonly TimeSpan PartialAge;
 ```
 
 #### Field Value

@@ -1928,6 +1928,33 @@ The start of the names\.
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The names\.
 
+<a name='DiGi.Node.UI.Query.Sha256Async(string,System.Threading.CancellationToken)'></a>
+
+## Query\.Sha256Async\(string, CancellationToken\) Method
+
+Gets the SHA\-256 of a file, read while nobody can write to it\.
+
+```csharp
+public static System.Threading.Tasks.Task<string?> Sha256Async(string path, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.Sha256Async(string,System.Threading.CancellationToken).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The file\.
+
+<a name='DiGi.Node.UI.Query.Sha256Async(string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the reading\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The hash in lowercase hexadecimal, or null when the file is missing or cannot be read\.
+
 <a name='DiGi.Node.UI.Query.ShutdownBlockText(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_)'></a>
 
 ## Query\.ShutdownBlockText\(IReadOnlyList\<NodeJobInfo\>\) Method

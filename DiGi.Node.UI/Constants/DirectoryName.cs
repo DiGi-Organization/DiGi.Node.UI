@@ -34,5 +34,15 @@ namespace DiGi.Node.UI.Constants
         /// The folder of the refused final transitions, inside <see cref="Outbox"/>.
         /// </summary>
         public const string Rejected = "rejected";
+
+        /// <summary>
+        /// The folder of the unpacked package files, inside the data folder. Sandboxes can read it.
+        /// </summary>
+        public const string Files = "files";
+
+        /// <summary>
+        /// The folder of the downloaded packages and unfinished downloads, inside the data folder. Closed to sandboxes.
+        /// </summary>
+        public const string Packages = "packages";
     }
 }

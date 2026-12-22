@@ -89,5 +89,15 @@ namespace DiGi.Node.UI.Constants
         /// Removes this machine from the account, signed by its node key.
         /// </summary>
         public const string SelfRemove = "node/nodes/self/remove";
+
+        /// <summary>
+        /// The ZIP of a package this machine has a job of, followed by its SHA-256.
+        /// </summary>
+        public const string Package = "node/packages/";
+
+        /// <summary>
+        /// The end of the route of the signed manifest, after <see cref="Package"/> and the SHA-256 of the ZIP.
+        /// </summary>
+        public const string PackageManifest = "/manifest";
     }
 }

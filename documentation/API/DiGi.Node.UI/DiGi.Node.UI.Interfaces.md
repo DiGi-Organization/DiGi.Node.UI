@@ -487,6 +487,9 @@ The part that runs packages in the sandbox\. The tray decides which job runs and
 ```csharp
 public interface INodeWorkerHost
 ```
+
+Derived  
+↳ [WindowsNodeWorkerHost](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeWorkerHost 'DiGi\.Node\.UI\.Classes\.WindowsNodeWorkerHost')
 ### Properties
 
 <a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.RuntimeApi'></a>
