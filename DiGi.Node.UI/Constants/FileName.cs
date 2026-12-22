@@ -14,5 +14,10 @@ namespace DiGi.Node.UI.Constants
         /// The settings of the tray application; it holds no secret.
         /// </summary>
         public const string Settings = "settings.json";
+
+        /// <summary>
+        /// What the tray remembers between starts and the user does not set; it holds no secret.
+        /// </summary>
+        public const string State = "state.json";
     }
 }

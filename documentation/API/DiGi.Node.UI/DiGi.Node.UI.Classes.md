@@ -283,6 +283,215 @@ The token that ends the loop\.
 [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
 A task that ends only with the cancellation\.
 
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop'></a>
+
+## NodeHeartbeatLoop Class
+
+The heartbeat of a paired machine \(04 §3\): it reports what the machine is doing, long\-polls while there is room for a job and keeps the last answer\. One request is in flight at a time\.
+
+[Signal\(bool\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeHeartbeatLoop.Signal(bool) 'DiGi\.Node\.UI\.Classes\.NodeHeartbeatLoop\.Signal\(bool\)') and the properties are thread-safe. [HeartbeatChanged](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeHeartbeatLoop.HeartbeatChanged 'DiGi\.Node\.UI\.Classes\.NodeHeartbeatLoop\.HeartbeatChanged') is raised on the thread of the loop.
+
+The delay is used for the pause between two requests and for the look at the local activity while a request is held, so a replacement must not end at once for that look ([ActivityWatch](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.Timing.ActivityWatch 'DiGi\.Node\.UI\.Constants\.Timing\.ActivityWatch')).
+
+```csharp
+public class NodeHeartbeatLoop
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeHeartbeatLoop
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+
+## NodeHeartbeatLoop\(INodeMachine, NodeSession, NodeWebAPIClient, Func\<NodeSettingOptions\>, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+
+Initializes a new instance of the [NodeHeartbeatLoop](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeHeartbeatLoop 'DiGi\.Node\.UI\.Classes\.NodeHeartbeatLoop') class\.
+
+```csharp
+public NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine nodeMachine, DiGi.Node.UI.Classes.NodeSession nodeSession, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient, System.Func<DiGi.Node.UI.Classes.NodeSettingOptions> func_NodeSettingOptions, System.TimeProvider? timeProvider=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeMachine'></a>
+
+`nodeMachine` [INodeMachine](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine 'DiGi\.Node\.UI\.Interfaces\.INodeMachine')
+
+The computer the heartbeat describes\.
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeSession'></a>
+
+`nodeSession` [NodeSession](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession 'DiGi\.Node\.UI\.Classes\.NodeSession')
+
+The session of the machine\.
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeWebAPIClient'></a>
+
+`nodeWebAPIClient` [NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')
+
+The calls to the server\.
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).func_NodeSettingOptions'></a>
+
+`func_NodeSettingOptions` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
+
+Gives the settings in use; it is called on the thread of the loop\.
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock, or null for the system clock\.
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+How to wait, or null to wait on the clock\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.IsDelivered'></a>
+
+## NodeHeartbeatLoop\.IsDelivered Property
+
+Gets whether the last heartbeat got through, or null before the first one ended\.
+
+```csharp
+public System.Nullable<bool> IsDelivered { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.IsUpdateRequired'></a>
+
+## NodeHeartbeatLoop\.IsUpdateRequired Property
+
+Gets a value indicating whether the server asks for a newer version of the tray\.
+
+```csharp
+public bool IsUpdateRequired { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.MinimumVersion'></a>
+
+## NodeHeartbeatLoop\.MinimumVersion Property
+
+Gets the lowest version the server gives jobs to, when [IsUpdateRequired](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeHeartbeatLoop.IsUpdateRequired 'DiGi\.Node\.UI\.Classes\.NodeHeartbeatLoop\.IsUpdateRequired') is true\.
+
+```csharp
+public string? MinimumVersion { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeBusyReason'></a>
+
+## NodeHeartbeatLoop\.NodeBusyReason Property
+
+Gets the reason the machine claims nothing, as it was last looked at\.
+
+```csharp
+public DiGi.Node.Enums.NodeBusyReason NodeBusyReason { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatResult'></a>
+
+## NodeHeartbeatLoop\.NodeHeartbeatResult Property
+
+Gets the last answer of the server, or null before the first one\. A heartbeat that fails keeps it\.
+
+```csharp
+public DiGi.Node.Classes.NodeHeartbeatResult? NodeHeartbeatResult { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Classes\.NodeHeartbeatResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeheartbeatresult 'DiGi\.Node\.Classes\.NodeHeartbeatResult')
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeSpecification'></a>
+
+## NodeHeartbeatLoop\.NodeSpecification Property
+
+Gets the specification of the machine as it was last collected, or null\.
+
+```csharp
+public DiGi.Node.Classes.NodeSpecification? NodeSpecification { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeState'></a>
+
+## NodeHeartbeatLoop\.NodeState Property
+
+Gets the state of the machine as it was last looked at\.
+
+```csharp
+public DiGi.Node.Enums.NodeState NodeState { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Enums\.NodeState](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodestate 'DiGi\.Node\.Enums\.NodeState')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.RunAsync(System.Threading.CancellationToken)'></a>
+
+## NodeHeartbeatLoop\.RunAsync\(CancellationToken\) Method
+
+Runs until cancelled\. A failure of one round is logged and the next round follows\.
+
+```csharp
+public System.Threading.Tasks.Task RunAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.RunAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that ends the loop\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends only with the cancellation\.
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.Signal(bool)'></a>
+
+## NodeHeartbeatLoop\.Signal\(bool\) Method
+
+Says that something changed on this machine: a held request is cancelled and a fresh heartbeat is sent at once\. A wait the server asked for is not shortened\.
+
+```csharp
+public void Signal(bool collectSpecification=false);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.Signal(bool).collectSpecification'></a>
+
+`collectSpecification` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the specification is collected again first, as after a resume from sleep\.
+### Events
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.HeartbeatChanged'></a>
+
+## NodeHeartbeatLoop\.HeartbeatChanged Event
+
+Occurs after a heartbeat got an answer or failed, and when the activity or the specification of the machine changed\.
+
+```csharp
+public event EventHandler? HeartbeatChanged;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
 <a name='DiGi.Node.UI.Classes.NodeIdentity'></a>
 
 ## NodeIdentity Class
@@ -452,46 +661,52 @@ public class NodePairingFlow
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodePairingFlow
 ### Constructors
 
-<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Interfaces.INodeMachine)'></a>
 
-## NodePairingFlow\(INodeKeyStore, NodeWebAPIClient, string, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+## NodePairingFlow\(INodeKeyStore, NodeWebAPIClient, string, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>, INodeMachine\) Constructor
 
 Initializes a new instance of the [NodePairingFlow](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePairingFlow 'DiGi\.Node\.UI\.Classes\.NodePairingFlow') class\.
 
 ```csharp
-public NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore nodeKeyStore, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient, string identityPath, System.TimeProvider? timeProvider=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+public NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore nodeKeyStore, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient, string identityPath, System.TimeProvider? timeProvider=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null, DiGi.Node.UI.Interfaces.INodeMachine? nodeMachine=null);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeKeyStore'></a>
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Interfaces.INodeMachine).nodeKeyStore'></a>
 
 `nodeKeyStore` [INodeKeyStore](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKeyStore 'DiGi\.Node\.UI\.Interfaces\.INodeKeyStore')
 
 The place of the node keys\.
 
-<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeWebAPIClient'></a>
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Interfaces.INodeMachine).nodeWebAPIClient'></a>
 
 `nodeWebAPIClient` [NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')
 
 The calls to the server\.
 
-<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).identityPath'></a>
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Interfaces.INodeMachine).identityPath'></a>
 
 `identityPath` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The path of identity\.json\.
 
-<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).timeProvider'></a>
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Interfaces.INodeMachine).timeProvider'></a>
 
 `timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
 
 The clock, or null for the system clock\.
 
-<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Interfaces.INodeMachine).delayAsync'></a>
 
 `delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
 
 How to wait between two polls, or null to wait on the clock\.
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Interfaces.INodeMachine).nodeMachine'></a>
+
+`nodeMachine` [INodeMachine](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine 'DiGi\.Node\.UI\.Interfaces\.INodeMachine')
+
+The computer, whose specification is sent as its hardware, or null to send none\.
 ### Methods
 
 <a name='DiGi.Node.UI.Classes.NodePairingFlow.PairAsync(string,System.Action_DiGi.Node.Classes.NodePairingResult_,System.Threading.CancellationToken)'></a>
@@ -770,6 +985,23 @@ Drops the token, because a request with it was answered 401\. The next call of [
 ```csharp
 public void Invalidate();
 ```
+
+<a name='DiGi.Node.UI.Classes.NodeSession.Invalidate(string)'></a>
+
+## NodeSession\.Invalidate\(string\) Method
+
+Drops the token only when it is the one that was refused, so that a newer token survives the late 401 of an older request\.
+
+```csharp
+public void Invalidate(string? sessionToken);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeSession.Invalidate(string).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token the refused request carried\.
 
 <a name='DiGi.Node.UI.Classes.NodeSession.RotateKeyAsync(System.Threading.CancellationToken)'></a>
 
@@ -1182,7 +1414,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 ## NodeTrayApplicationContext\(string, bool\) Constructor
 
-Initializes a new instance of the [NodeTrayApplicationContext](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayApplicationContext 'DiGi\.Node\.UI\.Classes\.NodeTrayApplicationContext') class: it reads the data folder, builds the tray, applies Start with Windows and, for a paired machine, starts the connection to the server\. A second start and a blocked start do none of this\.
+Initializes a new instance of the [NodeTrayApplicationContext](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayApplicationContext 'DiGi\.Node\.UI\.Classes\.NodeTrayApplicationContext') class: it reads the data folder, builds the tray, applies Start with Windows and, for a paired machine, starts the connection to the server and the heartbeat\. A second start and a blocked start do none of this\.
 
 ```csharp
 public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup);
@@ -1234,11 +1466,110 @@ The window\.
 
 ## NodeTrayApplicationContext\.Stop\(\) Method
 
-Ends the connection and a running pairing and waits a moment for them, so that a cancelled pairing cleans up before the process ends\.
+Ends the connection, the heartbeat and a running pairing and waits a moment for them, so that a cancelled pairing cleans up before the process ends\.
 
 ```csharp
 public void Stop();
 ```
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData'></a>
+
+## NodeTrayData Class
+
+The content of state\.json: what the tray remembers between starts and the user does not set\. It holds no secret\.
+
+```csharp
+public class NodeTrayData : DiGi.Core.Classes.SerializableObject, DiGi.Node.Interfaces.INodeSerializableObject, DiGi.Node.Interfaces.INodeObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → NodeTrayData
+
+Implements [DiGi\.Node\.Interfaces\.INodeSerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeserializableobject 'DiGi\.Node\.Interfaces\.INodeSerializableObject'), [DiGi\.Node\.Interfaces\.INodeObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeobject 'DiGi\.Node\.Interfaces\.INodeObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(bool,string)'></a>
+
+## NodeTrayData\(bool, string\) Constructor
+
+Initializes a new instance of the [NodeTrayData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayData 'DiGi\.Node\.UI\.Classes\.NodeTrayData') class\.
+
+```csharp
+public NodeTrayData(bool isBudgetNoticeClosed, string? problemReportAddress);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(bool,string).isBudgetNoticeClosed'></a>
+
+`isBudgetNoticeClosed` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the user closed the notice that says what the machine gives\.
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(bool,string).problemReportAddress'></a>
+
+`problemReportAddress` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+Where problems are reported, as the server last said, or null\.
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(DiGi.Node.UI.Classes.NodeTrayData)'></a>
+
+## NodeTrayData\(NodeTrayData\) Constructor
+
+Initializes a new instance of the [NodeTrayData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayData 'DiGi\.Node\.UI\.Classes\.NodeTrayData') class as a copy of another instance\.
+
+```csharp
+public NodeTrayData(DiGi.Node.UI.Classes.NodeTrayData? nodeTrayData);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(DiGi.Node.UI.Classes.NodeTrayData).nodeTrayData'></a>
+
+`nodeTrayData` [NodeTrayData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayData 'DiGi\.Node\.UI\.Classes\.NodeTrayData')
+
+The instance to copy, or null for an empty instance\.
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(System.Text.Json.Nodes.JsonObject)'></a>
+
+## NodeTrayData\(JsonObject\) Constructor
+
+Initializes a new instance of the [NodeTrayData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayData 'DiGi\.Node\.UI\.Classes\.NodeTrayData') class from its JSON representation\.
+
+```csharp
+public NodeTrayData(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.NodeTrayData(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to read\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.IsBudgetNoticeClosed'></a>
+
+## NodeTrayData\.IsBudgetNoticeClosed Property
+
+Gets a value indicating whether the user closed the notice that says what the machine gives\.
+
+```csharp
+public bool IsBudgetNoticeClosed { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeTrayData.ProblemReportAddress'></a>
+
+## NodeTrayData\.ProblemReportAddress Property
+
+Gets where problems are reported, as the server last said, or null\.
+
+```csharp
+public string? ProblemReportAddress { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient'></a>
 
@@ -1322,6 +1653,45 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeIdResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeidresult 'DiGi\.Node\.Classes\.NodeIdResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.HeartbeatAsync(DiGi.Node.Classes.NodeHeartbeatRequest,string,int,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.HeartbeatAsync\(NodeHeartbeatRequest, string, int, CancellationToken\) Method
+
+Reports the state of the machine \(`node/heartbeat?wait=`\)\. The server may hold the answer up to the asked seconds, so the time limit of the request is that much longer\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeHeartbeatResult>> HeartbeatAsync(DiGi.Node.Classes.NodeHeartbeatRequest? nodeHeartbeatRequest, string? sessionToken, int waitSeconds=0, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.HeartbeatAsync(DiGi.Node.Classes.NodeHeartbeatRequest,string,int,System.Threading.CancellationToken).nodeHeartbeatRequest'></a>
+
+`nodeHeartbeatRequest` [DiGi\.Node\.Classes\.NodeHeartbeatRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeheartbeatrequest 'DiGi\.Node\.Classes\.NodeHeartbeatRequest')
+
+What the machine reports\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.HeartbeatAsync(DiGi.Node.Classes.NodeHeartbeatRequest,string,int,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.HeartbeatAsync(DiGi.Node.Classes.NodeHeartbeatRequest,string,int,System.Threading.CancellationToken).waitSeconds'></a>
+
+`waitSeconds` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The longest time the server may hold the answer, in seconds; 0 asks for an answer at once\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.HeartbeatAsync(DiGi.Node.Classes.NodeHeartbeatRequest,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeHeartbeatResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeheartbeatresult 'DiGi\.Node\.Classes\.NodeHeartbeatResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The answer\.
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient.PairingTokenAsync(DiGi.Node.Classes.NodePairingTokenRequest,System.Threading.CancellationToken)'></a>
@@ -1637,3 +2007,148 @@ public T? Value { get; }
 
 #### Property Value
 [T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_.T 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\.T')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeMachine'></a>
+
+## WindowsNodeMachine Class
+
+What Windows says about this computer \(04 §3\.1\), read without administrator rights and without WMI\. A value that cannot be read is null\.
+
+```csharp
+public class WindowsNodeMachine : DiGi.Node.UI.Interfaces.INodeMachine
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → WindowsNodeMachine
+
+Implements [INodeMachine](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine 'DiGi\.Node\.UI\.Interfaces\.INodeMachine')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeMachine.WindowsNodeMachine(string)'></a>
+
+## WindowsNodeMachine\(string\) Constructor
+
+Initializes a new instance of the [WindowsNodeMachine](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeMachine 'DiGi\.Node\.UI\.Classes\.WindowsNodeMachine') class and takes the first processor sample\.
+
+```csharp
+public WindowsNodeMachine(string? dataDirectory);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeMachine.WindowsNodeMachine(string).dataDirectory'></a>
+
+`dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The data folder of the tray, whose volume's free space is reported; null gives no free space\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeMachine.AvailableMemoryMiB()'></a>
+
+## WindowsNodeMachine\.AvailableMemoryMiB\(\) Method
+
+Gets the physical memory that is free now\.
+
+```csharp
+public System.Nullable<int> AvailableMemoryMiB();
+```
+
+Implements [AvailableMemoryMiB\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine.AvailableMemoryMiB() 'DiGi\.Node\.UI\.Interfaces\.INodeMachine\.AvailableMemoryMiB\(\)')
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The memory in MiB, or null when Windows does not say\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeMachine.CpuPercent()'></a>
+
+## WindowsNodeMachine\.CpuPercent\(\) Method
+
+Gets the processor use of the whole machine, all programs together, averaged since the last value\. A call less than 5 seconds after the last sample answers the last value\.
+
+```csharp
+public System.Nullable<int> CpuPercent();
+```
+
+Implements [CpuPercent\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine.CpuPercent() 'DiGi\.Node\.UI\.Interfaces\.INodeMachine\.CpuPercent\(\)')
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The use from 0 to 100, or null when it cannot be read or nothing was averaged yet\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeMachine.IdleTime()'></a>
+
+## WindowsNodeMachine\.IdleTime\(\) Method
+
+Gets the time since the last keyboard or mouse input of the user in this Windows session\.
+
+```csharp
+public System.Nullable<System.TimeSpan> IdleTime();
+```
+
+Implements [IdleTime\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine.IdleTime() 'DiGi\.Node\.UI\.Interfaces\.INodeMachine\.IdleTime\(\)')
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The time, or null when Windows does not say\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeMachine.IsOnBattery()'></a>
+
+## WindowsNodeMachine\.IsOnBattery\(\) Method
+
+Gets whether the computer runs on battery\.
+
+```csharp
+public System.Nullable<bool> IsOnBattery();
+```
+
+Implements [IsOnBattery\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine.IsOnBattery() 'DiGi\.Node\.UI\.Interfaces\.INodeMachine\.IsOnBattery\(\)')
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+true on battery, false on mains power and for a computer without a battery, or null when Windows does not say\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeMachine.OsBuild()'></a>
+
+## WindowsNodeMachine\.OsBuild\(\) Method
+
+Gets the build number of Windows\.
+
+```csharp
+public System.Nullable<int> OsBuild();
+```
+
+Implements [OsBuild\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine.OsBuild() 'DiGi\.Node\.UI\.Interfaces\.INodeMachine\.OsBuild\(\)')
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The build, or null when it cannot be read\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeMachine.OsUpdatedAt()'></a>
+
+## WindowsNodeMachine\.OsUpdatedAt\(\) Method
+
+Gets the time of the last installed Windows quality update\.
+
+```csharp
+public System.Nullable<System.DateTimeOffset> OsUpdatedAt();
+```
+
+Implements [OsUpdatedAt\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine.OsUpdatedAt() 'DiGi\.Node\.UI\.Interfaces\.INodeMachine\.OsUpdatedAt\(\)')
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The time of the installation, or null when it cannot be read\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeMachine.Specification()'></a>
+
+## WindowsNodeMachine\.Specification\(\) Method
+
+Gets the description of the computer\. It reads the hardware, so it can take a second\.
+
+```csharp
+public DiGi.Node.Classes.NodeSpecification? Specification();
+```
+
+Implements [Specification\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine.Specification() 'DiGi\.Node\.UI\.Interfaces\.INodeMachine\.Specification\(\)')
+
+#### Returns
+[DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')  
+The description, or null when neither the processor, the memory nor the Windows build can be read\.

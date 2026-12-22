@@ -7,7 +7,7 @@
 
 ## MainWindow Class
 
-The window of DiGi Node: the state of this machine, its name and the settings that need no server\. It owns the settings in use and saves every change at once\.
+The window of DiGi Node: the state of this machine, its name, what keeps it from taking jobs and the settings that need no server\. It owns the settings in use and saves every change at once\.
 
 ```csharp
 public class MainWindow : System.Windows.Window, System.Windows.Markup.IComponentConnector
@@ -33,7 +33,7 @@ public MainWindow();
 
 ## MainWindow\.NodeSessionState Property
 
-Gets the state of the connection the window shows\.
+Gets the state of the connection the window shows, from the session and the heartbeats\.
 
 ```csharp
 public DiGi.Node.UI.Enums.NodeSessionState NodeSessionState { get; }
@@ -132,6 +132,23 @@ public void InitializeComponent();
 
 Implements [InitializeComponent\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector.initializecomponent 'System\.Windows\.Markup\.IComponentConnector\.InitializeComponent')
 
+<a name='DiGi.Node.UI.Windows.MainWindow.SetBudgetNoticeClosed(bool)'></a>
+
+## MainWindow\.SetBudgetNoticeClosed\(bool\) Method
+
+Says whether the user closed the notice that says what the machine gives\.
+
+```csharp
+public void SetBudgetNoticeClosed(bool isBudgetNoticeClosed);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetBudgetNoticeClosed(bool).isBudgetNoticeClosed'></a>
+
+`isBudgetNoticeClosed` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the notice stays away\.
+
 <a name='DiGi.Node.UI.Windows.MainWindow.SetData(DiGi.Node.UI.Classes.NodeSettingOptions,string,bool)'></a>
 
 ## MainWindow\.SetData\(NodeSettingOptions, string, bool\) Method
@@ -161,6 +178,47 @@ The path of the settings file\.
 
 Whether the machine is connected to a DiGi account\.
 
+<a name='DiGi.Node.UI.Windows.MainWindow.SetHeartbeat(System.Nullable_bool_,bool,string,System.Nullable_int_,DiGi.Node.Enums.NodeBusyReason)'></a>
+
+## MainWindow\.SetHeartbeat\(Nullable\<bool\>, bool, string, Nullable\<int\>, NodeBusyReason\) Method
+
+Shows what the heartbeat reported\.
+
+```csharp
+public void SetHeartbeat(System.Nullable<bool> isDelivered, bool isUpdateRequired, string? minimumVersion, System.Nullable<int> minimumWindowsBuild, DiGi.Node.Enums.NodeBusyReason nodeBusyReason);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetHeartbeat(System.Nullable_bool_,bool,string,System.Nullable_int_,DiGi.Node.Enums.NodeBusyReason).isDelivered'></a>
+
+`isDelivered` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+Whether the last heartbeat got through, or null before the first one\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetHeartbeat(System.Nullable_bool_,bool,string,System.Nullable_int_,DiGi.Node.Enums.NodeBusyReason).isUpdateRequired'></a>
+
+`isUpdateRequired` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the server asks for a newer version\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetHeartbeat(System.Nullable_bool_,bool,string,System.Nullable_int_,DiGi.Node.Enums.NodeBusyReason).minimumVersion'></a>
+
+`minimumVersion` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The lowest version the server gives jobs to, when an update is required\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetHeartbeat(System.Nullable_bool_,bool,string,System.Nullable_int_,DiGi.Node.Enums.NodeBusyReason).minimumWindowsBuild'></a>
+
+`minimumWindowsBuild` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The lowest Windows build the server gives jobs to, or null before it said one\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetHeartbeat(System.Nullable_bool_,bool,string,System.Nullable_int_,DiGi.Node.Enums.NodeBusyReason).nodeBusyReason'></a>
+
+`nodeBusyReason` [DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
+
+The reason the machine claims nothing, or Undefined\.
+
 <a name='DiGi.Node.UI.Windows.MainWindow.SetSessionState(DiGi.Node.UI.Enums.NodeSessionState,string,bool)'></a>
 
 ## MainWindow\.SetSessionState\(NodeSessionState, string, bool\) Method
@@ -189,6 +247,23 @@ The lowest version the server accepts, when an update is required\.
 `keyUnavailable` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether Windows could not open the key of this machine\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetSpecification(DiGi.Node.Classes.NodeSpecification)'></a>
+
+## MainWindow\.SetSpecification\(NodeSpecification\) Method
+
+Takes the description of this computer: the Windows build and update date it warns about, and what the budget notice counts from\.
+
+```csharp
+public void SetSpecification(DiGi.Node.Classes.NodeSpecification? nodeSpecification);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetSpecification(DiGi.Node.Classes.NodeSpecification).nodeSpecification'></a>
+
+`nodeSpecification` [DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')
+
+The specification, or null when it is unknown\.
 
 <a name='DiGi.Node.UI.Windows.MainWindow.ShowError(string)'></a>
 
@@ -240,6 +315,19 @@ The code the user approves\.
 
 The address of the page, or null when there is none that can be opened\.
 ### Events
+
+<a name='DiGi.Node.UI.Windows.MainWindow.BudgetNoticeClosed'></a>
+
+## MainWindow\.BudgetNoticeClosed Event
+
+Occurs when the user closes the notice that says what the machine gives\.
+
+```csharp
+public event EventHandler? BudgetNoticeClosed;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
 
 <a name='DiGi.Node.UI.Windows.MainWindow.ConnectRequested'></a>
 

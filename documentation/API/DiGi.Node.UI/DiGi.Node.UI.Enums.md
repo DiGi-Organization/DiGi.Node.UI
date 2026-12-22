@@ -119,3 +119,9 @@ The server cannot be reached\.
 `UpdateAvailable` 5
 
 A downloaded update waits to be installed\.
+
+<a name='DiGi.Node.UI.Enums.NodeTrayState.WindowsTooOld'></a>
+
+`WindowsTooOld` 6
+
+The Windows build is below the one the server needs for jobs\.

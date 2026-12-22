@@ -6,6 +6,11 @@ namespace DiGi.Node.UI.Constants
     public static class RouteName
     {
         /// <summary>
+        /// Reports the state of the machine and takes the answer back (04 §3).
+        /// </summary>
+        public const string Heartbeat = "node/heartbeat";
+
+        /// <summary>
         /// Starts a pairing.
         /// </summary>
         public const string Pairing = "node/pairings";

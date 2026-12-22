@@ -30,6 +30,16 @@
         <!-- What the connection needs from the user -->
         <TextBlock x:Name="TextBlock_Connection" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
 
+        <!-- Why the machine takes no jobs for the moment -->
+        <TextBlock x:Name="TextBlock_Activity" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+
+        <!-- Windows support (09 §6.1) -->
+        <TextBlock x:Name="TextBlock_WindowsTooOld" Margin="0,8,0,0" Foreground="#B45309" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock x:Name="TextBlock_WindowsUpdate" Margin="0,8,0,0" Foreground="#B45309" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+
+        <!-- This version has no sandbox, so it runs nothing -->
+        <TextBlock x:Name="TextBlock_Jobs" Margin="0,8,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Visibility="Collapsed" Text="Jobs do not run on this machine yet: this version of DiGi Node has no sandbox check." />
+
         <!-- Not paired, or removed from the account -->
         <StackPanel x:Name="StackPanel_Connect" Margin="0,16,0,0">
             <Button x:Name="Button_Connect" Padding="12,6" Click="Button_Connect_Click" />
@@ -48,6 +58,17 @@
                 <Button x:Name="Button_CancelPairing" Padding="12,2" Content="Cance_l" Click="Button_CancelPairing_Click" />
             </WrapPanel>
         </StackPanel>
+
+        <!-- What the machine gives, shown once after pairing -->
+        <Border x:Name="Border_Budget" Margin="0,16,0,0" Padding="8" BorderThickness="1" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock x:Name="TextBlock_Budget" TextWrapping="Wrap" />
+                <WrapPanel Margin="0,8,0,0" HorizontalAlignment="Right">
+                    <Button x:Name="Button_BudgetChange" Margin="0,0,8,0" Padding="12,2" Content="C_hange" Click="Button_BudgetChange_Click" />
+                    <Button x:Name="Button_BudgetClose" Padding="12,2" Content="Cl_ose" Click="Button_BudgetClose_Click" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
 
         <!-- Settings -->
         <GroupBox Margin="0,16,0,0" Padding="8" Header="Settings">

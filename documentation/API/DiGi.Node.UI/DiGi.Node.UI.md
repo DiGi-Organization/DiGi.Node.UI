@@ -57,7 +57,7 @@ The arguments of the exit\.
 
 ## App\.OnStartup\(StartupEventArgs\) Method
 
-Starts the tray: points the log at the data folder, creates the tray context and shuts down when this start is not the first one of this Windows user\.
+Starts the tray: points the log at the data folder, ends at once with a message on a Windows that is not supported \(09 §6\.1\), creates the tray context and shuts down when this start is not the first one of this Windows user\.
 
 ```csharp
 protected override void OnStartup(System.Windows.StartupEventArgs e);
@@ -122,6 +122,27 @@ The path of the settings file\.
 #### Returns
 [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')  
 The settings to work with; never null\.
+
+<a name='DiGi.Node.UI.Create.NodeTrayData(string)'></a>
+
+## Create\.NodeTrayData\(string\) Method
+
+Reads state\.json\. A missing file gives the empty state; a file that cannot be read or that is not a JSON object is logged at Error and gives the empty state too\.
+
+```csharp
+public static DiGi.Node.UI.Classes.NodeTrayData NodeTrayData(string? path);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeTrayData(string).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The path of the file\.
+
+#### Returns
+[NodeTrayData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayData 'DiGi\.Node\.UI\.Classes\.NodeTrayData')  
+What the tray remembers; never null\.
 
 <a name='DiGi.Node.UI.Modify'></a>
 
@@ -272,6 +293,33 @@ The path of the settings file\.
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the file was written\.
 
+<a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeTrayData,string)'></a>
+
+## Modify\.Write\(this NodeTrayData, string\) Method
+
+Writes state\.json atomically\.
+
+```csharp
+public static bool Write(this DiGi.Node.UI.Classes.NodeTrayData? nodeTrayData, string? path);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeTrayData,string).nodeTrayData'></a>
+
+`nodeTrayData` [NodeTrayData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayData 'DiGi\.Node\.UI\.Classes\.NodeTrayData')
+
+What the tray remembers\.
+
+<a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeTrayData,string).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The path of the file\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the file was written\.
+
 <a name='DiGi.Node.UI.Modify.WriteAllTextAtomically(string,string)'></a>
 
 ## Modify\.WriteAllTextAtomically\(string, string\) Method
@@ -312,6 +360,93 @@ public static class Query
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Query
 ### Methods
 
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason)'></a>
+
+## Query\.ActivityText\(NodeSettingOptions, NodeBusyReason\) Method
+
+Gets the sentence that says in plain words why this machine takes no jobs for the moment\. A pause comes first\.
+
+```csharp
+public static string? ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions? nodeSettingOptions, DiGi.Node.Enums.NodeBusyReason nodeBusyReason);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason).nodeSettingOptions'></a>
+
+`nodeSettingOptions` [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')
+
+The settings in use\.
+
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason).nodeBusyReason'></a>
+
+`nodeBusyReason` [DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
+
+The reason the machine is busy, or Undefined when it is not\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The sentence, or null when the machine is neither paused nor busy\.
+
+<a name='DiGi.Node.UI.Query.BudgetText(DiGi.Node.Classes.NodeBudget,DiGi.Node.Classes.NodeSpecification)'></a>
+
+## Query\.BudgetText\(NodeBudget, NodeSpecification\) Method
+
+Gets the one line that tells what the machine gives to the node, in the form "DiGi Node may use up to 24 of 32 threads, 38 GB of memory and 50 GB of disk\."
+
+```csharp
+public static string? BudgetText(DiGi.Node.Classes.NodeBudget? nodeBudget, DiGi.Node.Classes.NodeSpecification? nodeSpecification);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.BudgetText(DiGi.Node.Classes.NodeBudget,DiGi.Node.Classes.NodeSpecification).nodeBudget'></a>
+
+`nodeBudget` [DiGi\.Node\.Classes\.NodeBudget](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodebudget 'DiGi\.Node\.Classes\.NodeBudget')
+
+The budget of the machine, or null\.
+
+<a name='DiGi.Node.UI.Query.BudgetText(DiGi.Node.Classes.NodeBudget,DiGi.Node.Classes.NodeSpecification).nodeSpecification'></a>
+
+`nodeSpecification` [DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')
+
+The specification of the machine, or null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The sentence, or null when the budget, its Threads, its MemoryMiB, its DiskGiB or the logical processor count is null\.
+
+<a name='DiGi.Node.UI.Query.ConnectionState(DiGi.Node.UI.Enums.NodeSessionState,System.Nullable_bool_,bool)'></a>
+
+## Query\.ConnectionState\(NodeSessionState, Nullable\<bool\>, bool\) Method
+
+Gets the state of the connection to show from what the sessions and the heartbeats say\. A machine that is not paired, removed or too old for a session stays so\. A heartbeat that did not get through shows as offline even while the session token is still valid; one that got through shows as connected even while no new session can be opened\.
+
+```csharp
+public static DiGi.Node.UI.Enums.NodeSessionState ConnectionState(DiGi.Node.UI.Enums.NodeSessionState nodeSessionState, System.Nullable<bool> isDelivered, bool isUpdateRequired);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.ConnectionState(DiGi.Node.UI.Enums.NodeSessionState,System.Nullable_bool_,bool).nodeSessionState'></a>
+
+`nodeSessionState` [NodeSessionState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState 'DiGi\.Node\.UI\.Enums\.NodeSessionState')
+
+The state the session reports\.
+
+<a name='DiGi.Node.UI.Query.ConnectionState(DiGi.Node.UI.Enums.NodeSessionState,System.Nullable_bool_,bool).isDelivered'></a>
+
+`isDelivered` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+Whether the last heartbeat got through, or null before the first one\.
+
+<a name='DiGi.Node.UI.Query.ConnectionState(DiGi.Node.UI.Enums.NodeSessionState,System.Nullable_bool_,bool).isUpdateRequired'></a>
+
+`isUpdateRequired` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the answer to the heartbeat asks for a newer version\.
+
+#### Returns
+[NodeSessionState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState 'DiGi\.Node\.UI\.Enums\.NodeSessionState')  
+The state to show\.
+
 <a name='DiGi.Node.UI.Query.DataDirectory()'></a>
 
 ## Query\.DataDirectory\(\) Method
@@ -346,6 +481,45 @@ The text the user entered\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The display name, or null when the Windows computer name is to be used\. The result is not checked against the rules of [NodeSettingErrors\(NodeSettingOptions\)](DiGi.Node.UI.md#DiGi.Node.UI.Query.NodeSettingErrors(DiGi.Node.UI.Classes.NodeSettingOptions) 'DiGi\.Node\.UI\.Query\.NodeSettingErrors\(DiGi\.Node\.UI\.Classes\.NodeSettingOptions\)')\.
+
+<a name='DiGi.Node.UI.Query.HeartbeatTiming(DiGi.Node.Enums.NodeState,DiGi.Node.Enums.NodeBusyReason,int,int)'></a>
+
+## Query\.HeartbeatTiming\(NodeState, NodeBusyReason, int, int\) Method
+
+Gets how the next heartbeat is sent: the long\-poll hold asked from the server and the time to wait after an answer before the next request\. An idle node with a positive hold long\-polls for at most 60 seconds; a node whose budget is full asks again after 5 seconds; every other case waits a clamped nextHeartbeatSeconds\.
+
+```csharp
+public static (int WaitSeconds,System.TimeSpan Pause) HeartbeatTiming(DiGi.Node.Enums.NodeState nodeState, DiGi.Node.Enums.NodeBusyReason nodeBusyReason, int maxWaitSeconds, int nextHeartbeatSeconds);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.HeartbeatTiming(DiGi.Node.Enums.NodeState,DiGi.Node.Enums.NodeBusyReason,int,int).nodeState'></a>
+
+`nodeState` [DiGi\.Node\.Enums\.NodeState](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodestate 'DiGi\.Node\.Enums\.NodeState')
+
+The state the node reports\.
+
+<a name='DiGi.Node.UI.Query.HeartbeatTiming(DiGi.Node.Enums.NodeState,DiGi.Node.Enums.NodeBusyReason,int,int).nodeBusyReason'></a>
+
+`nodeBusyReason` [DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
+
+The reason the node is busy\.
+
+<a name='DiGi.Node.UI.Query.HeartbeatTiming(DiGi.Node.Enums.NodeState,DiGi.Node.Enums.NodeBusyReason,int,int).maxWaitSeconds'></a>
+
+`maxWaitSeconds` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The longest hold the server may keep a long poll, in seconds; a value of 0 or less never long\-polls\.
+
+<a name='DiGi.Node.UI.Query.HeartbeatTiming(DiGi.Node.Enums.NodeState,DiGi.Node.Enums.NodeBusyReason,int,int).nextHeartbeatSeconds'></a>
+
+`nextHeartbeatSeconds` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The preferred time between two heartbeats, in seconds; a value of 0 or less means 15 and a value above 300 means 300\.
+
+#### Returns
+[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')  
+The hold in seconds to ask the server for, and the time to wait after an answer before the next request\.
 
 <a name='DiGi.Node.UI.Query.HoverText(string,DiGi.Node.UI.Enums.NodeTrayState)'></a>
 
@@ -422,6 +596,20 @@ The state of this machine as the tray icon, the hover text and the main window s
 [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Drawing\.Color](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.color 'System\.Drawing\.Color')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
 The colour of the dot, or [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null') when the state draws no dot\.
 
+<a name='DiGi.Node.UI.Query.InstallationType()'></a>
+
+## Query\.InstallationType\(\) Method
+
+Gets the kind of installation Windows names, for example "Client" or "Server"\.
+
+```csharp
+public static string? InstallationType();
+```
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The kind, or null when it cannot be read\.
+
 <a name='DiGi.Node.UI.Query.IsAutostart(System.Collections.Generic.IEnumerable_string_)'></a>
 
 ## Query\.IsAutostart\(IEnumerable\<string\>\) Method
@@ -442,6 +630,93 @@ The command line arguments of this start\.
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the arguments hold the autostart argument, in any letter case\.
+
+<a name='DiGi.Node.UI.Query.IsWindowsSupported(System.Version,bool,string)'></a>
+
+## Query\.IsWindowsSupported\(Version, bool, string\) Method
+
+Determines whether DiGi Node may run on this Windows at all: Windows 11 or newer, 64\-bit, not a server edition \(09 §6\.1\)\.
+
+```csharp
+public static bool IsWindowsSupported(System.Version? version, bool is64BitOperatingSystem, string? installationType);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.IsWindowsSupported(System.Version,bool,string).version'></a>
+
+`version` [System\.Version](https://learn.microsoft.com/en-us/dotnet/api/system.version 'System\.Version')
+
+The version of Windows\.
+
+<a name='DiGi.Node.UI.Query.IsWindowsSupported(System.Version,bool,string).is64BitOperatingSystem'></a>
+
+`is64BitOperatingSystem` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether Windows is 64\-bit\.
+
+<a name='DiGi.Node.UI.Query.IsWindowsSupported(System.Version,bool,string).installationType'></a>
+
+`installationType` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The kind of installation Windows names, for example "Client" or "Server"; an unknown kind passes\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the tray may start\.
+
+<a name='DiGi.Node.UI.Query.IsWindowsTooOld(System.Nullable_int_,System.Nullable_int_)'></a>
+
+## Query\.IsWindowsTooOld\(Nullable\<int\>, Nullable\<int\>\) Method
+
+Determines whether the Windows of this machine is too old for jobs: below the build the server needs, or of a build that cannot be read\.
+
+```csharp
+public static bool IsWindowsTooOld(System.Nullable<int> osBuild, System.Nullable<int> minimumWindowsBuild);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.IsWindowsTooOld(System.Nullable_int_,System.Nullable_int_).osBuild'></a>
+
+`osBuild` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The build of this machine, or null when it cannot be read\.
+
+<a name='DiGi.Node.UI.Query.IsWindowsTooOld(System.Nullable_int_,System.Nullable_int_).minimumWindowsBuild'></a>
+
+`minimumWindowsBuild` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The build the server needs, or null before the server said one\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the server needs a build this machine does not show\.
+
+<a name='DiGi.Node.UI.Query.IsWindowsUpdateOld(System.Nullable_System.DateTimeOffset_,System.DateTimeOffset)'></a>
+
+## Query\.IsWindowsUpdateOld\(Nullable\<DateTimeOffset\>, DateTimeOffset\) Method
+
+Determines whether the last Windows quality update is older than 60 days \(09 §6\.1\)\. An unknown date is not old\.
+
+```csharp
+public static bool IsWindowsUpdateOld(System.Nullable<System.DateTimeOffset> osUpdatedAt, System.DateTimeOffset now);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.IsWindowsUpdateOld(System.Nullable_System.DateTimeOffset_,System.DateTimeOffset).osUpdatedAt'></a>
+
+`osUpdatedAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The time of the last quality update, or null when it is unknown\.
+
+<a name='DiGi.Node.UI.Query.IsWindowsUpdateOld(System.Nullable_System.DateTimeOffset_,System.DateTimeOffset).now'></a>
+
+`now` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+The time now\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the tray should warn\.
 
 <a name='DiGi.Node.UI.Query.MachineName(DiGi.Node.UI.Classes.NodeSettingOptions)'></a>
 
@@ -490,6 +765,78 @@ The id of the machine\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The name of the next key\.
+
+<a name='DiGi.Node.UI.Query.NodeActivity(DiGi.Node.UI.Classes.NodeSettingOptions,System.Nullable_bool_,System.Nullable_System.TimeSpan_,System.Nullable_int_,DiGi.Node.Classes.NodeBudget)'></a>
+
+## Query\.NodeActivity\(NodeSettingOptions, Nullable\<bool\>, Nullable\<TimeSpan\>, Nullable\<int\>, NodeBudget\) Method
+
+Gets the activity the machine reports about itself from its settings and its current state\. The first matching rule wins: paused, on battery while jobs may not run on battery, in use while jobs may only run when idle, low free memory, or an exhausted budget; otherwise the machine is idle\.
+
+```csharp
+public static (DiGi.Node.Enums.NodeState NodeState,DiGi.Node.Enums.NodeBusyReason NodeBusyReason) NodeActivity(DiGi.Node.UI.Classes.NodeSettingOptions nodeSettingOptions, System.Nullable<bool> onBattery, System.Nullable<System.TimeSpan> idleTime, System.Nullable<int> availableMemoryMiB, DiGi.Node.Classes.NodeBudget? nodeBudget);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.NodeActivity(DiGi.Node.UI.Classes.NodeSettingOptions,System.Nullable_bool_,System.Nullable_System.TimeSpan_,System.Nullable_int_,DiGi.Node.Classes.NodeBudget).nodeSettingOptions'></a>
+
+`nodeSettingOptions` [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')
+
+The settings of the tray application\.
+
+<a name='DiGi.Node.UI.Query.NodeActivity(DiGi.Node.UI.Classes.NodeSettingOptions,System.Nullable_bool_,System.Nullable_System.TimeSpan_,System.Nullable_int_,DiGi.Node.Classes.NodeBudget).onBattery'></a>
+
+`onBattery` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The answer whether the machine runs on battery, or null when unknown\.
+
+<a name='DiGi.Node.UI.Query.NodeActivity(DiGi.Node.UI.Classes.NodeSettingOptions,System.Nullable_bool_,System.Nullable_System.TimeSpan_,System.Nullable_int_,DiGi.Node.Classes.NodeBudget).idleTime'></a>
+
+`idleTime` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The time since the last input, or null when unknown\.
+
+<a name='DiGi.Node.UI.Query.NodeActivity(DiGi.Node.UI.Classes.NodeSettingOptions,System.Nullable_bool_,System.Nullable_System.TimeSpan_,System.Nullable_int_,DiGi.Node.Classes.NodeBudget).availableMemoryMiB'></a>
+
+`availableMemoryMiB` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The free memory in MiB, or null when unknown\.
+
+<a name='DiGi.Node.UI.Query.NodeActivity(DiGi.Node.UI.Classes.NodeSettingOptions,System.Nullable_bool_,System.Nullable_System.TimeSpan_,System.Nullable_int_,DiGi.Node.Classes.NodeBudget).nodeBudget'></a>
+
+`nodeBudget` [DiGi\.Node\.Classes\.NodeBudget](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodebudget 'DiGi\.Node\.Classes\.NodeBudget')
+
+The budget the tray lets all jobs use together, or null when unknown\.
+
+#### Returns
+[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[DiGi\.Node\.Enums\.NodeState](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodestate 'DiGi\.Node\.Enums\.NodeState')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')  
+The state of the machine and the reason it is busy\.
+
+<a name='DiGi.Node.UI.Query.NodeBudget(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Classes.NodeSpecification)'></a>
+
+## Query\.NodeBudget\(NodeSettingOptions, NodeSpecification\) Method
+
+Gets the share of the machine that jobs may use together: threads, memory, disk space and the highest number of jobs at once\.
+
+```csharp
+public static DiGi.Node.Classes.NodeBudget NodeBudget(DiGi.Node.UI.Classes.NodeSettingOptions? nodeSettingOptions, DiGi.Node.Classes.NodeSpecification? nodeSpecification);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.NodeBudget(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Classes.NodeSpecification).nodeSettingOptions'></a>
+
+`nodeSettingOptions` [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')
+
+The settings that hold the shares and limits; null means nothing is given to jobs\.
+
+<a name='DiGi.Node.UI.Query.NodeBudget(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Classes.NodeSpecification).nodeSpecification'></a>
+
+`nodeSpecification` [DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')
+
+The machine the budget is taken from, or null when the machine is unknown\.
+
+#### Returns
+[DiGi\.Node\.Classes\.NodeBudget](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodebudget 'DiGi\.Node\.Classes\.NodeBudget')  
+The budget; every value the machine or the settings do not determine is null\.
 
 <a name='DiGi.Node.UI.Query.NodeSettingErrors(DiGi.Node.UI.Classes.NodeSettingOptions)'></a>
 
@@ -595,6 +942,27 @@ The full path of the executable\.
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The command, or null when [path](DiGi.Node.UI.md#DiGi.Node.UI.Query.RunCommand(string).path 'DiGi\.Node\.UI\.Query\.RunCommand\(string\)\.path') is null or white space\.
 
+<a name='DiGi.Node.UI.Query.StateText(DiGi.Node.Enums.NodeBusyReason)'></a>
+
+## Query\.StateText\(NodeBusyReason\) Method
+
+Gets the short English text of the state of a connected machine that takes no jobs for the moment\.
+
+```csharp
+public static string StateText(DiGi.Node.Enums.NodeBusyReason nodeBusyReason);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.StateText(DiGi.Node.Enums.NodeBusyReason).nodeBusyReason'></a>
+
+`nodeBusyReason` [DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
+
+The reason the machine is busy\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text of the state\.
+
 <a name='DiGi.Node.UI.Query.StateText(DiGi.Node.UI.Enums.NodeSessionState)'></a>
 
 ## Query\.StateText\(NodeSessionState\) Method
@@ -686,6 +1054,45 @@ The state of the connection\.
 `paused` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the user paused the machine\.
+
+#### Returns
+[NodeTrayState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeTrayState 'DiGi\.Node\.UI\.Enums\.NodeTrayState')  
+The state to show\.
+
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason)'></a>
+
+## Query\.TrayState\(NodeSessionState, bool, bool, NodeBusyReason\) Method
+
+Gets the state of this machine from the state of its connection and what a connected machine says about itself\. A machine that would show as available shows an old Windows first, and then that it is busy\.
+
+```csharp
+public static DiGi.Node.UI.Enums.NodeTrayState TrayState(DiGi.Node.UI.Enums.NodeSessionState nodeSessionState, bool paused, bool isWindowsTooOld, DiGi.Node.Enums.NodeBusyReason nodeBusyReason);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason).nodeSessionState'></a>
+
+`nodeSessionState` [NodeSessionState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState 'DiGi\.Node\.UI\.Enums\.NodeSessionState')
+
+The state of the connection\.
+
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason).paused'></a>
+
+`paused` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the user paused the machine\.
+
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason).isWindowsTooOld'></a>
+
+`isWindowsTooOld` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the Windows build is below the one the server needs\.
+
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason).nodeBusyReason'></a>
+
+`nodeBusyReason` [DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
+
+The reason the machine is busy, or Undefined when it is not\.
 
 #### Returns
 [NodeTrayState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeTrayState 'DiGi\.Node\.UI\.Enums\.NodeTrayState')  

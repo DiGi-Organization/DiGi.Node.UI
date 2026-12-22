@@ -1,3 +1,5 @@
+using DiGi.Node.Classes;
+using DiGi.Node.Enums;
 using DiGi.Node.UI.Classes;
 using DiGi.Node.UI.Enums;
 using System;
@@ -11,15 +13,22 @@ using System.Windows.Media;
 namespace DiGi.Node.UI.Windows
 {
     /// <summary>
-    /// The window of DiGi Node: the state of this machine, its name and the settings that need no server. It owns the settings in use and saves every change at once.
+    /// The window of DiGi Node: the state of this machine, its name, what keeps it from taking jobs and the settings that need no server. It owns the settings in use and saves every change at once.
     /// </summary>
     public partial class MainWindow : Window
     {
+        private bool isBudgetNoticeClosed;
+        private bool? isDelivered;
         private bool isPairing;
+        private bool isUpdateRequired;
         private bool keyUnavailable;
+        private int? minimumWindowsBuild;
         private string? minimumVersion;
+        private string? minimumVersion_Heartbeat;
+        private NodeBusyReason nodeBusyReason;
         private NodeSessionState nodeSessionState = NodeSessionState.NotPaired;
         private NodeSettingOptions nodeSettingOptions = new();
+        private NodeSpecification? nodeSpecification;
         private string? path;
         private bool reported;
 
@@ -32,6 +41,11 @@ namespace DiGi.Node.UI.Windows
 
             Refresh();
         }
+
+        /// <summary>
+        /// Occurs when the user closes the notice that says what the machine gives.
+        /// </summary>
+        public event EventHandler? BudgetNoticeClosed;
 
         /// <summary>
         /// Occurs when the user wants to connect this machine to a DiGi account.
@@ -59,19 +73,31 @@ namespace DiGi.Node.UI.Windows
         public NodeSettingOptions NodeSettingOptions => new(nodeSettingOptions);
 
         /// <summary>
-        /// Gets the state of the connection the window shows.
+        /// Gets the state of the connection the window shows, from the session and the heartbeats.
         /// </summary>
-        public NodeSessionState NodeSessionState => nodeSessionState;
+        public NodeSessionState NodeSessionState => Query.ConnectionState(nodeSessionState, isDelivered, isUpdateRequired);
 
         /// <summary>
         /// Gets the text of the state of this machine, as the window and the hover text show it.
         /// </summary>
-        public string StateText => nodeSettingOptions.Paused ? Query.StateText(NodeTrayState.Paused) : Query.StateText(nodeSessionState);
+        public string StateText
+        {
+            get
+            {
+                return TrayState switch
+                {
+                    NodeTrayState.Paused => Query.StateText(NodeTrayState.Paused),
+                    NodeTrayState.WindowsTooOld => Query.StateText(NodeTrayState.WindowsTooOld),
+                    NodeTrayState.Busy => Query.StateText(nodeBusyReason),
+                    _ => Query.StateText(NodeSessionState)
+                };
+            }
+        }
 
         /// <summary>
         /// Gets the state of this machine as the tray icon shows it.
         /// </summary>
-        public NodeTrayState TrayState => Query.TrayState(nodeSessionState, nodeSettingOptions.Paused);
+        public NodeTrayState TrayState => Query.TrayState(NodeSessionState, nodeSettingOptions.Paused, IsWindowsTooOld, nodeBusyReason);
 
         /// <summary>
         /// Takes the settings to show and where to save them.
@@ -87,6 +113,13 @@ namespace DiGi.Node.UI.Windows
             minimumVersion = null;
             keyUnavailable = false;
             reported = false;
+
+            // What an earlier heartbeat said belongs to the earlier connection.
+            isDelivered = null;
+            isUpdateRequired = false;
+            minimumVersion_Heartbeat = null;
+            minimumWindowsBuild = null;
+            nodeBusyReason = NodeBusyReason.Undefined;
 
             Refresh();
         }
@@ -104,7 +137,48 @@ namespace DiGi.Node.UI.Windows
             this.keyUnavailable = keyUnavailable;
             reported = true;
 
-            Refresh();
+            RefreshState();
+        }
+
+        /// <summary>
+        /// Shows what the heartbeat reported.
+        /// </summary>
+        /// <param name="isDelivered">Whether the last heartbeat got through, or null before the first one.</param>
+        /// <param name="isUpdateRequired">Whether the server asks for a newer version.</param>
+        /// <param name="minimumVersion">The lowest version the server gives jobs to, when an update is required.</param>
+        /// <param name="minimumWindowsBuild">The lowest Windows build the server gives jobs to, or null before it said one.</param>
+        /// <param name="nodeBusyReason">The reason the machine claims nothing, or Undefined.</param>
+        public void SetHeartbeat(bool? isDelivered, bool isUpdateRequired, string? minimumVersion, int? minimumWindowsBuild, NodeBusyReason nodeBusyReason)
+        {
+            this.isDelivered = isDelivered;
+            this.isUpdateRequired = isUpdateRequired;
+            minimumVersion_Heartbeat = minimumVersion;
+            this.minimumWindowsBuild = minimumWindowsBuild;
+            this.nodeBusyReason = nodeBusyReason;
+
+            RefreshState();
+        }
+
+        /// <summary>
+        /// Takes the description of this computer: the Windows build and update date it warns about, and what the budget notice counts from.
+        /// </summary>
+        /// <param name="nodeSpecification">The specification, or null when it is unknown.</param>
+        public void SetSpecification(NodeSpecification? nodeSpecification)
+        {
+            this.nodeSpecification = nodeSpecification;
+
+            RefreshState();
+        }
+
+        /// <summary>
+        /// Says whether the user closed the notice that says what the machine gives.
+        /// </summary>
+        /// <param name="isBudgetNoticeClosed">Whether the notice stays away.</param>
+        public void SetBudgetNoticeClosed(bool isBudgetNoticeClosed)
+        {
+            this.isBudgetNoticeClosed = isBudgetNoticeClosed;
+
+            RefreshState();
         }
 
         /// <summary>
@@ -182,6 +256,17 @@ namespace DiGi.Node.UI.Windows
             textBlock.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
         }
 
+        // A screen reader announces a live text when it is set, so an unchanged one is left alone.
+        private static void ShowChanged(TextBlock textBlock, string? text)
+        {
+            if (textBlock.Text != (text ?? string.Empty))
+            {
+                Show(textBlock, text);
+            }
+        }
+
+        private bool IsWindowsTooOld => Query.IsWindowsTooOld(nodeSpecification?.OsBuild, minimumWindowsBuild);
+
         private bool Apply(Action<NodeSettingOptions>? action, TextBlock textBlock)
         {
             bool result = Modify.TryUpdate(nodeSettingOptions, action, path, out NodeSettingOptions? nodeSettingOptions_Updated, out List<string> errors);
@@ -199,6 +284,23 @@ namespace DiGi.Node.UI.Windows
             }
 
             return result;
+        }
+
+        private void Button_BudgetChange_Click(object sender, RoutedEventArgs e)
+        {
+            // The limits are in the settings below.
+            TextBox_MaxCpuPercent.BringIntoView();
+            TextBox_MaxCpuPercent.Focus();
+            TextBox_MaxCpuPercent.SelectAll();
+        }
+
+        private void Button_BudgetClose_Click(object sender, RoutedEventArgs e)
+        {
+            isBudgetNoticeClosed = true;
+            RefreshState();
+            Button_Pause.Focus();
+
+            BudgetNoticeClosed?.Invoke(this, EventArgs.Empty);
         }
 
         private void Button_CancelPairing_Click(object sender, RoutedEventArgs e)
@@ -261,7 +363,19 @@ namespace DiGi.Node.UI.Windows
             Apply(x => x.StartWithWindows = startWithWindows);
         }
 
+        // The state and the settings. The settings controls are written only here, so that news from the server never
+        // replaces what the user is typing.
         private void Refresh()
+        {
+            RefreshState();
+
+            CheckBox_StartWithWindows.IsChecked = nodeSettingOptions.StartWithWindows;
+            CheckBox_OnlyWhenIdle.IsChecked = nodeSettingOptions.OnlyWhenIdle;
+            TextBox_MaxCpuPercent.Text = nodeSettingOptions.MaxCpuPercent.ToString(CultureInfo.CurrentCulture);
+            Button_Pause.Content = nodeSettingOptions.Paused ? "Res_ume" : "_Pause";
+        }
+
+        private void RefreshState()
         {
             NodeTrayState nodeTrayState = TrayState;
 
@@ -274,28 +388,35 @@ namespace DiGi.Node.UI.Windows
             TextBlock_MachineName.Text = machineName;
             TextBlock_MachineName.ToolTip = machineName;
 
-            string? text_Connection = nodeSessionState switch
+            NodeSessionState nodeSessionState_Shown = NodeSessionState;
+            string? version = nodeSessionState == NodeSessionState.UpdateRequired ? minimumVersion : minimumVersion_Heartbeat;
+
+            string? text_Connection = nodeSessionState_Shown switch
             {
-                NodeSessionState.Connected => "The web page shows this machine as offline until a later version of DiGi Node.",
-                NodeSessionState.Offline => reported ? "Cannot reach DiGi. DiGi Node keeps trying." : null,
-                NodeSessionState.UpdateRequired => string.IsNullOrWhiteSpace(minimumVersion) ? "DiGi Node must be updated before it can connect." : string.Format(CultureInfo.CurrentCulture, "DiGi Node must be updated to version {0} or newer before it can connect.", minimumVersion),
+                NodeSessionState.Offline => reported || isDelivered == false ? "Cannot reach DiGi. DiGi Node keeps trying." : null,
+                NodeSessionState.UpdateRequired => string.IsNullOrWhiteSpace(version) ? "DiGi Node must be updated before it can take jobs." : string.Format(CultureInfo.CurrentCulture, "DiGi Node must be updated to version {0} or newer before it can take jobs.", version),
                 NodeSessionState.Refused => keyUnavailable ? "Windows can no longer open the key of this machine. Connect it again." : "This machine was removed from your account.",
                 _ => null
             };
-            if (TextBlock_Connection.Text != (text_Connection ?? string.Empty))
-            {
-                Show(TextBlock_Connection, text_Connection);
-            }
+            ShowChanged(TextBlock_Connection, text_Connection);
 
-            bool connectable = nodeSessionState is NodeSessionState.NotPaired or NodeSessionState.Refused;
+            bool paired = nodeSessionState_Shown is not (NodeSessionState.NotPaired or NodeSessionState.Refused);
+
+            ShowChanged(TextBlock_Activity, paired || nodeSettingOptions.Paused ? Query.ActivityText(nodeSettingOptions, nodeBusyReason) : null);
+            TextBlock_Jobs.Visibility = paired && !isPairing ? Visibility.Visible : Visibility.Collapsed;
+
+            string? text_WindowsTooOld = paired && IsWindowsTooOld ? string.Format(CultureInfo.CurrentCulture, "This version of Windows is too old for DiGi Node jobs. Windows build {0} or newer is needed; install the updates in Windows Update.", minimumWindowsBuild) : null;
+            ShowChanged(TextBlock_WindowsTooOld, text_WindowsTooOld);
+            ShowChanged(TextBlock_WindowsUpdate, Query.IsWindowsUpdateOld(nodeSpecification?.OsUpdatedAt, DateTimeOffset.UtcNow) ? "Windows has not had a quality update for more than 60 days. Install the updates in Windows Update." : null);
+
+            string? text_Budget = paired && !isPairing && !isBudgetNoticeClosed ? Query.BudgetText(Query.NodeBudget(nodeSettingOptions, nodeSpecification), nodeSpecification) : null;
+            TextBlock_Budget.Text = text_Budget ?? string.Empty;
+            Border_Budget.Visibility = text_Budget is null ? Visibility.Collapsed : Visibility.Visible;
+
+            bool connectable = nodeSessionState_Shown is NodeSessionState.NotPaired or NodeSessionState.Refused;
             StackPanel_Connect.Visibility = connectable && !isPairing ? Visibility.Visible : Visibility.Collapsed;
             StackPanel_Pairing.Visibility = isPairing ? Visibility.Visible : Visibility.Collapsed;
-            Button_Connect.Content = nodeSessionState == NodeSessionState.Refused ? "Connect _again" : "Conn_ect this machine to your DiGi account";
-
-            CheckBox_StartWithWindows.IsChecked = nodeSettingOptions.StartWithWindows;
-            CheckBox_OnlyWhenIdle.IsChecked = nodeSettingOptions.OnlyWhenIdle;
-            TextBox_MaxCpuPercent.Text = nodeSettingOptions.MaxCpuPercent.ToString(CultureInfo.CurrentCulture);
-            Button_Pause.Content = nodeSettingOptions.Paused ? "Res_ume" : "_Pause";
+            Button_Connect.Content = nodeSessionState_Shown == NodeSessionState.Refused ? "Connect _again" : "Conn_ect this machine to your DiGi account";
         }
 
         private void SaveMaxCpuPercent()

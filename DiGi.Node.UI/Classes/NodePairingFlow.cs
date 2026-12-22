@@ -22,6 +22,8 @@ namespace DiGi.Node.UI.Classes
 
         private readonly INodeKeyStore nodeKeyStore;
 
+        private readonly INodeMachine? nodeMachine;
+
         private readonly NodeWebAPIClient nodeWebAPIClient;
 
         private readonly TimeProvider? timeProvider;
@@ -34,13 +36,15 @@ namespace DiGi.Node.UI.Classes
         /// <param name="identityPath">The path of identity.json.</param>
         /// <param name="timeProvider">The clock, or null for the system clock.</param>
         /// <param name="delayAsync">How to wait between two polls, or null to wait on the clock.</param>
-        public NodePairingFlow(INodeKeyStore nodeKeyStore, NodeWebAPIClient nodeWebAPIClient, string identityPath, TimeProvider? timeProvider = null, Func<TimeSpan, CancellationToken, Task>? delayAsync = null)
+        /// <param name="nodeMachine">The computer, whose specification is sent as its hardware, or null to send none.</param>
+        public NodePairingFlow(INodeKeyStore nodeKeyStore, NodeWebAPIClient nodeWebAPIClient, string identityPath, TimeProvider? timeProvider = null, Func<TimeSpan, CancellationToken, Task>? delayAsync = null, INodeMachine? nodeMachine = null)
         {
             this.nodeKeyStore = nodeKeyStore;
             this.nodeWebAPIClient = nodeWebAPIClient;
             this.identityPath = identityPath;
             this.timeProvider = timeProvider;
             this.delayAsync = delayAsync;
+            this.nodeMachine = nodeMachine;
         }
 
         /// <summary>
@@ -86,7 +90,7 @@ namespace DiGi.Node.UI.Classes
                     return Failed("The identity file of this machine could not be written.");
                 }
 
-                NodePairingRequest nodePairingRequest = new(machineName, RuntimeInformation.OSDescription, nodeWebAPIClient.ApplicationVersion, null, nodeKey.PublicKey, nodeKey.KeyKind);
+                NodePairingRequest nodePairingRequest = new(machineName, RuntimeInformation.OSDescription, nodeWebAPIClient.ApplicationVersion, nodeMachine?.Specification(), nodeKey.PublicKey, nodeKey.KeyKind);
 
                 NodeWebAPIResult<NodePairingResult> nodeWebAPIResult = await nodeWebAPIClient.StartPairingAsync(nodePairingRequest, cancellationToken).ConfigureAwait(false);
                 if (!nodeWebAPIResult.IsSuccess || nodeWebAPIResult.Value is not NodePairingResult nodePairingResult || string.IsNullOrWhiteSpace(nodePairingResult.DeviceCode) || string.IsNullOrWhiteSpace(nodePairingResult.UserCode))

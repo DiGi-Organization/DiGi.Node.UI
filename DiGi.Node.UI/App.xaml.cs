@@ -13,7 +13,7 @@ namespace DiGi.Node.UI
         private NodeTrayApplicationContext? nodeTrayApplicationContext;
 
         /// <summary>
-        /// Starts the tray: points the log at the data folder, creates the tray context and shuts down when this start is not the first one of this Windows user.
+        /// Starts the tray: points the log at the data folder, ends at once with a message on a Windows that is not supported (09 §6.1), creates the tray context and shuts down when this start is not the first one of this Windows user.
         /// </summary>
         /// <param name="e">The arguments of the start.</param>
         protected override void OnStartup(StartupEventArgs e)
@@ -24,6 +24,15 @@ namespace DiGi.Node.UI
             Serilog.Settings.LoggerManager.Directory = dataDirectory;
 
             DispatcherUnhandledException += OnDispatcherUnhandledException;
+
+            // Before anything registers or connects, so that a copied folder does not run either.
+            if (!Query.IsWindowsSupported(System.Environment.OSVersion.Version, System.Environment.Is64BitOperatingSystem, Query.InstallationType()))
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Type}: this Windows is not supported ({Version})", nameof(App), System.Environment.OSVersion.Version);
+                System.Windows.MessageBox.Show("DiGi Node needs Windows 11.", "DiGi Node", MessageBoxButton.OK, MessageBoxImage.Information);
+                Shutdown();
+                return;
+            }
 
             nodeTrayApplicationContext = new NodeTrayApplicationContext(dataDirectory, !Query.IsAutostart(e.Args));
             if (nodeTrayApplicationContext.IsSecondaryInstance || nodeTrayApplicationContext.IsBlockedByAnotherAccount)

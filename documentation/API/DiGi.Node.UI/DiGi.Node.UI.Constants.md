@@ -133,6 +133,19 @@ public const string Settings = "settings.json";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.FileName.State'></a>
+
+## FileName\.State Field
+
+What the tray remembers between starts and the user does not set; it holds no secret\.
+
+```csharp
+public const string State = "state.json";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.KeyName'></a>
 
 ## KeyName Class
@@ -237,6 +250,19 @@ public static class RouteName
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → RouteName
 ### Fields
 
+<a name='DiGi.Node.UI.Constants.RouteName.Heartbeat'></a>
+
+## RouteName\.Heartbeat Field
+
+Reports the state of the machine and takes the answer back \(04 §3\)\.
+
+```csharp
+public const string Heartbeat = "node/heartbeat";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.RouteName.KeyRotation'></a>
 
 ## RouteName\.KeyRotation Field
@@ -327,6 +353,58 @@ public static class Timing
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Timing
 ### Fields
+
+<a name='DiGi.Node.UI.Constants.Timing.ActivityWatch'></a>
+
+## Timing\.ActivityWatch Field
+
+How often the local activity is looked at while a heartbeat is held\.
+
+```csharp
+public static readonly TimeSpan ActivityWatch;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.EarlyAnswer'></a>
+
+## Timing\.EarlyAnswer Field
+
+A long poll answered sooner than this, or sooner than half of the hold asked, was not held\.
+
+```csharp
+public static readonly TimeSpan EarlyAnswer;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.EarlyAnswerPause'></a>
+
+## Timing\.EarlyAnswerPause Field
+
+The pause after the first long poll that was not held; a second one in a row waits as long as a plain heartbeat\.
+
+```csharp
+public static readonly TimeSpan EarlyAnswerPause;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.FirstMaxWaitSeconds'></a>
+
+## Timing\.FirstMaxWaitSeconds Field
+
+The long\-poll hold assumed until the server has answered once \(04 §3\.3\)\.
+
+```csharp
+public const int FirstMaxWaitSeconds = 10;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 <a name='DiGi.Node.UI.Constants.Timing.FirstRetry'></a>
 
@@ -483,3 +561,55 @@ public static readonly TimeSpan SessionRenewal;
 
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.SpecificationAge'></a>
+
+## Timing\.SpecificationAge Field
+
+The age from which the machine specification is collected again \(04 §3\.1\)\.
+
+```csharp
+public static readonly TimeSpan SpecificationAge;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.WindowsUpdateAge'></a>
+
+## Timing\.WindowsUpdateAge Field
+
+The age of the last Windows quality update from which the tray warns \(09 §6\.1\)\.
+
+```csharp
+public static readonly TimeSpan WindowsUpdateAge;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.WindowsVersion'></a>
+
+## WindowsVersion Class
+
+The Windows versions DiGi Node runs on \(09 §6\.1\)\.
+
+```csharp
+public static class WindowsVersion
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → WindowsVersion
+### Fields
+
+<a name='DiGi.Node.UI.Constants.WindowsVersion.Windows11Build'></a>
+
+## WindowsVersion\.Windows11Build Field
+
+The first build of Windows 11\.
+
+```csharp
+public const int Windows11Build = 22000;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')

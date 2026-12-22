@@ -142,7 +142,7 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Gets the session token of this machine. A new session is opened 12 minutes after the last one, or at once after <see cref="Invalidate"/>; while the server cannot be reached, the old token is answered as long as it is valid.
+        /// Gets the session token of this machine. A new session is opened 12 minutes after the last one, or at once after <see cref="Invalidate()"/>; while the server cannot be reached, the old token is answered as long as it is valid.
         /// </summary>
         /// <param name="cancellationToken">The token that cancels the request; only a requested cancellation is thrown.</param>
         /// <returns>The token, or null when the machine has no usable session.</returns>
@@ -197,6 +197,21 @@ namespace DiGi.Node.UI.Classes
                 if (state != NodeSessionState.Refused)
                 {
                     nextAttemptAt = null;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Drops the token only when it is the one that was refused, so that a newer token survives the late 401 of an older request.
+        /// </summary>
+        /// <param name="sessionToken">The token the refused request carried.</param>
+        public void Invalidate(string? sessionToken)
+        {
+            lock (@lock)
+            {
+                if (sessionToken is not null && string.Equals(token, sessionToken, StringComparison.Ordinal))
+                {
+                    Invalidate();
                 }
             }
         }

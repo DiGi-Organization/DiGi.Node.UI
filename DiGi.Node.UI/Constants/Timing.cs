@@ -66,5 +66,35 @@ namespace DiGi.Node.UI.Constants
         /// The longest time one request may take, its answer included.
         /// </summary>
         public static readonly TimeSpan Request = TimeSpan.FromSeconds(30);
+
+        /// <summary>
+        /// The long-poll hold assumed until the server has answered once (04 §3.3).
+        /// </summary>
+        public const int FirstMaxWaitSeconds = 10;
+
+        /// <summary>
+        /// How often the local activity is looked at while a heartbeat is held.
+        /// </summary>
+        public static readonly TimeSpan ActivityWatch = TimeSpan.FromSeconds(3);
+
+        /// <summary>
+        /// The age from which the machine specification is collected again (04 §3.1).
+        /// </summary>
+        public static readonly TimeSpan SpecificationAge = TimeSpan.FromMinutes(10);
+
+        /// <summary>
+        /// A long poll answered sooner than this, or sooner than half of the hold asked, was not held.
+        /// </summary>
+        public static readonly TimeSpan EarlyAnswer = TimeSpan.FromSeconds(2);
+
+        /// <summary>
+        /// The pause after the first long poll that was not held; a second one in a row waits as long as a plain heartbeat.
+        /// </summary>
+        public static readonly TimeSpan EarlyAnswerPause = TimeSpan.FromSeconds(1);
+
+        /// <summary>
+        /// The age of the last Windows quality update from which the tray warns (09 §6.1).
+        /// </summary>
+        public static readonly TimeSpan WindowsUpdateAge = TimeSpan.FromDays(60);
     }
 }

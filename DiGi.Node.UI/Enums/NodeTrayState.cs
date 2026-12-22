@@ -33,6 +33,11 @@ namespace DiGi.Node.UI.Enums
         /// <summary>
         /// A downloaded update waits to be installed.
         /// </summary>
-        UpdateAvailable
+        UpdateAvailable,
+
+        /// <summary>
+        /// The Windows build is below the one the server needs for jobs.
+        /// </summary>
+        WindowsTooOld
     }
 }

@@ -1,0 +1,38 @@
+using DiGi.Node.Enums;
+using DiGi.Node.UI.Classes;
+using System.Globalization;
+
+namespace DiGi.Node.UI
+{
+    public static partial class Query
+    {
+        /// <summary>
+        /// Gets the sentence that says in plain words why this machine takes no jobs for the moment. A pause comes first.
+        /// </summary>
+        /// <param name="nodeSettingOptions">The settings in use.</param>
+        /// <param name="nodeBusyReason">The reason the machine is busy, or Undefined when it is not.</param>
+        /// <returns>The sentence, or null when the machine is neither paused nor busy.</returns>
+        public static string? ActivityText(NodeSettingOptions? nodeSettingOptions, NodeBusyReason nodeBusyReason)
+        {
+            if (nodeSettingOptions is null)
+            {
+                return null;
+            }
+
+            if (nodeSettingOptions.Paused)
+            {
+                return "Paused: DiGi Node takes no jobs until you resume it.";
+            }
+
+            return nodeBusyReason switch
+            {
+                NodeBusyReason.OnBattery => "This computer runs on battery, so DiGi Node takes no jobs.",
+                NodeBusyReason.UserActive => "You are using this computer, so DiGi Node waits until it is idle.",
+                NodeBusyReason.LowMemory => string.Format(CultureInfo.CurrentCulture, "Less than {0} GB of memory is free, so DiGi Node takes no jobs.", nodeSettingOptions.MinFreeMemoryGiB),
+                NodeBusyReason.BudgetFull => "The limits of this computer leave no room for a job.",
+                NodeBusyReason.OtherWindowsUser => "Another Windows user on this computer is running a DiGi job. Yours starts when theirs finishes.",
+                _ => null
+            };
+        }
+    }
+}

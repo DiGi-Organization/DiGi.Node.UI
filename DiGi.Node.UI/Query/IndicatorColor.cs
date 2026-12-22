@@ -15,7 +15,7 @@ namespace DiGi.Node.UI
                 Enums.NodeTrayState.Busy => System.Drawing.Color.FromArgb(37, 99, 235),
                 Enums.NodeTrayState.Paused => System.Drawing.Color.FromArgb(107, 114, 128),
                 Enums.NodeTrayState.Disconnected => System.Drawing.Color.FromArgb(220, 38, 38),
-                Enums.NodeTrayState.UpdateAvailable => System.Drawing.Color.FromArgb(217, 119, 6),
+                Enums.NodeTrayState.UpdateAvailable or Enums.NodeTrayState.WindowsTooOld => System.Drawing.Color.FromArgb(217, 119, 6),
                 _ => null
             };
         }

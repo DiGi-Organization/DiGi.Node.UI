@@ -2,6 +2,7 @@ using DiGi.Node.Classes;
 using DiGi.Node.UI.Constants;
 using DiGi.Node.UI.Enums;
 using DiGi.Node.UI.Windows;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -29,11 +30,17 @@ namespace DiGi.Node.UI.Classes
 
         private readonly NodeSession? nodeSession;
 
+        private readonly NodeWebAPIClient? nodeWebAPIClient;
+
         private readonly string? path_Identity;
 
         private readonly string? path_Settings;
 
+        private readonly string? path_State;
+
         private readonly ToolStripMenuItem? toolStripMenuItem_Pause;
+
+        private readonly WindowsNodeMachine? windowsNodeMachine;
 
         private CancellationTokenSource? cancellationTokenSource_Connection;
 
@@ -41,16 +48,25 @@ namespace DiGi.Node.UI.Classes
 
         private bool isPairing;
 
+        // The heartbeat runs beside the connection loop, on the same token.
+        private NodeHeartbeatLoop? nodeHeartbeatLoop;
+
+        private NodeTrayData nodeTrayData = new(false, null);
+
+        private NodeTrayState? nodeTrayState_Indicator;
+
         private bool? startWithWindows_Applied;
 
         private Task? task_Connection;
+
+        private Task? task_Heartbeat;
 
         private Task? task_Pairing;
 
         private Uri? uri_Pairing;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="NodeTrayApplicationContext"/> class: it reads the data folder, builds the tray, applies Start with Windows and, for a paired machine, starts the connection to the server. A second start and a blocked start do none of this.
+        /// Initializes a new instance of the <see cref="NodeTrayApplicationContext"/> class: it reads the data folder, builds the tray, applies Start with Windows and, for a paired machine, starts the connection to the server and the heartbeat. A second start and a blocked start do none of this.
         /// </summary>
         /// <param name="dataDirectory">The data folder that holds the settings and the identity.</param>
         /// <param name="showWindowOnStartup">Whether the window is shown: true for a start by the user, false for a start by Windows.</param>
@@ -73,6 +89,7 @@ namespace DiGi.Node.UI.Classes
 
             path_Settings = Path.Combine(dataDirectory, FileName.Settings);
             path_Identity = Path.Combine(dataDirectory, FileName.Identity);
+            path_State = Path.Combine(dataDirectory, FileName.State);
 
             // A redirect is not an answer of the node web API, and a token must not follow one.
             httpClient = new HttpClient(new HttpClientHandler() { AllowAutoRedirect = false, UseCookies = false })
@@ -81,13 +98,18 @@ namespace DiGi.Node.UI.Classes
             };
 
             CngNodeKeyStore cngNodeKeyStore = new();
-            NodeWebAPIClient nodeWebAPIClient = new(httpClient, typeof(NodeTrayApplicationContext).Assembly.GetName().Version?.ToString(3));
+            nodeWebAPIClient = new NodeWebAPIClient(httpClient, typeof(NodeTrayApplicationContext).Assembly.GetName().Version?.ToString(3));
+            windowsNodeMachine = new WindowsNodeMachine(dataDirectory);
 
             nodeSession = new NodeSession(cngNodeKeyStore, nodeWebAPIClient, path_Identity);
             nodeSession.StateChanged += OnSessionStateChanged;
-            nodePairingFlow = new NodePairingFlow(cngNodeKeyStore, nodeWebAPIClient, path_Identity);
+            nodePairingFlow = new NodePairingFlow(cngNodeKeyStore, nodeWebAPIClient, path_Identity, nodeMachine: windowsNodeMachine);
+
+            nodeTrayData = Create.NodeTrayData(path_State);
 
             mainWindow.SetData(Create.NodeSettingOptions(path_Settings), path_Settings, IsPaired());
+            mainWindow.SetBudgetNoticeClosed(nodeTrayData.IsBudgetNoticeClosed);
+            mainWindow.BudgetNoticeClosed += OnBudgetNoticeClosed;
             mainWindow.NodeSettingOptionsChanged += OnNodeSettingOptionsChanged;
             mainWindow.ConnectRequested += OnConnectRequested;
             mainWindow.PairingCancelRequested += OnPairingCancelRequested;
@@ -96,6 +118,10 @@ namespace DiGi.Node.UI.Classes
             UpdateTray();
             ApplyStartWithWindows();
             StartConnection();
+            ReadSpecification();
+
+            // A static event: Stop takes the handler away again.
+            SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
             static Icon? SmallIcon()
             {
@@ -120,7 +146,7 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Ends the connection and a running pairing and waits a moment for them, so that a cancelled pairing cleans up before the process ends.
+        /// Ends the connection, the heartbeat and a running pairing and waits a moment for them, so that a cancelled pairing cleans up before the process ends.
         /// </summary>
         public void Stop()
         {
@@ -129,12 +155,19 @@ namespace DiGi.Node.UI.Classes
                 return;
             }
 
+            SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+
             cancellationTokenSource.Cancel();
 
             List<Task> tasks = [];
             if (task_Connection is not null)
             {
                 tasks.Add(task_Connection);
+            }
+
+            if (task_Heartbeat is not null)
+            {
+                tasks.Add(task_Heartbeat);
             }
 
             if (task_Pairing is not null)
@@ -206,6 +239,91 @@ namespace DiGi.Node.UI.Classes
         {
             UpdateTray();
             ApplyStartWithWindows();
+
+            // A pause, a limit or a name: the server hears it at once.
+            nodeHeartbeatLoop?.Signal();
+        }
+
+        private void OnBudgetNoticeClosed(object? sender, EventArgs e)
+        {
+            Remember(new NodeTrayData(true, nodeTrayData.ProblemReportAddress));
+        }
+
+        private void OnHeartbeatChanged(object? sender, EventArgs e)
+        {
+            Window?.Dispatcher.BeginInvoke(() =>
+            {
+                MainWindow? mainWindow = Window;
+
+                // News of a loop that was stopped meanwhile is of an earlier pairing.
+                if (mainWindow is null || sender is not NodeHeartbeatLoop nodeHeartbeatLoop_Sender || !ReferenceEquals(nodeHeartbeatLoop_Sender, nodeHeartbeatLoop))
+                {
+                    return;
+                }
+
+                NodeHeartbeatResult? nodeHeartbeatResult = nodeHeartbeatLoop_Sender.NodeHeartbeatResult;
+
+                if (nodeHeartbeatLoop_Sender.NodeSpecification is NodeSpecification nodeSpecification)
+                {
+                    mainWindow.SetSpecification(nodeSpecification);
+                }
+
+                mainWindow.SetHeartbeat(nodeHeartbeatLoop_Sender.IsDelivered, nodeHeartbeatLoop_Sender.IsUpdateRequired, nodeHeartbeatLoop_Sender.MinimumVersion, nodeHeartbeatResult?.MinimumWindowsBuild, nodeHeartbeatLoop_Sender.NodeBusyReason);
+
+                if (nodeHeartbeatResult is not null && nodeHeartbeatResult.ProblemReportAddress != nodeTrayData.ProblemReportAddress)
+                {
+                    Remember(new NodeTrayData(nodeTrayData.IsBudgetNoticeClosed, nodeHeartbeatResult.ProblemReportAddress));
+                }
+
+                UpdateTray();
+            });
+        }
+
+        private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+        {
+            // Raised on a thread of Windows. The battery state can change at any of these; a resume also reads the machine again.
+            if (e.Mode == PowerModes.Suspend)
+            {
+                return;
+            }
+
+            nodeHeartbeatLoop?.Signal(e.Mode == PowerModes.Resume);
+        }
+
+        // Read once at start in the background, for the Windows warning of a machine that is not paired too.
+        private void ReadSpecification()
+        {
+            WindowsNodeMachine? windowsNodeMachine_Temp = windowsNodeMachine;
+            if (windowsNodeMachine_Temp is null)
+            {
+                return;
+            }
+
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    NodeSpecification? nodeSpecification = windowsNodeMachine_Temp.Specification();
+                    if (nodeSpecification is not null)
+                    {
+                        Window?.Dispatcher.BeginInvoke(() => Window?.SetSpecification(nodeSpecification));
+                    }
+                }
+                catch (Exception exception)
+                {
+                    Serilog.Modify.Log(exception, "{Type}: the machine could not be read", nameof(NodeTrayApplicationContext));
+                }
+            }, cancellationTokenSource.Token);
+        }
+
+        private void Remember(NodeTrayData nodeTrayData_New)
+        {
+            nodeTrayData = nodeTrayData_New;
+
+            if (!nodeTrayData.Write(path_State))
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: the state file could not be written", nameof(NodeTrayApplicationContext));
+            }
         }
 
         private static void Open(string address)
@@ -249,7 +367,7 @@ namespace DiGi.Node.UI.Classes
                 // The connection of an earlier pairing must not touch identity.json while the pairing writes it.
                 await StopConnectionAsync();
 
-                string machineName = Query.MachineName(mainWindow.NodeSettingOptions);
+                string machineName = Environment.MachineName;
                 Task<NodePairingFlowResult> task = Task.Run(() => nodePairingFlow.PairAsync(machineName, x => mainWindow.Dispatcher.BeginInvoke(() => ShowPairingCode(x, cancellationToken)), cancellationToken), cancellationToken);
                 task_Pairing = task;
 
@@ -298,6 +416,12 @@ namespace DiGi.Node.UI.Classes
 
         private void OnSessionStateChanged(object? sender, EventArgs e)
         {
+            // A session again: the heartbeat does not have to sit out its backoff.
+            if (nodeSession?.State == NodeSessionState.Connected)
+            {
+                nodeHeartbeatLoop?.Signal();
+            }
+
             Window?.Dispatcher.BeginInvoke(() =>
             {
                 MainWindow? mainWindow = Window;
@@ -331,7 +455,8 @@ namespace DiGi.Node.UI.Classes
 
         private void StartConnection()
         {
-            if (nodeSession is null || task_Connection is not null || cancellationTokenSource.IsCancellationRequested || !IsPaired())
+            MainWindow? mainWindow = Window;
+            if (mainWindow is null || nodeSession is null || nodeWebAPIClient is null || windowsNodeMachine is null || task_Connection is not null || cancellationTokenSource.IsCancellationRequested || !IsPaired())
             {
                 return;
             }
@@ -341,6 +466,12 @@ namespace DiGi.Node.UI.Classes
             NodeConnectionLoop nodeConnectionLoop = new(nodeSession);
 
             task_Connection = Task.Run(() => nodeConnectionLoop.RunAsync(cancellationToken), cancellationToken);
+
+            NodeHeartbeatLoop nodeHeartbeatLoop_New = new(windowsNodeMachine, nodeSession, nodeWebAPIClient, () => mainWindow.NodeSettingOptions);
+            nodeHeartbeatLoop_New.HeartbeatChanged += OnHeartbeatChanged;
+            nodeHeartbeatLoop = nodeHeartbeatLoop_New;
+
+            task_Heartbeat = Task.Run(() => nodeHeartbeatLoop_New.RunAsync(cancellationToken), cancellationToken);
         }
 
         private async Task StopConnectionAsync()
@@ -352,10 +483,13 @@ namespace DiGi.Node.UI.Classes
                 return;
             }
 
+            Task? task_Temp = task_Heartbeat;
+            nodeHeartbeatLoop = null;
+
             cancellationTokenSource_Temp.Cancel();
             try
             {
-                await task;
+                await Task.WhenAll(task, task_Temp ?? Task.CompletedTask);
             }
             catch (OperationCanceledException) when (cancellationTokenSource_Temp.IsCancellationRequested)
             {
@@ -364,6 +498,7 @@ namespace DiGi.Node.UI.Classes
             cancellationTokenSource_Temp.Dispose();
             cancellationTokenSource_Connection = null;
             task_Connection = null;
+            task_Heartbeat = null;
         }
 
         private void TogglePause()
@@ -389,10 +524,17 @@ namespace DiGi.Node.UI.Classes
             }
 
             NodeTrayState nodeTrayState = mainWindow.TrayState;
-            Color? color = Query.IndicatorColor(nodeTrayState);
 
-            SetIndicator(color, TimeSpan.Zero);
-            SetIndicatorVisible(color is not null);
+            // Drawn only when it changes: the heartbeat asks every few seconds and each drawing makes new icons.
+            if (nodeTrayState != nodeTrayState_Indicator)
+            {
+                nodeTrayState_Indicator = nodeTrayState;
+
+                Color? color = Query.IndicatorColor(nodeTrayState);
+                SetIndicator(color, TimeSpan.Zero);
+                SetIndicatorVisible(color is not null);
+            }
+
             TooltipText = GetHoverText() ?? string.Empty;
 
             if (toolStripMenuItem_Pause is not null)

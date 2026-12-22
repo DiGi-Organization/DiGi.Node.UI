@@ -156,3 +156,115 @@ The name of the key\.
 #### Returns
 [INodeKey](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKey 'DiGi\.Node\.UI\.Interfaces\.INodeKey')  
 The key, or null when there is none of this name or it cannot be opened\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeMachine'></a>
+
+## INodeMachine Interface
+
+What the tray reads about the computer it runs on\. A value Windows does not give is null\.
+
+```csharp
+public interface INodeMachine
+```
+
+Derived  
+↳ [WindowsNodeMachine](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeMachine 'DiGi\.Node\.UI\.Classes\.WindowsNodeMachine')
+### Methods
+
+<a name='DiGi.Node.UI.Interfaces.INodeMachine.AvailableMemoryMiB()'></a>
+
+## INodeMachine\.AvailableMemoryMiB\(\) Method
+
+Gets the physical memory that is free now\.
+
+```csharp
+System.Nullable<int> AvailableMemoryMiB();
+```
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The memory in MiB, or null when Windows does not say\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeMachine.CpuPercent()'></a>
+
+## INodeMachine\.CpuPercent\(\) Method
+
+Gets the processor use of the whole machine, all programs together, averaged over at least 5 seconds since the last value\.
+
+```csharp
+System.Nullable<int> CpuPercent();
+```
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The use from 0 to 100, or null when it cannot be read\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeMachine.IdleTime()'></a>
+
+## INodeMachine\.IdleTime\(\) Method
+
+Gets the time since the last keyboard or mouse input of the user\.
+
+```csharp
+System.Nullable<System.TimeSpan> IdleTime();
+```
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The time, or null when Windows does not say\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeMachine.IsOnBattery()'></a>
+
+## INodeMachine\.IsOnBattery\(\) Method
+
+Gets whether the computer runs on battery\.
+
+```csharp
+System.Nullable<bool> IsOnBattery();
+```
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+true on battery, false on mains power and for a computer without a battery, or null when Windows does not say\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeMachine.OsBuild()'></a>
+
+## INodeMachine\.OsBuild\(\) Method
+
+Gets the build number of Windows\.
+
+```csharp
+System.Nullable<int> OsBuild();
+```
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The build, or null when it cannot be read\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeMachine.OsUpdatedAt()'></a>
+
+## INodeMachine\.OsUpdatedAt\(\) Method
+
+Gets the day of the last Windows quality update\.
+
+```csharp
+System.Nullable<System.DateTimeOffset> OsUpdatedAt();
+```
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The time of the installation, or null when it cannot be read\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeMachine.Specification()'></a>
+
+## INodeMachine\.Specification\(\) Method
+
+Gets the description of the computer\. It reads the hardware, so it can take a second\.
+
+```csharp
+DiGi.Node.Classes.NodeSpecification? Specification();
+```
+
+#### Returns
+[DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')  
+The description, or null when nothing can be read\.

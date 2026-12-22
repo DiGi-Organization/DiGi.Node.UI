@@ -52,7 +52,23 @@ namespace DiGi.Node.UI.Classes
         /// <returns>The answer.</returns>
         public Task<NodeWebAPIResult<NodeIdResult>> ConfirmKeyRotationAsync(string? sessionToken, CancellationToken cancellationToken = default)
         {
-            return SendAsync(RouteName.KeyRotationConfirm, "{}", sessionToken, x => new NodeIdResult(x), cancellationToken);
+            return SendAsync(RouteName.KeyRotationConfirm, "{}", sessionToken, x => new NodeIdResult(x), TimeSpan.Zero, cancellationToken);
+        }
+
+        /// <summary>
+        /// Reports the state of the machine (<c>node/heartbeat?wait=</c>). The server may hold the answer up to the asked seconds, so the time limit of the request is that much longer.
+        /// </summary>
+        /// <param name="nodeHeartbeatRequest">What the machine reports.</param>
+        /// <param name="sessionToken">The token of the session.</param>
+        /// <param name="waitSeconds">The longest time the server may hold the answer, in seconds; 0 asks for an answer at once.</param>
+        /// <param name="cancellationToken">The token that cancels the request.</param>
+        /// <returns>The answer.</returns>
+        public Task<NodeWebAPIResult<NodeHeartbeatResult>> HeartbeatAsync(NodeHeartbeatRequest? nodeHeartbeatRequest, string? sessionToken, int waitSeconds = 0, CancellationToken cancellationToken = default)
+        {
+            int wait = Math.Max(0, waitSeconds);
+            string route = string.Format(CultureInfo.InvariantCulture, "{0}?wait={1}", RouteName.Heartbeat, wait);
+
+            return SendAsync(route, Body(nodeHeartbeatRequest), sessionToken, x => new NodeHeartbeatResult(x), TimeSpan.FromSeconds(wait), cancellationToken);
         }
 
         /// <summary>
@@ -63,7 +79,7 @@ namespace DiGi.Node.UI.Classes
         /// <returns>The answer.</returns>
         public Task<NodeWebAPIResult<NodeIdResult>> PairingTokenAsync(NodePairingTokenRequest? nodePairingTokenRequest, CancellationToken cancellationToken = default)
         {
-            return SendAsync(RouteName.PairingToken, Body(nodePairingTokenRequest), null, x => new NodeIdResult(x), cancellationToken);
+            return SendAsync(RouteName.PairingToken, Body(nodePairingTokenRequest), null, x => new NodeIdResult(x), TimeSpan.Zero, cancellationToken);
         }
 
         /// <summary>
@@ -75,7 +91,7 @@ namespace DiGi.Node.UI.Classes
         /// <returns>The answer.</returns>
         public Task<NodeWebAPIResult<NodeIdResult>> RotateKeyAsync(NodeKeyRotateRequest? nodeKeyRotateRequest, string? sessionToken, CancellationToken cancellationToken = default)
         {
-            return SendAsync(RouteName.KeyRotation, Body(nodeKeyRotateRequest), sessionToken, x => new NodeIdResult(x), cancellationToken);
+            return SendAsync(RouteName.KeyRotation, Body(nodeKeyRotateRequest), sessionToken, x => new NodeIdResult(x), TimeSpan.Zero, cancellationToken);
         }
 
         /// <summary>
@@ -86,7 +102,7 @@ namespace DiGi.Node.UI.Classes
         /// <returns>The answer.</returns>
         public Task<NodeWebAPIResult<NodeSessionResult>> SessionAsync(NodeSessionRequest? nodeSessionRequest, CancellationToken cancellationToken = default)
         {
-            return SendAsync(RouteName.Session, Body(nodeSessionRequest), null, x => new NodeSessionResult(x), cancellationToken);
+            return SendAsync(RouteName.Session, Body(nodeSessionRequest), null, x => new NodeSessionResult(x), TimeSpan.Zero, cancellationToken);
         }
 
         /// <summary>
@@ -97,7 +113,7 @@ namespace DiGi.Node.UI.Classes
         /// <returns>The answer.</returns>
         public Task<NodeWebAPIResult<NodeSessionChallengeResult>> SessionChallengeAsync(NodeSessionChallengeRequest? nodeSessionChallengeRequest, CancellationToken cancellationToken = default)
         {
-            return SendAsync(RouteName.SessionChallenge, Body(nodeSessionChallengeRequest), null, x => new NodeSessionChallengeResult(x), cancellationToken);
+            return SendAsync(RouteName.SessionChallenge, Body(nodeSessionChallengeRequest), null, x => new NodeSessionChallengeResult(x), TimeSpan.Zero, cancellationToken);
         }
 
         /// <summary>
@@ -108,7 +124,7 @@ namespace DiGi.Node.UI.Classes
         /// <returns>The answer.</returns>
         public Task<NodeWebAPIResult<NodePairingResult>> StartPairingAsync(NodePairingRequest? nodePairingRequest, CancellationToken cancellationToken = default)
         {
-            return SendAsync(RouteName.Pairing, Body(nodePairingRequest), null, x => new NodePairingResult(x), cancellationToken);
+            return SendAsync(RouteName.Pairing, Body(nodePairingRequest), null, x => new NodePairingResult(x), TimeSpan.Zero, cancellationToken);
         }
 
         private static string Body(ISerializableObject? serializableObject)
@@ -179,14 +195,14 @@ namespace DiGi.Node.UI.Classes
             return new NodeWebAPIResult<T>(statusCode, value, code, message, retryAfter, minimumVersion);
         }
 
-        private async Task<NodeWebAPIResult<T>> SendAsync<T>(string route, string body, string? sessionToken, Func<JsonObject, T> func, CancellationToken cancellationToken)
+        private async Task<NodeWebAPIResult<T>> SendAsync<T>(string route, string body, string? sessionToken, Func<JsonObject, T> func, TimeSpan hold, CancellationToken cancellationToken)
             where T : class
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             // The timeout of the client ends with the headers; this one covers the body too.
             using CancellationTokenSource cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            cancellationTokenSource.CancelAfter(timeout ?? Timing.Request);
+            cancellationTokenSource.CancelAfter((timeout ?? Timing.Request) + hold);
 
             try
             {
