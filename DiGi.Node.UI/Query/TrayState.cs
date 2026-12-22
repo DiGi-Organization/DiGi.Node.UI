@@ -17,5 +17,27 @@ namespace DiGi.Node.UI
 
             return paired ? Enums.NodeTrayState.Disconnected : Enums.NodeTrayState.NotPaired;
         }
+
+        /// <summary>
+        /// Gets the state of this machine from the state of its connection. A pause comes first. A connected machine shows as available; a refused one and an offline one as disconnected; a required update as an update.
+        /// </summary>
+        /// <param name="nodeSessionState">The state of the connection.</param>
+        /// <param name="paused">Whether the user paused the machine.</param>
+        /// <returns>The state to show.</returns>
+        public static Enums.NodeTrayState TrayState(Enums.NodeSessionState nodeSessionState, bool paused)
+        {
+            if (paused)
+            {
+                return Enums.NodeTrayState.Paused;
+            }
+
+            return nodeSessionState switch
+            {
+                Enums.NodeSessionState.Connected => Enums.NodeTrayState.Available,
+                Enums.NodeSessionState.UpdateRequired => Enums.NodeTrayState.UpdateAvailable,
+                Enums.NodeSessionState.Offline or Enums.NodeSessionState.Refused => Enums.NodeTrayState.Disconnected,
+                _ => Enums.NodeTrayState.NotPaired
+            };
+        }
     }
 }

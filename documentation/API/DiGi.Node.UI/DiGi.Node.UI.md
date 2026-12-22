@@ -36,6 +36,23 @@ Application Entry Point\.
 public static void Main();
 ```
 
+<a name='DiGi.Node.UI.App.OnExit(System.Windows.ExitEventArgs)'></a>
+
+## App\.OnExit\(ExitEventArgs\) Method
+
+Ends the work of the tray before the process ends\.
+
+```csharp
+protected override void OnExit(System.Windows.ExitEventArgs e);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.App.OnExit(System.Windows.ExitEventArgs).e'></a>
+
+`e` [System\.Windows\.ExitEventArgs](https://learn.microsoft.com/en-us/dotnet/api/system.windows.exiteventargs 'System\.Windows\.ExitEventArgs')
+
+The arguments of the exit\.
+
 <a name='DiGi.Node.UI.App.OnStartup(System.Windows.StartupEventArgs)'></a>
 
 ## App\.OnStartup\(StartupEventArgs\) Method
@@ -357,6 +374,33 @@ The state of this machine as the tray icon shows it\.
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The tooltip text, never longer than 127 characters; the name is shortened with a single ellipsis when needed\.
 
+<a name='DiGi.Node.UI.Query.HoverText(string,string)'></a>
+
+## Query\.HoverText\(string, string\) Method
+
+Gets the tooltip of the tray icon from a state text that is already chosen, shortened to the Windows limit of 127 characters\.
+
+```csharp
+public static string HoverText(string? name, string stateText);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.HoverText(string,string).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name shown before the state; when it is null or white space it is omitted\.
+
+<a name='DiGi.Node.UI.Query.HoverText(string,string).stateText'></a>
+
+`stateText` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The text of the state\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The tooltip text, never longer than 127 characters unless the state text alone is; the name is shortened with a single ellipsis when needed\.
+
 <a name='DiGi.Node.UI.Query.IndicatorColor(DiGi.Node.UI.Enums.NodeTrayState)'></a>
 
 ## Query\.IndicatorColor\(NodeTrayState\) Method
@@ -420,6 +464,33 @@ The settings, or null for the Windows computer name\.
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The name of the machine\.
 
+<a name='DiGi.Node.UI.Query.NextNodeKeyName(string,System.Guid)'></a>
+
+## Query\.NextNodeKeyName\(string, Guid\) Method
+
+Gets the name of the key that takes the place of another one: `DiGi.Node-<nodeId>-<n>`, with the number of the current name raised by one\.
+
+```csharp
+public static string NextNodeKeyName(string? keyName, System.Guid nodeId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.NextNodeKeyName(string,System.Guid).keyName'></a>
+
+`keyName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the current key; a name without a number counts as number 1\.
+
+<a name='DiGi.Node.UI.Query.NextNodeKeyName(string,System.Guid).nodeId'></a>
+
+`nodeId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The id of the machine\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The name of the next key\.
+
 <a name='DiGi.Node.UI.Query.NodeSettingErrors(DiGi.Node.UI.Classes.NodeSettingOptions)'></a>
 
 ## Query\.NodeSettingErrors\(NodeSettingOptions\) Method
@@ -443,6 +514,66 @@ The settings to check, or null\.
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The English sentences of the broken rules, empty when the settings are valid, or null when [nodeSettingOptions](DiGi.Node.UI.md#DiGi.Node.UI.Query.NodeSettingErrors(DiGi.Node.UI.Classes.NodeSettingOptions).nodeSettingOptions 'DiGi\.Node\.UI\.Query\.NodeSettingErrors\(DiGi\.Node\.UI\.Classes\.NodeSettingOptions\)\.nodeSettingOptions') is null\.
 
+<a name='DiGi.Node.UI.Query.PairingUri(string,string)'></a>
+
+## Query\.PairingUri\(string, string\) Method
+
+Builds the address the browser opens to approve a pairing: the verification address of the server with the user code in the query\. A verification address without a path gets the pairing page of the web application\.
+
+```csharp
+public static System.Uri? PairingUri(string? verificationUri, string? userCode);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.PairingUri(string,string).verificationUri'></a>
+
+`verificationUri` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The verification address the server answered; only an absolute https address of the DiGi web application \(its host and default port\) without user information passes, because the browser is started through the shell\.
+
+<a name='DiGi.Node.UI.Query.PairingUri(string,string).userCode'></a>
+
+`userCode` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The code the user approves\.
+
+#### Returns
+[System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')  
+The address to open, or null when an argument is missing or the address does not pass\.
+
+<a name='DiGi.Node.UI.Query.RetryDelay(int,System.TimeSpan,System.TimeSpan)'></a>
+
+## Query\.RetryDelay\(int, TimeSpan, TimeSpan\) Method
+
+Gets the pause before the next try: the first pause doubled with every failure in a row, never longer than the longest\.
+
+```csharp
+public static System.TimeSpan RetryDelay(int failures, System.TimeSpan first, System.TimeSpan longest);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.RetryDelay(int,System.TimeSpan,System.TimeSpan).failures'></a>
+
+`failures` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of failures in a row; 1 or less gives the first pause\.
+
+<a name='DiGi.Node.UI.Query.RetryDelay(int,System.TimeSpan,System.TimeSpan).first'></a>
+
+`first` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+The pause after the first failure\.
+
+<a name='DiGi.Node.UI.Query.RetryDelay(int,System.TimeSpan,System.TimeSpan).longest'></a>
+
+`longest` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+The longest pause\.
+
+#### Returns
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')  
+The pause\.
+
 <a name='DiGi.Node.UI.Query.RunCommand(string)'></a>
 
 ## Query\.RunCommand\(string\) Method
@@ -463,6 +594,27 @@ The full path of the executable\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The command, or null when [path](DiGi.Node.UI.md#DiGi.Node.UI.Query.RunCommand(string).path 'DiGi\.Node\.UI\.Query\.RunCommand\(string\)\.path') is null or white space\.
+
+<a name='DiGi.Node.UI.Query.StateText(DiGi.Node.UI.Enums.NodeSessionState)'></a>
+
+## Query\.StateText\(NodeSessionState\) Method
+
+Gets the English text of a state of the connection\.
+
+```csharp
+public static string StateText(DiGi.Node.UI.Enums.NodeSessionState nodeSessionState);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.StateText(DiGi.Node.UI.Enums.NodeSessionState).nodeSessionState'></a>
+
+`nodeSessionState` [NodeSessionState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState 'DiGi\.Node\.UI\.Enums\.NodeSessionState')
+
+The state of the connection\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text of the state\.
 
 <a name='DiGi.Node.UI.Query.StateText(DiGi.Node.UI.Enums.NodeTrayState)'></a>
 
@@ -503,6 +655,33 @@ public static DiGi.Node.UI.Enums.NodeTrayState TrayState(bool paired, bool pause
 Whether the machine is connected to a DiGi account\.
 
 <a name='DiGi.Node.UI.Query.TrayState(bool,bool).paused'></a>
+
+`paused` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the user paused the machine\.
+
+#### Returns
+[NodeTrayState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeTrayState 'DiGi\.Node\.UI\.Enums\.NodeTrayState')  
+The state to show\.
+
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool)'></a>
+
+## Query\.TrayState\(NodeSessionState, bool\) Method
+
+Gets the state of this machine from the state of its connection\. A pause comes first\. A connected machine shows as available; a refused one and an offline one as disconnected; a required update as an update\.
+
+```csharp
+public static DiGi.Node.UI.Enums.NodeTrayState TrayState(DiGi.Node.UI.Enums.NodeSessionState nodeSessionState, bool paused);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool).nodeSessionState'></a>
+
+`nodeSessionState` [NodeSessionState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState 'DiGi\.Node\.UI\.Enums\.NodeSessionState')
+
+The state of the connection\.
+
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool).paused'></a>
 
 `paused` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 

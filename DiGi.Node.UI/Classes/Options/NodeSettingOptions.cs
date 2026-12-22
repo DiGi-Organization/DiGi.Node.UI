@@ -200,4 +200,4 @@ namespace DiGi.Node.UI.Classes
         [JsonInclude, JsonPropertyName(nameof(LogDays))]
         public int LogDays { get; set; } = 14;
     }
-}
+}

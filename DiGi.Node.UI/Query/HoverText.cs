@@ -10,9 +10,18 @@ namespace DiGi.Node.UI
         /// <returns>The tooltip text, never longer than 127 characters; the name is shortened with a single ellipsis when needed.</returns>
         public static string HoverText(string? name, Enums.NodeTrayState nodeTrayState)
         {
-            const int maxLength = 127;
+            return HoverText(name, StateText(nodeTrayState));
+        }
 
-            string stateText = StateText(nodeTrayState);
+        /// <summary>
+        /// Gets the tooltip of the tray icon from a state text that is already chosen, shortened to the Windows limit of 127 characters.
+        /// </summary>
+        /// <param name="name">The name shown before the state; when it is null or white space it is omitted.</param>
+        /// <param name="stateText">The text of the state.</param>
+        /// <returns>The tooltip text, never longer than 127 characters unless the state text alone is; the name is shortened with a single ellipsis when needed.</returns>
+        public static string HoverText(string? name, string stateText)
+        {
+            const int maxLength = 127;
 
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -41,4 +50,4 @@ namespace DiGi.Node.UI
             return string.Concat(name.AsSpan(0, nameLength), "\u2026", suffix);
         }
     }
-}
+}

@@ -3,6 +3,286 @@
 ## DiGi\.Node\.UI\.Classes Namespace
 ### Classes
 
+<a name='DiGi.Node.UI.Classes.CngNodeKey'></a>
+
+## CngNodeKey Class
+
+A persisted ECDSA P\-256 key of the Windows key storage \(CNG\), used as a node key\.
+
+```csharp
+public sealed class CngNodeKey : DiGi.Node.UI.Interfaces.INodeKey, System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CngNodeKey
+
+Implements [INodeKey](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKey 'DiGi\.Node\.UI\.Interfaces\.INodeKey'), [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.CngNodeKey.CngNodeKey(System.Security.Cryptography.CngKey,string,DiGi.Node.Enums.NodeKeyKind,string)'></a>
+
+## CngNodeKey\(CngKey, string, NodeKeyKind, string\) Constructor
+
+Initializes a new instance of the [CngNodeKey](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.CngNodeKey 'DiGi\.Node\.UI\.Classes\.CngNodeKey') class\. The instance owns the handle of the key and disposes it\.
+
+```csharp
+public CngNodeKey(System.Security.Cryptography.CngKey cngKey, string name, DiGi.Node.Enums.NodeKeyKind keyKind, string publicKey);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.CngNodeKey.CngNodeKey(System.Security.Cryptography.CngKey,string,DiGi.Node.Enums.NodeKeyKind,string).cngKey'></a>
+
+`cngKey` [System\.Security\.Cryptography\.CngKey](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.cngkey 'System\.Security\.Cryptography\.CngKey')
+
+The open key\.
+
+<a name='DiGi.Node.UI.Classes.CngNodeKey.CngNodeKey(System.Security.Cryptography.CngKey,string,DiGi.Node.Enums.NodeKeyKind,string).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the key in the Windows key storage\.
+
+<a name='DiGi.Node.UI.Classes.CngNodeKey.CngNodeKey(System.Security.Cryptography.CngKey,string,DiGi.Node.Enums.NodeKeyKind,string).keyKind'></a>
+
+`keyKind` [DiGi\.Node\.Enums\.NodeKeyKind](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodekeykind 'DiGi\.Node\.Enums\.NodeKeyKind')
+
+Where the key is kept\.
+
+<a name='DiGi.Node.UI.Classes.CngNodeKey.CngNodeKey(System.Security.Cryptography.CngKey,string,DiGi.Node.Enums.NodeKeyKind,string).publicKey'></a>
+
+`publicKey` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The public key as a Base64 SubjectPublicKeyInfo\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.CngNodeKey.KeyKind'></a>
+
+## CngNodeKey\.KeyKind Property
+
+Gets where the key is kept\.
+
+```csharp
+public DiGi.Node.Enums.NodeKeyKind KeyKind { get; }
+```
+
+Implements [KeyKind](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKey.KeyKind 'DiGi\.Node\.UI\.Interfaces\.INodeKey\.KeyKind')
+
+#### Property Value
+[DiGi\.Node\.Enums\.NodeKeyKind](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodekeykind 'DiGi\.Node\.Enums\.NodeKeyKind')
+
+<a name='DiGi.Node.UI.Classes.CngNodeKey.Name'></a>
+
+## CngNodeKey\.Name Property
+
+Gets the name of the key in the Windows key storage\.
+
+```csharp
+public string Name { get; }
+```
+
+Implements [Name](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKey.Name 'DiGi\.Node\.UI\.Interfaces\.INodeKey\.Name')
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.CngNodeKey.PublicKey'></a>
+
+## CngNodeKey\.PublicKey Property
+
+Gets the public key as a Base64 SubjectPublicKeyInfo, the form the server reads\.
+
+```csharp
+public string PublicKey { get; }
+```
+
+Implements [PublicKey](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKey.PublicKey 'DiGi\.Node\.UI\.Interfaces\.INodeKey\.PublicKey')
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.CngNodeKey.Dispose()'></a>
+
+## CngNodeKey\.Dispose\(\) Method
+
+Releases the handle of the key\. The key stays in the Windows key storage\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.CngNodeKey.Sign(byte[])'></a>
+
+## CngNodeKey\.Sign\(byte\[\]\) Method
+
+Signs the bytes with ECDSA P\-256 and SHA\-256 in the IEEE P1363 encoding \(64 bytes\)\.
+
+```csharp
+public byte[]? Sign(byte[]? bytes);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.CngNodeKey.Sign(byte[]).bytes'></a>
+
+`bytes` [System\.Byte](https://learn.microsoft.com/en-us/dotnet/api/system.byte 'System\.Byte')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+The bytes to sign\.
+
+Implements [Sign\(byte\[\]\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKey.Sign(byte[]) 'DiGi\.Node\.UI\.Interfaces\.INodeKey\.Sign\(byte\[\]\)')
+
+#### Returns
+[System\.Byte](https://learn.microsoft.com/en-us/dotnet/api/system.byte 'System\.Byte')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')  
+The signature, or null when the bytes are null or Windows refuses to sign\.
+
+<a name='DiGi.Node.UI.Classes.CngNodeKeyStore'></a>
+
+## CngNodeKeyStore Class
+
+The node keys of the current Windows user in the Windows key storage \(CNG\): created with export disabled, in the TPM \(`Microsoft Platform Crypto Provider`\) when it works, else in the software key storage\.
+
+```csharp
+public class CngNodeKeyStore : DiGi.Node.UI.Interfaces.INodeKeyStore
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CngNodeKeyStore
+
+Implements [INodeKeyStore](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKeyStore 'DiGi\.Node\.UI\.Interfaces\.INodeKeyStore')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.CngNodeKeyStore.Create(string)'></a>
+
+## CngNodeKeyStore\.Create\(string\) Method
+
+Creates a new ECDSA P\-256 key with export disabled, in the TPM when it can create one and sign with it, else in the software key storage\.
+
+```csharp
+public DiGi.Node.UI.Interfaces.INodeKey? Create(string? name);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.CngNodeKeyStore.Create(string).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the key; a key of this name must not exist yet\.
+
+Implements [Create\(string\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKeyStore.Create(string) 'DiGi\.Node\.UI\.Interfaces\.INodeKeyStore\.Create\(string\)')
+
+#### Returns
+[INodeKey](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKey 'DiGi\.Node\.UI\.Interfaces\.INodeKey')  
+The key, or null when the name is empty or taken, or Windows could not create it\.
+
+<a name='DiGi.Node.UI.Classes.CngNodeKeyStore.Delete(string)'></a>
+
+## CngNodeKeyStore\.Delete\(string\) Method
+
+Deletes a key from whichever storage holds it\.
+
+```csharp
+public bool Delete(string? name);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.CngNodeKeyStore.Delete(string).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the key\.
+
+Implements [Delete\(string\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKeyStore.Delete(string) 'DiGi\.Node\.UI\.Interfaces\.INodeKeyStore\.Delete\(string\)')
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when no key of this name is left\.
+
+<a name='DiGi.Node.UI.Classes.CngNodeKeyStore.Open(string)'></a>
+
+## CngNodeKeyStore\.Open\(string\) Method
+
+Opens an existing key\.
+
+```csharp
+public DiGi.Node.UI.Interfaces.INodeKey? Open(string? name);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.CngNodeKeyStore.Open(string).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the key\.
+
+Implements [Open\(string\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKeyStore.Open(string) 'DiGi\.Node\.UI\.Interfaces\.INodeKeyStore\.Open\(string\)')
+
+#### Returns
+[INodeKey](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKey 'DiGi\.Node\.UI\.Interfaces\.INodeKey')  
+The key, or null when there is none of this name or it cannot be opened\.
+
+<a name='DiGi.Node.UI.Classes.NodeConnectionLoop'></a>
+
+## NodeConnectionLoop Class
+
+The background loop of a paired machine \(08 §6\): about once a minute it keeps the session and rotates the key when due\.
+
+```csharp
+public class NodeConnectionLoop
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeConnectionLoop
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeConnectionLoop.NodeConnectionLoop(DiGi.Node.UI.Classes.NodeSession,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+
+## NodeConnectionLoop\(NodeSession, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+
+Initializes a new instance of the [NodeConnectionLoop](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeConnectionLoop 'DiGi\.Node\.UI\.Classes\.NodeConnectionLoop') class\.
+
+```csharp
+public NodeConnectionLoop(DiGi.Node.UI.Classes.NodeSession nodeSession, System.TimeProvider? timeProvider=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeConnectionLoop.NodeConnectionLoop(DiGi.Node.UI.Classes.NodeSession,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeSession'></a>
+
+`nodeSession` [NodeSession](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession 'DiGi\.Node\.UI\.Classes\.NodeSession')
+
+The session to keep\.
+
+<a name='DiGi.Node.UI.Classes.NodeConnectionLoop.NodeConnectionLoop(DiGi.Node.UI.Classes.NodeSession,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock, or null for the system clock\.
+
+<a name='DiGi.Node.UI.Classes.NodeConnectionLoop.NodeConnectionLoop(DiGi.Node.UI.Classes.NodeSession,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+How to wait between two rounds, or null to wait on the clock\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeConnectionLoop.RunAsync(System.Threading.CancellationToken)'></a>
+
+## NodeConnectionLoop\.RunAsync\(CancellationToken\) Method
+
+Runs until cancelled\. A failure of one round is logged and the next round follows\.
+
+```csharp
+public System.Threading.Tasks.Task RunAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeConnectionLoop.RunAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that ends the loop\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends only with the cancellation\.
+
 <a name='DiGi.Node.UI.Classes.NodeIdentity'></a>
 
 ## NodeIdentity Class
@@ -35,40 +315,46 @@ public NodeIdentity(DiGi.Node.UI.Classes.NodeIdentity? nodeIdentity);
 
 The instance to copy, or null for an empty instance\.
 
-<a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Nullable_System.Guid_,string,DiGi.Node.Enums.NodeKeyKind,string)'></a>
+<a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Nullable_System.Guid_,string,DiGi.Node.Enums.NodeKeyKind,string,System.Nullable_System.DateTimeOffset_)'></a>
 
-## NodeIdentity\(Nullable\<Guid\>, string, NodeKeyKind, string\) Constructor
+## NodeIdentity\(Nullable\<Guid\>, string, NodeKeyKind, string, Nullable\<DateTimeOffset\>\) Constructor
 
 Initializes a new instance of the [NodeIdentity](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeIdentity 'DiGi\.Node\.UI\.Classes\.NodeIdentity') class\.
 
 ```csharp
-public NodeIdentity(System.Nullable<System.Guid> nodeId, string? keyName, DiGi.Node.Enums.NodeKeyKind keyKind, string? pendingKeyName);
+public NodeIdentity(System.Nullable<System.Guid> nodeId, string? keyName, DiGi.Node.Enums.NodeKeyKind keyKind, string? pendingKeyName, System.Nullable<System.DateTimeOffset> keyCreatedAt);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Nullable_System.Guid_,string,DiGi.Node.Enums.NodeKeyKind,string).nodeId'></a>
+<a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Nullable_System.Guid_,string,DiGi.Node.Enums.NodeKeyKind,string,System.Nullable_System.DateTimeOffset_).nodeId'></a>
 
 `nodeId` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The id the server gave this machine, or null until pairing is approved\.
 
-<a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Nullable_System.Guid_,string,DiGi.Node.Enums.NodeKeyKind,string).keyName'></a>
+<a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Nullable_System.Guid_,string,DiGi.Node.Enums.NodeKeyKind,string,System.Nullable_System.DateTimeOffset_).keyName'></a>
 
 `keyName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The name of the node key in the Windows key storage, or null when no key exists yet\.
 
-<a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Nullable_System.Guid_,string,DiGi.Node.Enums.NodeKeyKind,string).keyKind'></a>
+<a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Nullable_System.Guid_,string,DiGi.Node.Enums.NodeKeyKind,string,System.Nullable_System.DateTimeOffset_).keyKind'></a>
 
 `keyKind` [DiGi\.Node\.Enums\.NodeKeyKind](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodekeykind 'DiGi\.Node\.Enums\.NodeKeyKind')
 
 Where the node key is kept\.
 
-<a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Nullable_System.Guid_,string,DiGi.Node.Enums.NodeKeyKind,string).pendingKeyName'></a>
+<a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Nullable_System.Guid_,string,DiGi.Node.Enums.NodeKeyKind,string,System.Nullable_System.DateTimeOffset_).pendingKeyName'></a>
 
 `pendingKeyName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The name of the new key while a key rotation is not yet confirmed, or null when no rotation is running\.
+
+<a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Nullable_System.Guid_,string,DiGi.Node.Enums.NodeKeyKind,string,System.Nullable_System.DateTimeOffset_).keyCreatedAt'></a>
+
+`keyCreatedAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+When the current node key was created, used to rotate it in time, or null when unknown\.
 
 <a name='DiGi.Node.UI.Classes.NodeIdentity.NodeIdentity(System.Text.Json.Nodes.JsonObject)'></a>
 
@@ -87,6 +373,19 @@ public NodeIdentity(System.Text.Json.Nodes.JsonObject? jsonObject);
 
 The JSON object to read\.
 ### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeIdentity.KeyCreatedAt'></a>
+
+## NodeIdentity\.KeyCreatedAt Property
+
+Gets when the current node key was created, used to rotate it in time, or null when unknown\.
+
+```csharp
+public System.Nullable<System.DateTimeOffset> KeyCreatedAt { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 <a name='DiGi.Node.UI.Classes.NodeIdentity.KeyKind'></a>
 
@@ -139,6 +438,373 @@ public string? PendingKeyName { get; }
 
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow'></a>
+
+## NodePairingFlow Class
+
+The pairing of this machine with a DiGi account \(04 §2\): it creates the node key, names it in identity\.json, asks for a code and polls until the user approved it\. A pairing that fails or is cancelled deletes the key it created and restores the earlier identity\.
+
+```csharp
+public class NodePairingFlow
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodePairingFlow
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+
+## NodePairingFlow\(INodeKeyStore, NodeWebAPIClient, string, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+
+Initializes a new instance of the [NodePairingFlow](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePairingFlow 'DiGi\.Node\.UI\.Classes\.NodePairingFlow') class\.
+
+```csharp
+public NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore nodeKeyStore, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient, string identityPath, System.TimeProvider? timeProvider=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeKeyStore'></a>
+
+`nodeKeyStore` [INodeKeyStore](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKeyStore 'DiGi\.Node\.UI\.Interfaces\.INodeKeyStore')
+
+The place of the node keys\.
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeWebAPIClient'></a>
+
+`nodeWebAPIClient` [NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')
+
+The calls to the server\.
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).identityPath'></a>
+
+`identityPath` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The path of identity\.json\.
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock, or null for the system clock\.
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.NodePairingFlow(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+How to wait between two polls, or null to wait on the clock\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.PairAsync(string,System.Action_DiGi.Node.Classes.NodePairingResult_,System.Threading.CancellationToken)'></a>
+
+## NodePairingFlow\.PairAsync\(string, Action\<NodePairingResult\>, CancellationToken\) Method
+
+Pairs this machine\. On success identity\.json names the machine and its key, and the keys of an earlier pairing are deleted\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodePairingFlowResult> PairAsync(string? machineName, System.Action<DiGi.Node.Classes.NodePairingResult>? started=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.PairAsync(string,System.Action_DiGi.Node.Classes.NodePairingResult_,System.Threading.CancellationToken).machineName'></a>
+
+`machineName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name the machine is shown under\.
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.PairAsync(string,System.Action_DiGi.Node.Classes.NodePairingResult_,System.Threading.CancellationToken).started'></a>
+
+`started` [System\.Action&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')[DiGi\.Node\.Classes\.NodePairingResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodepairingresult 'DiGi\.Node\.Classes\.NodePairingResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')
+
+Called once with the codes to show to the user\.
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlow.PairAsync(string,System.Action_DiGi.Node.Classes.NodePairingResult_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the pairing; a requested cancellation is thrown after the clean\-up\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[NodePairingFlowResult](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePairingFlowResult 'DiGi\.Node\.UI\.Classes\.NodePairingFlowResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+How the pairing ended\.
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlowResult'></a>
+
+## NodePairingFlowResult Class
+
+The end of a pairing\.
+
+```csharp
+public class NodePairingFlowResult
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodePairingFlowResult
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlowResult.NodePairingFlowResult(DiGi.Node.UI.Enums.NodePairingStatus,System.Nullable_System.Guid_,string)'></a>
+
+## NodePairingFlowResult\(NodePairingStatus, Nullable\<Guid\>, string\) Constructor
+
+Initializes a new instance of the [NodePairingFlowResult](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePairingFlowResult 'DiGi\.Node\.UI\.Classes\.NodePairingFlowResult') class\.
+
+```csharp
+public NodePairingFlowResult(DiGi.Node.UI.Enums.NodePairingStatus status, System.Nullable<System.Guid> nodeId, string? message);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlowResult.NodePairingFlowResult(DiGi.Node.UI.Enums.NodePairingStatus,System.Nullable_System.Guid_,string).status'></a>
+
+`status` [NodePairingStatus](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodePairingStatus 'DiGi\.Node\.UI\.Enums\.NodePairingStatus')
+
+How the pairing ended\.
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlowResult.NodePairingFlowResult(DiGi.Node.UI.Enums.NodePairingStatus,System.Nullable_System.Guid_,string).nodeId'></a>
+
+`nodeId` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The id of the machine after a successful pairing, else null\.
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlowResult.NodePairingFlowResult(DiGi.Node.UI.Enums.NodePairingStatus,System.Nullable_System.Guid_,string).message'></a>
+
+`message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+What to tell the user after a pairing that did not succeed, else null\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlowResult.Message'></a>
+
+## NodePairingFlowResult\.Message Property
+
+Gets what to tell the user after a pairing that did not succeed, else null\.
+
+```csharp
+public string? Message { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlowResult.NodeId'></a>
+
+## NodePairingFlowResult\.NodeId Property
+
+Gets the id of the machine after a successful pairing, else null\.
+
+```csharp
+public System.Nullable<System.Guid> NodeId { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodePairingFlowResult.Status'></a>
+
+## NodePairingFlowResult\.Status Property
+
+Gets how the pairing ended\.
+
+```csharp
+public DiGi.Node.UI.Enums.NodePairingStatus Status { get; }
+```
+
+#### Property Value
+[NodePairingStatus](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodePairingStatus 'DiGi\.Node\.UI\.Enums\.NodePairingStatus')
+
+<a name='DiGi.Node.UI.Classes.NodeSession'></a>
+
+## NodeSession Class
+
+The session of a paired machine \(04 §2\.5\) and the two\-phase rotation of its key \(04 §2\.1 rule 6\)\. The token is held in memory only; identity\.json names the keys\.
+
+Thread-safe: one request sequence runs at a time, and callers that wait for it get its outcome. A key is deleted only once the server has accepted the one that stays, so a lost answer or a power cut at any point leaves a key the server accepts.
+
+```csharp
+public sealed class NodeSession : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeSession
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeSession.NodeSession(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider)'></a>
+
+## NodeSession\(INodeKeyStore, NodeWebAPIClient, string, TimeProvider\) Constructor
+
+Initializes a new instance of the [NodeSession](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession 'DiGi\.Node\.UI\.Classes\.NodeSession') class\.
+
+```csharp
+public NodeSession(DiGi.Node.UI.Interfaces.INodeKeyStore nodeKeyStore, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient, string identityPath, System.TimeProvider? timeProvider=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeSession.NodeSession(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider).nodeKeyStore'></a>
+
+`nodeKeyStore` [INodeKeyStore](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeKeyStore 'DiGi\.Node\.UI\.Interfaces\.INodeKeyStore')
+
+The place of the node keys\.
+
+<a name='DiGi.Node.UI.Classes.NodeSession.NodeSession(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider).nodeWebAPIClient'></a>
+
+`nodeWebAPIClient` [NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')
+
+The calls to the server\.
+
+<a name='DiGi.Node.UI.Classes.NodeSession.NodeSession(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider).identityPath'></a>
+
+`identityPath` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The path of identity\.json\.
+
+<a name='DiGi.Node.UI.Classes.NodeSession.NodeSession(DiGi.Node.UI.Interfaces.INodeKeyStore,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.TimeProvider).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock, or null for the system clock\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeSession.IsKeyRotationDue'></a>
+
+## NodeSession\.IsKeyRotationDue Property
+
+Gets a value indicating whether the key of this machine is due for rotation: a rotation is not finished, the key is 29 days old or its age is unknown\.
+
+```csharp
+public bool IsKeyRotationDue { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeSession.IsKeyUnavailable'></a>
+
+## NodeSession\.IsKeyUnavailable Property
+
+Gets a value indicating whether the last refusal came from Windows: it could not open the key of this machine\.
+
+```csharp
+public bool IsKeyUnavailable { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeSession.MinimumVersion'></a>
+
+## NodeSession\.MinimumVersion Property
+
+Gets the lowest version of the tray the server accepts, when [State](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession.State 'DiGi\.Node\.UI\.Classes\.NodeSession\.State') is [UpdateRequired](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState.UpdateRequired 'DiGi\.Node\.UI\.Enums\.NodeSessionState\.UpdateRequired')\.
+
+```csharp
+public string? MinimumVersion { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeSession.NextAttemptAt'></a>
+
+## NodeSession\.NextAttemptAt Property
+
+Gets the time before which no new session is asked for after a failure, or null when the next call may ask at once\.
+
+```csharp
+public System.Nullable<System.DateTimeOffset> NextAttemptAt { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeSession.State'></a>
+
+## NodeSession\.State Property
+
+Gets the state of the connection\. Before the first answer it is [Offline](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState.Offline 'DiGi\.Node\.UI\.Enums\.NodeSessionState\.Offline')\.
+
+```csharp
+public DiGi.Node.UI.Enums.NodeSessionState State { get; }
+```
+
+#### Property Value
+[NodeSessionState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState 'DiGi\.Node\.UI\.Enums\.NodeSessionState')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeSession.Dispose()'></a>
+
+## NodeSession\.Dispose\(\) Method
+
+Releases the lock of the requests\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeSession.GetTokenAsync(System.Threading.CancellationToken)'></a>
+
+## NodeSession\.GetTokenAsync\(CancellationToken\) Method
+
+Gets the session token of this machine\. A new session is opened 12 minutes after the last one, or at once after [Invalidate\(\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession.Invalidate() 'DiGi\.Node\.UI\.Classes\.NodeSession\.Invalidate\(\)'); while the server cannot be reached, the old token is answered as long as it is valid\.
+
+```csharp
+public System.Threading.Tasks.Task<string?> GetTokenAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeSession.GetTokenAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request; only a requested cancellation is thrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The token, or null when the machine has no usable session\.
+
+<a name='DiGi.Node.UI.Classes.NodeSession.Invalidate()'></a>
+
+## NodeSession\.Invalidate\(\) Method
+
+Drops the token, because a request with it was answered 401\. The next call of [GetTokenAsync\(CancellationToken\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession.GetTokenAsync(System.Threading.CancellationToken) 'DiGi\.Node\.UI\.Classes\.NodeSession\.GetTokenAsync\(System\.Threading\.CancellationToken\)') opens a new session at once, unless the machine is refused\.
+
+```csharp
+public void Invalidate();
+```
+
+<a name='DiGi.Node.UI.Classes.NodeSession.RotateKeyAsync(System.Threading.CancellationToken)'></a>
+
+## NodeSession\.RotateKeyAsync\(CancellationToken\) Method
+
+Rotates the node key when it is due \(04 §2\.1 rule 6\): the new key is named in identity\.json, registered as pending with the signatures of both keys, confirmed with a session of its own, and only then is the old key deleted\. An unfinished rotation is repeated with the same pending key\.
+
+```csharp
+public System.Threading.Tasks.Task<bool> RotateKeyAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeSession.RotateKeyAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request; only a requested cancellation is thrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+true when this call ended a rotation; false when none was due or it could not be finished now\.
+### Events
+
+<a name='DiGi.Node.UI.Classes.NodeSession.StateChanged'></a>
+
+## NodeSession\.StateChanged Event
+
+Occurs when [State](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession.State 'DiGi\.Node\.UI\.Classes\.NodeSession\.State') changes, after the first answer and after the first one of another machine\. It is raised on the thread that did the request\.
+
+```csharp
+public event EventHandler? StateChanged;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
 
 <a name='DiGi.Node.UI.Classes.NodeSettingOptions'></a>
 
@@ -516,7 +1182,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 ## NodeTrayApplicationContext\(string, bool\) Constructor
 
-Initializes a new instance of the [NodeTrayApplicationContext](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayApplicationContext 'DiGi\.Node\.UI\.Classes\.NodeTrayApplicationContext') class: it reads the data folder, builds the tray and applies Start with Windows\. A second start and a blocked start do none of this\.
+Initializes a new instance of the [NodeTrayApplicationContext](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayApplicationContext 'DiGi\.Node\.UI\.Classes\.NodeTrayApplicationContext') class: it reads the data folder, builds the tray, applies Start with Windows and, for a paired machine, starts the connection to the server\. A second start and a blocked start do none of this\.
 
 ```csharp
 public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup);
@@ -563,3 +1229,411 @@ protected override DiGi.Node.UI.Windows.MainWindow GetWindow();
 #### Returns
 [MainWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.MainWindow 'DiGi\.Node\.UI\.Windows\.MainWindow')  
 The window\.
+
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.Stop()'></a>
+
+## NodeTrayApplicationContext\.Stop\(\) Method
+
+Ends the connection and a running pairing and waits a moment for them, so that a cancelled pairing cleans up before the process ends\.
+
+```csharp
+public void Stop();
+```
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient'></a>
+
+## NodeWebAPIClient Class
+
+The calls of the tray to the node web API \(04 §2\)\. A network error or a timeout is an answer of status 0, never an exception; only a requested cancellation is thrown\.
+
+```csharp
+public class NodeWebAPIClient
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeWebAPIClient
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.NodeWebAPIClient(System.Net.Http.HttpClient,string,System.Nullable_System.TimeSpan_)'></a>
+
+## NodeWebAPIClient\(HttpClient, string, Nullable\<TimeSpan\>\) Constructor
+
+Initializes a new instance of the [NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient') class\.
+
+```csharp
+public NodeWebAPIClient(System.Net.Http.HttpClient httpClient, string? applicationVersion, System.Nullable<System.TimeSpan> timeout=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.NodeWebAPIClient(System.Net.Http.HttpClient,string,System.Nullable_System.TimeSpan_).httpClient'></a>
+
+`httpClient` [System\.Net\.Http\.HttpClient](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient 'System\.Net\.Http\.HttpClient')
+
+The client to send with; its base address is the address of the server\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.NodeWebAPIClient(System.Net.Http.HttpClient,string,System.Nullable_System.TimeSpan_).applicationVersion'></a>
+
+`applicationVersion` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The version of the tray, sent with every request\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.NodeWebAPIClient(System.Net.Http.HttpClient,string,System.Nullable_System.TimeSpan_).timeout'></a>
+
+`timeout` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The longest time one request may take, or null for [Request](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.Timing.Request 'DiGi\.Node\.UI\.Constants\.Timing\.Request')\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ApplicationVersion'></a>
+
+## NodeWebAPIClient\.ApplicationVersion Property
+
+Gets the version of the tray, sent with every request\.
+
+```csharp
+public string? ApplicationVersion { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ConfirmKeyRotationAsync(string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.ConfirmKeyRotationAsync\(string, CancellationToken\) Method
+
+Confirms the pending node key \(`node/key/rotate/confirm`\), with a session opened by that key\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeIdResult>> ConfirmKeyRotationAsync(string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ConfirmKeyRotationAsync(string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session of the pending key\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ConfirmKeyRotationAsync(string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeIdResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeidresult 'DiGi\.Node\.Classes\.NodeIdResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.PairingTokenAsync(DiGi.Node.Classes.NodePairingTokenRequest,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.PairingTokenAsync\(NodePairingTokenRequest, CancellationToken\) Method
+
+Polls for the result of a pairing \(`node/pairings/token`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeIdResult>> PairingTokenAsync(DiGi.Node.Classes.NodePairingTokenRequest? nodePairingTokenRequest, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.PairingTokenAsync(DiGi.Node.Classes.NodePairingTokenRequest,System.Threading.CancellationToken).nodePairingTokenRequest'></a>
+
+`nodePairingTokenRequest` [DiGi\.Node\.Classes\.NodePairingTokenRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodepairingtokenrequest 'DiGi\.Node\.Classes\.NodePairingTokenRequest')
+
+The device code and its signature\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.PairingTokenAsync(DiGi.Node.Classes.NodePairingTokenRequest,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeIdResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeidresult 'DiGi\.Node\.Classes\.NodeIdResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.RotateKeyAsync(DiGi.Node.Classes.NodeKeyRotateRequest,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.RotateKeyAsync\(NodeKeyRotateRequest, string, CancellationToken\) Method
+
+Registers a new node key as pending \(`node/key/rotate`\), with a session of the current key\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeIdResult>> RotateKeyAsync(DiGi.Node.Classes.NodeKeyRotateRequest? nodeKeyRotateRequest, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.RotateKeyAsync(DiGi.Node.Classes.NodeKeyRotateRequest,string,System.Threading.CancellationToken).nodeKeyRotateRequest'></a>
+
+`nodeKeyRotateRequest` [DiGi\.Node\.Classes\.NodeKeyRotateRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodekeyrotaterequest 'DiGi\.Node\.Classes\.NodeKeyRotateRequest')
+
+The new key and the signatures of both keys\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.RotateKeyAsync(DiGi.Node.Classes.NodeKeyRotateRequest,string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.RotateKeyAsync(DiGi.Node.Classes.NodeKeyRotateRequest,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeIdResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeidresult 'DiGi\.Node\.Classes\.NodeIdResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.SessionAsync(DiGi.Node.Classes.NodeSessionRequest,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.SessionAsync\(NodeSessionRequest, CancellationToken\) Method
+
+Opens a session with a signed challenge \(`node/session`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeSessionResult>> SessionAsync(DiGi.Node.Classes.NodeSessionRequest? nodeSessionRequest, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.SessionAsync(DiGi.Node.Classes.NodeSessionRequest,System.Threading.CancellationToken).nodeSessionRequest'></a>
+
+`nodeSessionRequest` [DiGi\.Node\.Classes\.NodeSessionRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodesessionrequest 'DiGi\.Node\.Classes\.NodeSessionRequest')
+
+The machine, the challenge and the signature\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.SessionAsync(DiGi.Node.Classes.NodeSessionRequest,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeSessionResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodesessionresult 'DiGi\.Node\.Classes\.NodeSessionResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.SessionChallengeAsync(DiGi.Node.Classes.NodeSessionChallengeRequest,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.SessionChallengeAsync\(NodeSessionChallengeRequest, CancellationToken\) Method
+
+Asks for a challenge to sign \(`node/session/challenge`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeSessionChallengeResult>> SessionChallengeAsync(DiGi.Node.Classes.NodeSessionChallengeRequest? nodeSessionChallengeRequest, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.SessionChallengeAsync(DiGi.Node.Classes.NodeSessionChallengeRequest,System.Threading.CancellationToken).nodeSessionChallengeRequest'></a>
+
+`nodeSessionChallengeRequest` [DiGi\.Node\.Classes\.NodeSessionChallengeRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodesessionchallengerequest 'DiGi\.Node\.Classes\.NodeSessionChallengeRequest')
+
+The machine that asks\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.SessionChallengeAsync(DiGi.Node.Classes.NodeSessionChallengeRequest,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeSessionChallengeResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodesessionchallengeresult 'DiGi\.Node\.Classes\.NodeSessionChallengeResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartPairingAsync(DiGi.Node.Classes.NodePairingRequest,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.StartPairingAsync\(NodePairingRequest, CancellationToken\) Method
+
+Starts a pairing \(`node/pairings`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodePairingResult>> StartPairingAsync(DiGi.Node.Classes.NodePairingRequest? nodePairingRequest, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartPairingAsync(DiGi.Node.Classes.NodePairingRequest,System.Threading.CancellationToken).nodePairingRequest'></a>
+
+`nodePairingRequest` [DiGi\.Node\.Classes\.NodePairingRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodepairingrequest 'DiGi\.Node\.Classes\.NodePairingRequest')
+
+The machine and its public key\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartPairingAsync(DiGi.Node.Classes.NodePairingRequest,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodePairingResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodepairingresult 'DiGi\.Node\.Classes\.NodePairingResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_'></a>
+
+## NodeWebAPIResult\<T\> Class
+
+The answer of one call of an HTTP client\.
+
+```csharp
+public class NodeWebAPIResult<T>
+    where T : class
+```
+#### Type parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.T'></a>
+
+`T`
+
+The type of the parsed body of a successful answer
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeWebAPIResult\<T\>
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.NodeWebAPIResult(int,T,string,string,System.Nullable_System.TimeSpan_,string)'></a>
+
+## NodeWebAPIResult\(int, T, string, string, Nullable\<TimeSpan\>, string\) Constructor
+
+Creates a new [NodeWebAPIResult&lt;T&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>') from the pieces of one answer\.
+
+```csharp
+public NodeWebAPIResult(int statusCode, T? value, string? code, string? message, System.Nullable<System.TimeSpan> retryAfter, string? minimumVersion=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.NodeWebAPIResult(int,T,string,string,System.Nullable_System.TimeSpan_,string).statusCode'></a>
+
+`statusCode` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The HTTP status; 0 when no answer arrived
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.NodeWebAPIResult(int,T,string,string,System.Nullable_System.TimeSpan_,string).value'></a>
+
+`value` [T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_.T 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\.T')
+
+The parsed body of a successful answer
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.NodeWebAPIResult(int,T,string,string,System.Nullable_System.TimeSpan_,string).code'></a>
+
+`code` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The refusal code of the server
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.NodeWebAPIResult(int,T,string,string,System.Nullable_System.TimeSpan_,string).message'></a>
+
+`message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The refusal text
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.NodeWebAPIResult(int,T,string,string,System.Nullable_System.TimeSpan_,string).retryAfter'></a>
+
+`retryAfter` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+How long the server asks to wait
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.NodeWebAPIResult(int,T,string,string,System.Nullable_System.TimeSpan_,string).minimumVersion'></a>
+
+`minimumVersion` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The lowest version of the tray the server accepts, from a 426 answer
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.Code'></a>
+
+## NodeWebAPIResult\<T\>\.Code Property
+
+The refusal code of the server
+
+```csharp
+public string? Code { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.IsNetworkFailure'></a>
+
+## NodeWebAPIResult\<T\>\.IsNetworkFailure Property
+
+True when [StatusCode](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_.StatusCode 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\.StatusCode') is 0
+
+```csharp
+public bool IsNetworkFailure { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.IsSuccess'></a>
+
+## NodeWebAPIResult\<T\>\.IsSuccess Property
+
+True when [StatusCode](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_.StatusCode 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\.StatusCode') is from 200 to 299 and [Value](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_.Value 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\.Value') is not null
+
+```csharp
+public bool IsSuccess { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.Message'></a>
+
+## NodeWebAPIResult\<T\>\.Message Property
+
+The refusal text
+
+```csharp
+public string? Message { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.MinimumVersion'></a>
+
+## NodeWebAPIResult\<T\>\.MinimumVersion Property
+
+The lowest version of the tray the server accepts, from a 426 answer
+
+```csharp
+public string? MinimumVersion { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.RetryAfter'></a>
+
+## NodeWebAPIResult\<T\>\.RetryAfter Property
+
+How long the server asks to wait
+
+```csharp
+public System.Nullable<System.TimeSpan> RetryAfter { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.StatusCode'></a>
+
+## NodeWebAPIResult\<T\>\.StatusCode Property
+
+The HTTP status; 0 when no answer arrived
+
+```csharp
+public int StatusCode { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_.Value'></a>
+
+## NodeWebAPIResult\<T\>\.Value Property
+
+The parsed body of a successful answer
+
+```csharp
+public T? Value { get; }
+```
+
+#### Property Value
+[T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_.T 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\.T')

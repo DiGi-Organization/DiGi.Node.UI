@@ -29,6 +29,19 @@ public MainWindow();
 ```
 ### Properties
 
+<a name='DiGi.Node.UI.Windows.MainWindow.NodeSessionState'></a>
+
+## MainWindow\.NodeSessionState Property
+
+Gets the state of the connection the window shows\.
+
+```csharp
+public DiGi.Node.UI.Enums.NodeSessionState NodeSessionState { get; }
+```
+
+#### Property Value
+[NodeSessionState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState 'DiGi\.Node\.UI\.Enums\.NodeSessionState')
+
 <a name='DiGi.Node.UI.Windows.MainWindow.NodeSettingOptions'></a>
 
 ## MainWindow\.NodeSettingOptions Property
@@ -42,11 +55,24 @@ public DiGi.Node.UI.Classes.NodeSettingOptions NodeSettingOptions { get; }
 #### Property Value
 [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')
 
+<a name='DiGi.Node.UI.Windows.MainWindow.StateText'></a>
+
+## MainWindow\.StateText Property
+
+Gets the text of the state of this machine, as the window and the hover text show it\.
+
+```csharp
+public string StateText { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Windows.MainWindow.TrayState'></a>
 
 ## MainWindow\.TrayState Property
 
-Gets the state of this machine as the window shows it\.
+Gets the state of this machine as the tray icon shows it\.
 
 ```csharp
 public DiGi.Node.UI.Enums.NodeTrayState TrayState { get; }
@@ -76,6 +102,23 @@ The change to make\.
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the changed settings were saved\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.EndPairing(string)'></a>
+
+## MainWindow\.EndPairing\(string\) Method
+
+Ends the view of the pairing\.
+
+```csharp
+public void EndPairing(string? message);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.EndPairing(string).message'></a>
+
+`message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+What to tell the user when the pairing did not succeed, or null\.
 
 <a name='DiGi.Node.UI.Windows.MainWindow.InitializeComponent()'></a>
 
@@ -118,6 +161,35 @@ The path of the settings file\.
 
 Whether the machine is connected to a DiGi account\.
 
+<a name='DiGi.Node.UI.Windows.MainWindow.SetSessionState(DiGi.Node.UI.Enums.NodeSessionState,string,bool)'></a>
+
+## MainWindow\.SetSessionState\(NodeSessionState, string, bool\) Method
+
+Shows the state the connection reported\.
+
+```csharp
+public void SetSessionState(DiGi.Node.UI.Enums.NodeSessionState nodeSessionState, string? minimumVersion=null, bool keyUnavailable=false);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetSessionState(DiGi.Node.UI.Enums.NodeSessionState,string,bool).nodeSessionState'></a>
+
+`nodeSessionState` [NodeSessionState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState 'DiGi\.Node\.UI\.Enums\.NodeSessionState')
+
+The state of the connection\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetSessionState(DiGi.Node.UI.Enums.NodeSessionState,string,bool).minimumVersion'></a>
+
+`minimumVersion` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The lowest version the server accepts, when an update is required\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetSessionState(DiGi.Node.UI.Enums.NodeSessionState,string,bool).keyUnavailable'></a>
+
+`keyUnavailable` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether Windows could not open the key of this machine\.
+
 <a name='DiGi.Node.UI.Windows.MainWindow.ShowError(string)'></a>
 
 ## MainWindow\.ShowError\(string\) Method
@@ -134,7 +206,53 @@ public void ShowError(string? text);
 `text` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The text of the error, or null to remove the one shown\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ShowPairing()'></a>
+
+## MainWindow\.ShowPairing\(\) Method
+
+Shows that a pairing is being started\.
+
+```csharp
+public void ShowPairing();
+```
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ShowPairingCode(string,string)'></a>
+
+## MainWindow\.ShowPairingCode\(string, string\) Method
+
+Shows the code of the running pairing and the address of the page that approves it\.
+
+```csharp
+public void ShowPairingCode(string? userCode, string? address);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ShowPairingCode(string,string).userCode'></a>
+
+`userCode` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The code the user approves\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ShowPairingCode(string,string).address'></a>
+
+`address` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The address of the page, or null when there is none that can be opened\.
 ### Events
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ConnectRequested'></a>
+
+## MainWindow\.ConnectRequested Event
+
+Occurs when the user wants to connect this machine to a DiGi account\.
+
+```csharp
+public event EventHandler? ConnectRequested;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
 
 <a name='DiGi.Node.UI.Windows.MainWindow.NodeSettingOptionsChanged'></a>
 
@@ -144,6 +262,32 @@ Occurs when changed settings were saved\.
 
 ```csharp
 public event EventHandler? NodeSettingOptionsChanged;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Windows.MainWindow.PairingCancelRequested'></a>
+
+## MainWindow\.PairingCancelRequested Event
+
+Occurs when the user cancels the pairing that runs\.
+
+```csharp
+public event EventHandler? PairingCancelRequested;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Windows.MainWindow.PairingPageRequested'></a>
+
+## MainWindow\.PairingPageRequested Event
+
+Occurs when the user wants the pairing page opened again\.
+
+```csharp
+public event EventHandler? PairingPageRequested;
 ```
 
 #### Event Type

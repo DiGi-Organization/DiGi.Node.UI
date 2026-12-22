@@ -29,6 +29,19 @@ public const string Nodes = "https://gis.digiproject.uk/settings/nodes";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.Address.PairingPath'></a>
+
+## Address\.PairingPath Field
+
+The path of the pairing page of the web application\.
+
+```csharp
+public const string PairingPath = "/settings/nodes/pair";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.Argument'></a>
 
 ## Argument Class
@@ -120,6 +133,32 @@ public const string Settings = "settings.json";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.KeyName'></a>
+
+## KeyName Class
+
+The names of the node keys in the Windows key storage \(08 §5\)\.
+
+```csharp
+public static class KeyName
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → KeyName
+### Fields
+
+<a name='DiGi.Node.UI.Constants.KeyName.Prefix'></a>
+
+## KeyName\.Prefix Field
+
+The first characters of every node key name\.
+
+```csharp
+public const string Prefix = "DiGi.Node-";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.RegistryName'></a>
 
 ## RegistryName Class
@@ -184,3 +223,263 @@ public const string Icon = "pack://application:,,,/DiGi.Node.UI;component/Resour
 
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName'></a>
+
+## RouteName Class
+
+The routes of the node web API the tray calls, relative to the base address \(04 §2\)\.
+
+```csharp
+public static class RouteName
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → RouteName
+### Fields
+
+<a name='DiGi.Node.UI.Constants.RouteName.KeyRotation'></a>
+
+## RouteName\.KeyRotation Field
+
+Registers a new node key as pending\.
+
+```csharp
+public const string KeyRotation = "node/key/rotate";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.KeyRotationConfirm'></a>
+
+## RouteName\.KeyRotationConfirm Field
+
+Confirms the pending node key\.
+
+```csharp
+public const string KeyRotationConfirm = "node/key/rotate/confirm";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.Pairing'></a>
+
+## RouteName\.Pairing Field
+
+Starts a pairing\.
+
+```csharp
+public const string Pairing = "node/pairings";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.PairingToken'></a>
+
+## RouteName\.PairingToken Field
+
+Polls for the result of a pairing\.
+
+```csharp
+public const string PairingToken = "node/pairings/token";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.Session'></a>
+
+## RouteName\.Session Field
+
+Opens a session\.
+
+```csharp
+public const string Session = "node/session";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.SessionChallenge'></a>
+
+## RouteName\.SessionChallenge Field
+
+Asks for a challenge to sign\.
+
+```csharp
+public const string SessionChallenge = "node/session/challenge";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.Timing'></a>
+
+## Timing Class
+
+The periods and counts of the connection of the tray to the server\.
+
+```csharp
+public static class Timing
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Timing
+### Fields
+
+<a name='DiGi.Node.UI.Constants.Timing.FirstRetry'></a>
+
+## Timing\.FirstRetry Field
+
+The first pause after a failed session, doubled with every failure in a row\.
+
+```csharp
+public static readonly TimeSpan FirstRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.FirstRotationRetry'></a>
+
+## Timing\.FirstRotationRetry Field
+
+The first pause after a failed key rotation, doubled with every failure in a row\.
+
+```csharp
+public static readonly TimeSpan FirstRotationRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.KeyRotationDue'></a>
+
+## Timing\.KeyRotationDue Field
+
+The age of a node key from which it is rotated, one day before the server refuses it \(04 §2\.1 rule 6\)\.
+
+```csharp
+public static readonly TimeSpan KeyRotationDue;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.LongestPairingRetry'></a>
+
+## Timing\.LongestPairingRetry Field
+
+The longest pause between two polls of a pairing that gets no usable answer; short, because a lost answer is repeated only for two minutes \(04 §2\.1 rule 4\)\.
+
+```csharp
+public static readonly TimeSpan LongestPairingRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.LongestRetry'></a>
+
+## Timing\.LongestRetry Field
+
+The longest pause between two tries of an offline machine\.
+
+```csharp
+public static readonly TimeSpan LongestRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.LongestRetryAfter'></a>
+
+## Timing\.LongestRetryAfter Field
+
+The longest wait a `Retry-After` of the server is followed for\.
+
+```csharp
+public static readonly TimeSpan LongestRetryAfter;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.LongestRotationRetry'></a>
+
+## Timing\.LongestRotationRetry Field
+
+The longest pause between two tries of a key rotation\.
+
+```csharp
+public static readonly TimeSpan LongestRotationRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.Loop'></a>
+
+## Timing\.Loop Field
+
+The pause between two rounds of the background loop\.
+
+```csharp
+public static readonly TimeSpan Loop;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.RefusalsBeforeRefused'></a>
+
+## Timing\.RefusalsBeforeRefused Field
+
+The number of refused sessions in a row, each with a fresh challenge, after which the machine counts as removed\.
+
+```csharp
+public const int RefusalsBeforeRefused = 3;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Constants.Timing.RefusedRetry'></a>
+
+## Timing\.RefusedRetry Field
+
+The pause between two tries of a refused machine\.
+
+```csharp
+public static readonly TimeSpan RefusedRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.Request'></a>
+
+## Timing\.Request Field
+
+The longest time one request may take, its answer included\.
+
+```csharp
+public static readonly TimeSpan Request;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.SessionRenewal'></a>
+
+## Timing\.SessionRenewal Field
+
+The age of a session token from which a new one is asked for \(04 §2\.5\)\.
+
+```csharp
+public static readonly TimeSpan SessionRenewal;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')

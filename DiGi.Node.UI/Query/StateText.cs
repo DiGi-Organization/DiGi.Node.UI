@@ -22,5 +22,23 @@ namespace DiGi.Node.UI
                 _ => string.Empty
             };
         }
+
+        /// <summary>
+        /// Gets the English text of a state of the connection.
+        /// </summary>
+        /// <param name="nodeSessionState">The state of the connection.</param>
+        /// <returns>The text of the state.</returns>
+        public static string StateText(NodeSessionState nodeSessionState)
+        {
+            return nodeSessionState switch
+            {
+                NodeSessionState.NotPaired => "Not paired",
+                NodeSessionState.Connected => "Connected",
+                NodeSessionState.Offline => "Offline",
+                NodeSessionState.UpdateRequired => "Update required",
+                NodeSessionState.Refused => "Removed",
+                _ => string.Empty
+            };
+        }
     }
 }

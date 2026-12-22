@@ -15,9 +15,13 @@ namespace DiGi.Node.UI.Windows
     /// </summary>
     public partial class MainWindow : Window
     {
+        private bool isPairing;
+        private bool keyUnavailable;
+        private string? minimumVersion;
+        private NodeSessionState nodeSessionState = NodeSessionState.NotPaired;
         private NodeSettingOptions nodeSettingOptions = new();
         private string? path;
-        private bool paired;
+        private bool reported;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MainWindow"/> class with the default settings and no settings file.
@@ -30,9 +34,24 @@ namespace DiGi.Node.UI.Windows
         }
 
         /// <summary>
+        /// Occurs when the user wants to connect this machine to a DiGi account.
+        /// </summary>
+        public event EventHandler? ConnectRequested;
+
+        /// <summary>
         /// Occurs when changed settings were saved.
         /// </summary>
         public event EventHandler? NodeSettingOptionsChanged;
+
+        /// <summary>
+        /// Occurs when the user cancels the pairing that runs.
+        /// </summary>
+        public event EventHandler? PairingCancelRequested;
+
+        /// <summary>
+        /// Occurs when the user wants the pairing page opened again.
+        /// </summary>
+        public event EventHandler? PairingPageRequested;
 
         /// <summary>
         /// Gets a copy of the settings in use.
@@ -40,9 +59,19 @@ namespace DiGi.Node.UI.Windows
         public NodeSettingOptions NodeSettingOptions => new(nodeSettingOptions);
 
         /// <summary>
-        /// Gets the state of this machine as the window shows it.
+        /// Gets the state of the connection the window shows.
         /// </summary>
-        public NodeTrayState TrayState => Query.TrayState(paired, nodeSettingOptions.Paused);
+        public NodeSessionState NodeSessionState => nodeSessionState;
+
+        /// <summary>
+        /// Gets the text of the state of this machine, as the window and the hover text show it.
+        /// </summary>
+        public string StateText => nodeSettingOptions.Paused ? Query.StateText(NodeTrayState.Paused) : Query.StateText(nodeSessionState);
+
+        /// <summary>
+        /// Gets the state of this machine as the tray icon shows it.
+        /// </summary>
+        public NodeTrayState TrayState => Query.TrayState(nodeSessionState, nodeSettingOptions.Paused);
 
         /// <summary>
         /// Takes the settings to show and where to save them.
@@ -54,9 +83,78 @@ namespace DiGi.Node.UI.Windows
         {
             this.nodeSettingOptions = new NodeSettingOptions(nodeSettingOptions);
             this.path = path;
-            this.paired = paired;
+            nodeSessionState = paired ? NodeSessionState.Offline : NodeSessionState.NotPaired;
+            minimumVersion = null;
+            keyUnavailable = false;
+            reported = false;
 
             Refresh();
+        }
+
+        /// <summary>
+        /// Shows the state the connection reported.
+        /// </summary>
+        /// <param name="nodeSessionState">The state of the connection.</param>
+        /// <param name="minimumVersion">The lowest version the server accepts, when an update is required.</param>
+        /// <param name="keyUnavailable">Whether Windows could not open the key of this machine.</param>
+        public void SetSessionState(NodeSessionState nodeSessionState, string? minimumVersion = null, bool keyUnavailable = false)
+        {
+            this.nodeSessionState = nodeSessionState;
+            this.minimumVersion = minimumVersion;
+            this.keyUnavailable = keyUnavailable;
+            reported = true;
+
+            Refresh();
+        }
+
+        /// <summary>
+        /// Shows that a pairing is being started.
+        /// </summary>
+        public void ShowPairing()
+        {
+            isPairing = true;
+
+            ShowError(null);
+            TextBlock_Pairing.Text = "Asking DiGi for a code\u2026";
+            TextBox_UserCode.Text = string.Empty;
+            TextBox_PairingAddress.Text = string.Empty;
+            StackPanel_PairingCode.Visibility = Visibility.Collapsed;
+            Button_OpenPairingPage.IsEnabled = false;
+
+            Refresh();
+            UpdateLayout();
+            Button_CancelPairing.Focus();
+        }
+
+        /// <summary>
+        /// Shows the code of the running pairing and the address of the page that approves it.
+        /// </summary>
+        /// <param name="userCode">The code the user approves.</param>
+        /// <param name="address">The address of the page, or null when there is none that can be opened.</param>
+        public void ShowPairingCode(string? userCode, string? address)
+        {
+            if (!isPairing)
+            {
+                return;
+            }
+
+            TextBlock_Pairing.Text = "Approve this code on the DiGi page in your browser. The page must show the same code.";
+            TextBox_UserCode.Text = userCode ?? string.Empty;
+            TextBox_PairingAddress.Text = address ?? "DiGi sent no address that can be opened.";
+            StackPanel_PairingCode.Visibility = Visibility.Visible;
+            Button_OpenPairingPage.IsEnabled = address is not null;
+        }
+
+        /// <summary>
+        /// Ends the view of the pairing.
+        /// </summary>
+        /// <param name="message">What to tell the user when the pairing did not succeed, or null.</param>
+        public void EndPairing(string? message)
+        {
+            isPairing = false;
+
+            Refresh();
+            ShowError(message);
         }
 
         /// <summary>
@@ -101,6 +199,21 @@ namespace DiGi.Node.UI.Windows
             }
 
             return result;
+        }
+
+        private void Button_CancelPairing_Click(object sender, RoutedEventArgs e)
+        {
+            PairingCancelRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void Button_Connect_Click(object sender, RoutedEventArgs e)
+        {
+            ConnectRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void Button_OpenPairingPage_Click(object sender, RoutedEventArgs e)
+        {
+            PairingPageRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void Button_Pause_Click(object sender, RoutedEventArgs e)
@@ -155,13 +268,29 @@ namespace DiGi.Node.UI.Windows
             System.Drawing.Color? color = Query.IndicatorColor(nodeTrayState);
             Ellipse_State.Fill = color is System.Drawing.Color color_Temp ? new SolidColorBrush(System.Windows.Media.Color.FromArgb(color_Temp.A, color_Temp.R, color_Temp.G, color_Temp.B)) : System.Windows.Media.Brushes.Transparent;
             Ellipse_State.Stroke = color is null ? System.Windows.SystemColors.GrayTextBrush : null;
-            TextBlock_State.Text = Query.StateText(nodeTrayState);
+            TextBlock_State.Text = StateText;
 
             string machineName = Query.MachineName(nodeSettingOptions);
             TextBlock_MachineName.Text = machineName;
             TextBlock_MachineName.ToolTip = machineName;
 
-            StackPanel_Connect.Visibility = paired ? Visibility.Collapsed : Visibility.Visible;
+            string? text_Connection = nodeSessionState switch
+            {
+                NodeSessionState.Connected => "The web page shows this machine as offline until a later version of DiGi Node.",
+                NodeSessionState.Offline => reported ? "Cannot reach DiGi. DiGi Node keeps trying." : null,
+                NodeSessionState.UpdateRequired => string.IsNullOrWhiteSpace(minimumVersion) ? "DiGi Node must be updated before it can connect." : string.Format(CultureInfo.CurrentCulture, "DiGi Node must be updated to version {0} or newer before it can connect.", minimumVersion),
+                NodeSessionState.Refused => keyUnavailable ? "Windows can no longer open the key of this machine. Connect it again." : "This machine was removed from your account.",
+                _ => null
+            };
+            if (TextBlock_Connection.Text != (text_Connection ?? string.Empty))
+            {
+                Show(TextBlock_Connection, text_Connection);
+            }
+
+            bool connectable = nodeSessionState is NodeSessionState.NotPaired or NodeSessionState.Refused;
+            StackPanel_Connect.Visibility = connectable && !isPairing ? Visibility.Visible : Visibility.Collapsed;
+            StackPanel_Pairing.Visibility = isPairing ? Visibility.Visible : Visibility.Collapsed;
+            Button_Connect.Content = nodeSessionState == NodeSessionState.Refused ? "Connect _again" : "Conn_ect this machine to your DiGi account";
 
             CheckBox_StartWithWindows.IsChecked = nodeSettingOptions.StartWithWindows;
             CheckBox_OnlyWhenIdle.IsChecked = nodeSettingOptions.OnlyWhenIdle;

@@ -32,6 +32,17 @@ namespace DiGi.Node.UI
             }
         }
 
+        /// <summary>
+        /// Ends the work of the tray before the process ends.
+        /// </summary>
+        /// <param name="e">The arguments of the exit.</param>
+        protected override void OnExit(ExitEventArgs e)
+        {
+            nodeTrayApplicationContext?.Stop();
+
+            base.OnExit(e);
+        }
+
         private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
             Serilog.Modify.Log(e.Exception, "{Type}: an unhandled exception reached the dispatcher", nameof(App));

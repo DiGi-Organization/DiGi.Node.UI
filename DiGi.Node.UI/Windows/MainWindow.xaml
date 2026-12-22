@@ -27,10 +27,26 @@
             </DockPanel>
         </StackPanel>
 
-        <!-- Not paired -->
+        <!-- What the connection needs from the user -->
+        <TextBlock x:Name="TextBlock_Connection" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+
+        <!-- Not paired, or removed from the account -->
         <StackPanel x:Name="StackPanel_Connect" Margin="0,16,0,0">
-            <Button x:Name="Button_Connect" Padding="12,6" IsEnabled="False" Content="Connect this machine to your DiGi account" />
-            <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Text="Pairing comes in a later version of DiGi Node." />
+            <Button x:Name="Button_Connect" Padding="12,6" Click="Button_Connect_Click" />
+            <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Text="The page where you approve it can also replace a machine you already have, for example after a reinstall." />
+        </StackPanel>
+
+        <!-- Pairing -->
+        <StackPanel x:Name="StackPanel_Pairing" Margin="0,16,0,0" Visibility="Collapsed">
+            <TextBlock x:Name="TextBlock_Pairing" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <StackPanel x:Name="StackPanel_PairingCode" Visibility="Collapsed">
+                <TextBox x:Name="TextBox_UserCode" Margin="0,8,0,0" HorizontalAlignment="Center" Background="Transparent" BorderThickness="0" FontFamily="Consolas" FontSize="36" IsReadOnly="True" AutomationProperties.Name="Pairing code" />
+                <TextBox x:Name="TextBox_PairingAddress" Margin="0,4,0,0" Background="Transparent" BorderThickness="0" IsReadOnly="True" TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.Name="Address of the pairing page" />
+            </StackPanel>
+            <WrapPanel Margin="0,12,0,0" HorizontalAlignment="Right">
+                <Button x:Name="Button_OpenPairingPage" Margin="0,0,8,0" Padding="12,2" Content="_Open the page again" IsEnabled="False" Click="Button_OpenPairingPage_Click" />
+                <Button x:Name="Button_CancelPairing" Padding="12,2" Content="Cance_l" Click="Button_CancelPairing_Click" />
+            </WrapPanel>
         </StackPanel>
 
         <!-- Settings -->

@@ -23,6 +23,9 @@ namespace DiGi.Node.UI.Classes
         [JsonInclude, JsonPropertyName(nameof(PendingKeyName))]
         private readonly string? pendingKeyName;
 
+        [JsonInclude, JsonPropertyName(nameof(KeyCreatedAt))]
+        private readonly DateTimeOffset? keyCreatedAt;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="NodeIdentity"/> class.
         /// </summary>
@@ -30,13 +33,15 @@ namespace DiGi.Node.UI.Classes
         /// <param name="keyName">The name of the node key in the Windows key storage, or null when no key exists yet.</param>
         /// <param name="keyKind">Where the node key is kept.</param>
         /// <param name="pendingKeyName">The name of the new key while a key rotation is not yet confirmed, or null when no rotation is running.</param>
-        public NodeIdentity(Guid? nodeId, string? keyName, NodeKeyKind keyKind, string? pendingKeyName)
+        /// <param name="keyCreatedAt">When the current node key was created, used to rotate it in time, or null when unknown.</param>
+        public NodeIdentity(Guid? nodeId, string? keyName, NodeKeyKind keyKind, string? pendingKeyName, DateTimeOffset? keyCreatedAt)
             : base()
         {
             this.nodeId = nodeId;
             this.keyName = keyName;
             this.keyKind = keyKind;
             this.pendingKeyName = pendingKeyName;
+            this.keyCreatedAt = keyCreatedAt;
         }
 
         /// <summary>
@@ -52,6 +57,7 @@ namespace DiGi.Node.UI.Classes
                 keyName = nodeIdentity.keyName;
                 keyKind = nodeIdentity.keyKind;
                 pendingKeyName = nodeIdentity.pendingKeyName;
+                keyCreatedAt = nodeIdentity.keyCreatedAt;
             }
         }
 
@@ -87,5 +93,11 @@ namespace DiGi.Node.UI.Classes
         /// </summary>
         [JsonIgnore]
         public string? PendingKeyName => pendingKeyName;
+
+        /// <summary>
+        /// Gets when the current node key was created, used to rotate it in time, or null when unknown.
+        /// </summary>
+        [JsonIgnore]
+        public DateTimeOffset? KeyCreatedAt => keyCreatedAt;
     }
-}
+}
