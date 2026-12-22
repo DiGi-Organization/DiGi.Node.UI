@@ -60,6 +60,11 @@ namespace DiGi.Node.UI.Classes
         public bool IsIndeterminate => Percent is null;
 
         /// <summary>
+        /// Gets a value indicating whether the job is held but has no worker now: it was interrupted and continues later.
+        /// </summary>
+        public bool IsInterrupted { get; init; }
+
+        /// <summary>
         /// Gets a value indicating whether the last report of the job did not get through.
         /// </summary>
         public bool IsOffline { get; }

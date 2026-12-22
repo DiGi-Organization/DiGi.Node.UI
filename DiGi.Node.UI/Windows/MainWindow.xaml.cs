@@ -6,10 +6,15 @@ using DiGi.Node.UI.Enums;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 
 namespace DiGi.Node.UI.Windows
@@ -17,9 +22,20 @@ namespace DiGi.Node.UI.Windows
     /// <summary>
     /// The window of DiGi Node: the state of this machine, its name, what keeps it from taking jobs and the settings that need no server. It owns the settings in use and saves every change at once.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The token source is disposed when the window closes.")]
     public partial class MainWindow : Window
     {
+        private readonly CancellationTokenSource cancellationTokenSource = new();
+
         private DispatcherTimer? dispatcherTimer_Resumed;
+        private bool isActivityRead;
+        private bool isActivityStale;
+        private bool isClosed;
+        private bool isJobOfflineShown;
+        private int loads;
+        private List<NodeEvent>? nodeEvents;
+        private Guid? nodeEventId;
+        private string? version;
         private bool hasWorkerHost;
         private bool isBudgetNoticeClosed;
         private bool? isDelivered;
@@ -45,6 +61,12 @@ namespace DiGi.Node.UI.Windows
         {
             InitializeComponent();
 
+            // Usable on a small screen: the content scrolls.
+            MaxHeight = SystemParameters.WorkArea.Height;
+
+            Closed += OnClosed;
+
+            RefreshActivity();
             Refresh();
         }
 
@@ -82,6 +104,21 @@ namespace DiGi.Node.UI.Windows
         /// Occurs when the user wants the pairing page opened again.
         /// </summary>
         public event EventHandler? PairingPageRequested;
+
+        /// <summary>
+        /// Occurs when the user wants the diagnostics copied.
+        /// </summary>
+        public event EventHandler? CopyDiagnosticsRequested;
+
+        /// <summary>
+        /// Occurs when the user wants the folder of the logs opened.
+        /// </summary>
+        public event EventHandler? LogsFolderRequested;
+
+        /// <summary>
+        /// Occurs when the user wants to report a problem, or to see the diagnostics.
+        /// </summary>
+        public event EventHandler? ReportProblemRequested;
 
         /// <summary>
         /// Gets a copy of the settings in use.
@@ -136,6 +173,13 @@ namespace DiGi.Node.UI.Windows
             minimumVersion_Heartbeat = null;
             minimumWindowsBuild = null;
             nodeBusyReason = NodeBusyReason.Undefined;
+
+            // The events belong to the earlier pairing too.
+            isActivityRead = false;
+            isActivityStale = false;
+            nodeEvents = null;
+            nodeEventId = null;
+            RefreshActivity();
 
             Refresh();
         }
@@ -196,6 +240,7 @@ namespace DiGi.Node.UI.Windows
         public void SetJobs(IReadOnlyList<NodeJobInfo>? nodeJobInfos, bool isRunning)
         {
             this.isRunning = isRunning;
+            isJobOfflineShown = nodeJobInfos?.Any(x => x.IsOffline) == true;
 
             Dictionary<Guid, JobControl> jobControls = [];
             foreach (JobControl jobControl in StackPanel_Jobs.Children)
@@ -260,6 +305,114 @@ namespace DiGi.Node.UI.Windows
             this.nodeSpecification = nodeSpecification;
 
             RefreshState();
+        }
+
+        /// <summary>
+        /// Takes the version of the tray to show.
+        /// </summary>
+        /// <param name="version">The version, or null when unknown.</param>
+        public void SetVersion(string? version)
+        {
+            this.version = version;
+
+            RefreshState();
+        }
+
+        /// <summary>
+        /// Shows the events about this machine, newest first.
+        /// </summary>
+        /// <param name="nodeEvents">The events, or null when they are unknown, which is said and never shown as an empty list.</param>
+        /// <param name="isStale">Whether the last read failed, so that newer events may be missing.</param>
+        public void SetNodeEvents(IEnumerable<NodeEvent>? nodeEvents, bool isStale = false)
+        {
+            this.nodeEvents = nodeEvents is null ? null : [.. nodeEvents.OrderByDescending(x => x.CreatedAt)];
+            isActivityRead = true;
+            isActivityStale = isStale;
+
+            RefreshActivity();
+        }
+
+        /// <summary>
+        /// Reads the events in the background with a progress bar at the bottom left and shows them. A read that answers null or fails is shown as unknown; closing the window cancels the read.
+        /// </summary>
+        /// <param name="func">The read, or null for none.</param>
+        /// <returns>A task that ends when the events are shown, or nothing is to be shown.</returns>
+        public async Task LoadNodeEventsAsync(Func<CancellationToken, Task<List<NodeEvent>?>>? func)
+        {
+            if (func is null || isClosed)
+            {
+                return;
+            }
+
+            CancellationToken cancellationToken = cancellationTokenSource.Token;
+
+            loads++;
+            StackPanel_Loading.Visibility = Visibility.Visible;
+            try
+            {
+                List<NodeEvent>? nodeEvents_Read = await func(cancellationToken);
+                if (!cancellationToken.IsCancellationRequested)
+                {
+                    SetNodeEvents(nodeEvents_Read);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Closed, or the connection the read belongs to ended: there is no news.
+            }
+            catch (Exception exception)
+            {
+                Serilog.Modify.Log(exception, "{Type}: the activity could not be read", nameof(MainWindow));
+                SetNodeEvents(nodeEvents, true);
+            }
+            finally
+            {
+                if (--loads == 0)
+                {
+                    StackPanel_Loading.Visibility = Visibility.Collapsed;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Marks one event in the Activity list and scrolls to it. An event that is not there yet is marked when it arrives.
+        /// </summary>
+        /// <param name="id">The id of the event.</param>
+        public void ShowNodeEvent(Guid id)
+        {
+            nodeEventId = id;
+
+            SelectNodeEvent();
+        }
+
+        /// <summary>
+        /// Creates the window of "More settings…", which saves through this window.
+        /// </summary>
+        /// <returns>The window, not yet shown.</returns>
+        public SettingsWindow CreateSettingsWindow()
+        {
+            return new SettingsWindow(NodeSettingOptions, nodeSpecification?.HasBattery == true, values =>
+            {
+                // The texts are read first, so that a broken one changes nothing.
+                NodeSettingOptions nodeSettingOptions_Read = new(nodeSettingOptions);
+                if (!nodeSettingOptions_Read.TrySet(values, out List<string> errors))
+                {
+                    return errors;
+                }
+
+                TryApply(x => x.TrySet(values, out _), out errors);
+
+                return errors;
+            });
+        }
+
+        /// <summary>
+        /// Shows a sentence about something done, or removes it.
+        /// </summary>
+        /// <param name="text">The sentence, or null to remove the one shown.</param>
+        public void ShowNotice(string? text)
+        {
+            Show(TextBlock_Notice, text);
         }
 
         /// <summary>
@@ -334,6 +487,26 @@ namespace DiGi.Node.UI.Windows
         }
 
         /// <summary>
+        /// Makes a change to the settings and saves it at once, without showing anything about a refused one.
+        /// </summary>
+        /// <param name="action">The change to make.</param>
+        /// <param name="errors">The English sentences that say why nothing was saved; empty on success.</param>
+        /// <returns>true when the changed settings were saved.</returns>
+        public bool TryApply(Action<NodeSettingOptions>? action, out List<string> errors)
+        {
+            bool result = Update(action, out errors);
+
+            Refresh();
+
+            if (result)
+            {
+                NodeSettingOptionsChanged?.Invoke(this, EventArgs.Empty);
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Shows an error under the settings, or removes it.
         /// </summary>
         /// <param name="text">The text of the error, or null to remove the one shown.</param>
@@ -361,11 +534,7 @@ namespace DiGi.Node.UI.Windows
 
         private bool Apply(Action<NodeSettingOptions>? action, TextBlock textBlock)
         {
-            bool result = Modify.TryUpdate(nodeSettingOptions, action, path, out NodeSettingOptions? nodeSettingOptions_Updated, out List<string> errors);
-            if (result && nodeSettingOptions_Updated is not null)
-            {
-                nodeSettingOptions = nodeSettingOptions_Updated;
-            }
+            bool result = Update(action, out List<string> errors);
 
             Show(textBlock, result ? null : string.Join(Environment.NewLine, errors) + Environment.NewLine + "The change was not saved.");
             Refresh();
@@ -378,12 +547,150 @@ namespace DiGi.Node.UI.Windows
             return result;
         }
 
+        private bool Update(Action<NodeSettingOptions>? action, out List<string> errors)
+        {
+            bool result = Modify.TryUpdate(nodeSettingOptions, action, path, out NodeSettingOptions? nodeSettingOptions_Updated, out errors);
+            if (result && nodeSettingOptions_Updated is not null)
+            {
+                nodeSettingOptions = nodeSettingOptions_Updated;
+            }
+
+            return result;
+        }
+
+        private void ShowDialogWindow(Window window)
+        {
+            if (IsVisible)
+            {
+                window.Owner = this;
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+
+            window.ShowDialog();
+        }
+
+        private void OnClosed(object? sender, EventArgs e)
+        {
+            isClosed = true;
+            cancellationTokenSource.Cancel();
+            cancellationTokenSource.Dispose();
+        }
+
+        private void RefreshActivity()
+        {
+            ListBox_Activity.Items.Clear();
+
+            string? status;
+            if (nodeEvents is null || (nodeEvents.Count == 0 && isActivityStale))
+            {
+                status = isActivityRead ? "Unknown: the activity could not be read." : "Not read yet.";
+            }
+            else if (nodeEvents.Count == 0)
+            {
+                status = "No activity in the last 30 days.";
+            }
+            else
+            {
+                status = isActivityStale ? "Could not be refreshed: newer events may be missing." : null;
+
+                DateTimeOffset now = DateTimeOffset.Now;
+                foreach (NodeEvent nodeEvent in nodeEvents)
+                {
+                    string text = string.IsNullOrWhiteSpace(nodeEvent.Text) ? "Something happened on this machine." : nodeEvent.Text;
+                    string time = Query.EventTimeText(nodeEvent.CreatedAt, now);
+
+                    Ellipse ellipse = new() { Width = 8, Height = 8, Margin = new Thickness(0, 4, 8, 0), VerticalAlignment = VerticalAlignment.Top };
+                    ellipse.Fill = nodeEvent.Severity switch
+                    {
+                        NodeEventSeverity.Security or NodeEventSeverity.Decision => System.Windows.Media.Brushes.Firebrick,
+                        NodeEventSeverity.Warning => System.Windows.Media.Brushes.DarkOrange,
+                        NodeEventSeverity.Notice => System.Windows.Media.Brushes.SteelBlue,
+                        _ => System.Windows.Media.Brushes.Gray
+                    };
+
+                    StackPanel stackPanel = new();
+                    stackPanel.Children.Add(new TextBlock() { Text = text, TextWrapping = TextWrapping.Wrap });
+                    TextBlock textBlock_Time = new() { Text = time, FontSize = 11 };
+                    textBlock_Time.SetResourceReference(TextBlock.ForegroundProperty, System.Windows.SystemColors.GrayTextBrushKey);
+                    stackPanel.Children.Add(textBlock_Time);
+
+                    DockPanel dockPanel = new();
+                    DockPanel.SetDock(ellipse, Dock.Left);
+                    dockPanel.Children.Add(ellipse);
+                    dockPanel.Children.Add(stackPanel);
+
+                    ListBoxItem listBoxItem = new() { Content = dockPanel, Tag = nodeEvent.Id };
+                    AutomationProperties.SetName(listBoxItem, text + ", " + time);
+                    ListBox_Activity.Items.Add(listBoxItem);
+                }
+            }
+
+            ListBox_Activity.Visibility = ListBox_Activity.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            ShowChanged(TextBlock_ActivityStatus, status);
+
+            SelectNodeEvent();
+        }
+
+        private void SelectNodeEvent()
+        {
+            if (nodeEventId is not Guid id)
+            {
+                return;
+            }
+
+            foreach (ListBoxItem listBoxItem in ListBox_Activity.Items)
+            {
+                if (listBoxItem.Tag is Guid guid && guid == id)
+                {
+                    ListBox_Activity.SelectedItem = listBoxItem;
+                    UpdateLayout();
+                    ListBox_Activity.ScrollIntoView(listBoxItem);
+                    listBoxItem.BringIntoView();
+                    nodeEventId = null;
+                    return;
+                }
+            }
+        }
+
+        private void Button_AboutData_Click(object sender, RoutedEventArgs e)
+        {
+            ShowDialogWindow(new AboutDataWindow());
+        }
+
         private void Button_BudgetChange_Click(object sender, RoutedEventArgs e)
         {
-            // The limits are in the settings below.
-            TextBox_MaxCpuPercent.BringIntoView();
-            TextBox_MaxCpuPercent.Focus();
-            TextBox_MaxCpuPercent.SelectAll();
+            ShowDialogWindow(CreateSettingsWindow());
+        }
+
+        private void Button_Diagnostics_Click(object sender, RoutedEventArgs e)
+        {
+            Button_Diagnostics.ContextMenu!.PlacementTarget = Button_Diagnostics;
+            Button_Diagnostics.ContextMenu.IsOpen = true;
+        }
+
+        private void Button_MoreSettings_Click(object sender, RoutedEventArgs e)
+        {
+            ShowDialogWindow(CreateSettingsWindow());
+        }
+
+        private void Hyperlink_Diagnostics_Click(object sender, RoutedEventArgs e)
+        {
+            ReportProblemRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void MenuItem_CopyDiagnostics_Click(object sender, RoutedEventArgs e)
+        {
+            CopyDiagnosticsRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void MenuItem_LogsFolder_Click(object sender, RoutedEventArgs e)
+        {
+            LogsFolderRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void MenuItem_ReportProblem_Click(object sender, RoutedEventArgs e)
+        {
+            ReportProblemRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void Button_BudgetClose_Click(object sender, RoutedEventArgs e)
@@ -481,12 +788,12 @@ namespace DiGi.Node.UI.Windows
             TextBlock_MachineName.ToolTip = machineName;
 
             NodeSessionState nodeSessionState_Shown = NodeSessionState;
-            string? version = nodeSessionState == NodeSessionState.UpdateRequired ? minimumVersion : minimumVersion_Heartbeat;
+            string? version_Minimum = nodeSessionState == NodeSessionState.UpdateRequired ? minimumVersion : minimumVersion_Heartbeat;
 
             string? text_Connection = nodeSessionState_Shown switch
             {
-                NodeSessionState.Offline => reported || isDelivered == false ? "Cannot reach DiGi. DiGi Node keeps trying." : null,
-                NodeSessionState.UpdateRequired => string.IsNullOrWhiteSpace(version) ? "DiGi Node must be updated before it can take jobs." : string.Format(CultureInfo.CurrentCulture, "DiGi Node must be updated to version {0} or newer before it can take jobs.", version),
+                NodeSessionState.Offline when reported || isDelivered == false => isRunning && !isJobOfflineShown ? "Offline \u2014 the job continues and reports when the connection is back." : "Cannot reach DiGi. DiGi Node keeps trying.",
+                NodeSessionState.UpdateRequired => string.IsNullOrWhiteSpace(version_Minimum) ? "DiGi Node must be updated before it can take jobs." : string.Format(CultureInfo.CurrentCulture, "DiGi Node must be updated to version {0} or newer before it can take jobs.", version_Minimum),
                 NodeSessionState.Refused => keyUnavailable ? "Windows can no longer open the key of this machine. Connect it again." : "This machine was removed from your account.",
                 _ => null
             };
@@ -495,7 +802,14 @@ namespace DiGi.Node.UI.Windows
             bool paired = nodeSessionState_Shown is not (NodeSessionState.NotPaired or NodeSessionState.Refused);
 
             ShowChanged(TextBlock_Activity, paired || nodeSettingOptions.Paused ? Query.ActivityText(nodeSettingOptions, nodeBusyReason, isRunning) : null);
-            ShowChanged(TextBlock_Jobs, paired && !isPairing ? Query.WorkerHostText(hasWorkerHost, sandboxOk) : null);
+            // A failed check has its own red banner.
+            bool isSandboxFailed = hasWorkerHost && sandboxOk == false;
+            Border_Sandbox.Visibility = isSandboxFailed ? Visibility.Visible : Visibility.Collapsed;
+            ShowChanged(TextBlock_Jobs, paired && !isPairing && !isSandboxFailed ? Query.WorkerHostText(hasWorkerHost, sandboxOk) : null);
+
+            TextBlock_Version.Text = Query.VersionText(version, hasWorkerHost, sandboxOk);
+            Show(TextBlock_Specification, Query.SpecificationText(nodeSpecification));
+            GroupBox_Activity.Visibility = paired && !isPairing ? Visibility.Visible : Visibility.Collapsed;
 
             string? text_WindowsTooOld = paired && IsWindowsTooOld ? string.Format(CultureInfo.CurrentCulture, "This version of Windows is too old for DiGi Node jobs. Windows build {0} or newer is needed; install the updates in Windows Update.", minimumWindowsBuild) : null;
             ShowChanged(TextBlock_WindowsTooOld, text_WindowsTooOld);

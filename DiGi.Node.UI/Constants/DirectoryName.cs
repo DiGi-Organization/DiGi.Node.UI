@@ -16,6 +16,11 @@ namespace DiGi.Node.UI.Constants
         public const string Jobs = "jobs";
 
         /// <summary>
+        /// The folder of the log files, inside the data folder; the shared logger writes there.
+        /// </summary>
+        public const string Logs = "logs";
+
+        /// <summary>
         /// The folder of the claims of the held jobs, inside the data folder; a restarted tray starts the worker again from it. It is not inside a job folder, which the job can write.
         /// </summary>
         public const string Claims = "claims";

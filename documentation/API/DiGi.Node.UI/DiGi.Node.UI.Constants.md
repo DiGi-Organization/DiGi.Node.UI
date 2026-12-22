@@ -120,6 +120,19 @@ public const string Jobs = "jobs";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.DirectoryName.Logs'></a>
+
+## DirectoryName\.Logs Field
+
+The folder of the log files, inside the data folder; the shared logger writes there\.
+
+```csharp
+public const string Logs = "logs";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.DirectoryName.Outbox'></a>
 
 ## DirectoryName\.Outbox Field
@@ -158,6 +171,19 @@ public static class FileName
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → FileName
 ### Fields
+
+<a name='DiGi.Node.UI.Constants.FileName.Events'></a>
+
+## FileName\.Events Field
+
+The events about this machine of the last 30 days, the list the window shows; it holds no secret\.
+
+```csharp
+public const string Events = "events.json";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 <a name='DiGi.Node.UI.Constants.FileName.Identity'></a>
 
@@ -289,6 +315,32 @@ public static class RegistryName
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → RegistryName
 ### Fields
 
+<a name='DiGi.Node.UI.Constants.RegistryName.ApplicationUserModelId'></a>
+
+## RegistryName\.ApplicationUserModelId Field
+
+The application user model id of the toasts of this application\.
+
+```csharp
+public const string ApplicationUserModelId = "DiGi.Node.UI";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RegistryName.ApplicationUserModelSubKey'></a>
+
+## RegistryName\.ApplicationUserModelSubKey Field
+
+The sub key under which Windows looks up the applications that show notifications\.
+
+```csharp
+public const string ApplicationUserModelSubKey = "Software\Classes\AppUserModelId";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.RegistryName.RunSubKey'></a>
 
 ## RegistryName\.RunSubKey Field
@@ -353,6 +405,19 @@ public static class RouteName
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → RouteName
 ### Fields
+
+<a name='DiGi.Node.UI.Constants.RouteName.Events'></a>
+
+## RouteName\.Events Field
+
+Lists the events about this machine after a serial, oldest first; asked with GET \(04 §3\)\.
+
+```csharp
+public const string Events = "node/events";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 <a name='DiGi.Node.UI.Constants.RouteName.Heartbeat'></a>
 
@@ -653,6 +718,19 @@ public static readonly TimeSpan EarlyAnswerPause;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.EventRetention'></a>
+
+## Timing\.EventRetention Field
+
+How long the tray keeps the events about this machine \(08 §2\)\.
+
+```csharp
+public static readonly TimeSpan EventRetention;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.FirstMaxWaitSeconds'></a>
 
 ## Timing\.FirstMaxWaitSeconds Field
@@ -752,6 +830,19 @@ The longest time between two progress reports of one job: the lease renewal \(16
 
 ```csharp
 public static readonly TimeSpan LeaseRenewal;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.LogSweep'></a>
+
+## Timing\.LogSweep Field
+
+How often the tray sweeps its log files while it runs\.
+
+```csharp
+public static readonly TimeSpan LogSweep;
 ```
 
 #### Field Value

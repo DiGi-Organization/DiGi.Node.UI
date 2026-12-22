@@ -3,6 +3,44 @@
 ## DiGi\.Node\.UI\.Windows Namespace
 ### Classes
 
+<a name='DiGi.Node.UI.Windows.AboutDataWindow'></a>
+
+## AboutDataWindow Class
+
+"About this machine's data" \(17 §4\.1\): what this machine sends, who can see it and how long it is kept\.
+
+```csharp
+public class AboutDataWindow : System.Windows.Window, System.Windows.Markup.IComponentConnector
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Threading\.DispatcherObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.threading.dispatcherobject 'System\.Windows\.Threading\.DispatcherObject') → [System\.Windows\.DependencyObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.dependencyobject 'System\.Windows\.DependencyObject') → [System\.Windows\.Media\.Visual](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.visual 'System\.Windows\.Media\.Visual') → [System\.Windows\.UIElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.uielement 'System\.Windows\.UIElement') → [System\.Windows\.FrameworkElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.frameworkelement 'System\.Windows\.FrameworkElement') → [System\.Windows\.Controls\.Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control 'System\.Windows\.Controls\.Control') → [System\.Windows\.Controls\.ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol 'System\.Windows\.Controls\.ContentControl') → [System\.Windows\.Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window 'System\.Windows\.Window') → AboutDataWindow
+
+Implements [System\.Windows\.Markup\.IComponentConnector](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector 'System\.Windows\.Markup\.IComponentConnector')
+### Constructors
+
+<a name='DiGi.Node.UI.Windows.AboutDataWindow.AboutDataWindow()'></a>
+
+## AboutDataWindow\(\) Constructor
+
+Initializes a new instance of the [AboutDataWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.AboutDataWindow 'DiGi\.Node\.UI\.Windows\.AboutDataWindow') class\.
+
+```csharp
+public AboutDataWindow();
+```
+### Methods
+
+<a name='DiGi.Node.UI.Windows.AboutDataWindow.InitializeComponent()'></a>
+
+## AboutDataWindow\.InitializeComponent\(\) Method
+
+InitializeComponent
+
+```csharp
+public void InitializeComponent();
+```
+
+Implements [InitializeComponent\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector.initializecomponent 'System\.Windows\.Markup\.IComponentConnector\.InitializeComponent')
+
 <a name='DiGi.Node.UI.Windows.ExitWindow'></a>
 
 ## ExitWindow Class
@@ -258,6 +296,20 @@ The change to make\.
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the changed settings were saved\.
 
+<a name='DiGi.Node.UI.Windows.MainWindow.CreateSettingsWindow()'></a>
+
+## MainWindow\.CreateSettingsWindow\(\) Method
+
+Creates the window of "More settings…", which saves through this window\.
+
+```csharp
+public DiGi.Node.UI.Windows.SettingsWindow CreateSettingsWindow();
+```
+
+#### Returns
+[SettingsWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.SettingsWindow 'DiGi\.Node\.UI\.Windows\.SettingsWindow')  
+The window, not yet shown\.
+
 <a name='DiGi.Node.UI.Windows.MainWindow.EndPairing(string)'></a>
 
 ## MainWindow\.EndPairing\(string\) Method
@@ -286,6 +338,27 @@ public void InitializeComponent();
 ```
 
 Implements [InitializeComponent\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector.initializecomponent 'System\.Windows\.Markup\.IComponentConnector\.InitializeComponent')
+
+<a name='DiGi.Node.UI.Windows.MainWindow.LoadNodeEventsAsync(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_System.Collections.Generic.List_DiGi.Node.Classes.NodeEvent___)'></a>
+
+## MainWindow\.LoadNodeEventsAsync\(Func\<CancellationToken,Task\<List\<NodeEvent\>\>\>\) Method
+
+Reads the events in the background with a progress bar at the bottom left and shows them\. A read that answers null or fails is shown as unknown; closing the window cancels the read\.
+
+```csharp
+public System.Threading.Tasks.Task LoadNodeEventsAsync(System.Func<System.Threading.CancellationToken,System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.Node.Classes.NodeEvent>?>>? func);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.LoadNodeEventsAsync(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_System.Collections.Generic.List_DiGi.Node.Classes.NodeEvent___).func'></a>
+
+`func` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.Node\.Classes\.NodeEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeevent 'DiGi\.Node\.Classes\.NodeEvent')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')
+
+The read, or null for none\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends when the events are shown, or nothing is to be shown\.
 
 <a name='DiGi.Node.UI.Windows.MainWindow.SetBudgetNoticeClosed(bool)'></a>
 
@@ -397,6 +470,29 @@ The jobs, or null for none\.
 
 Whether a job runs now, which shows the machine as busy\.
 
+<a name='DiGi.Node.UI.Windows.MainWindow.SetNodeEvents(System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_,bool)'></a>
+
+## MainWindow\.SetNodeEvents\(IEnumerable\<NodeEvent\>, bool\) Method
+
+Shows the events about this machine, newest first\.
+
+```csharp
+public void SetNodeEvents(System.Collections.Generic.IEnumerable<DiGi.Node.Classes.NodeEvent>? nodeEvents, bool isStale=false);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetNodeEvents(System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_,bool).nodeEvents'></a>
+
+`nodeEvents` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.Node\.Classes\.NodeEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeevent 'DiGi\.Node\.Classes\.NodeEvent')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The events, or null when they are unknown, which is said and never shown as an empty list\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetNodeEvents(System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_,bool).isStale'></a>
+
+`isStale` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the last read failed, so that newer events may be missing\.
+
 <a name='DiGi.Node.UI.Windows.MainWindow.SetSessionState(DiGi.Node.UI.Enums.NodeSessionState,string,bool)'></a>
 
 ## MainWindow\.SetSessionState\(NodeSessionState, string, bool\) Method
@@ -443,6 +539,23 @@ public void SetSpecification(DiGi.Node.Classes.NodeSpecification? nodeSpecificat
 
 The specification, or null when it is unknown\.
 
+<a name='DiGi.Node.UI.Windows.MainWindow.SetVersion(string)'></a>
+
+## MainWindow\.SetVersion\(string\) Method
+
+Takes the version of the tray to show\.
+
+```csharp
+public void SetVersion(string? version);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetVersion(string).version'></a>
+
+`version` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The version, or null when unknown\.
+
 <a name='DiGi.Node.UI.Windows.MainWindow.SetWorkerHost(bool,System.Nullable_bool_)'></a>
 
 ## MainWindow\.SetWorkerHost\(bool, Nullable\<bool\>\) Method
@@ -482,6 +595,40 @@ public void ShowError(string? text);
 `text` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The text of the error, or null to remove the one shown\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ShowNodeEvent(System.Guid)'></a>
+
+## MainWindow\.ShowNodeEvent\(Guid\) Method
+
+Marks one event in the Activity list and scrolls to it\. An event that is not there yet is marked when it arrives\.
+
+```csharp
+public void ShowNodeEvent(System.Guid id);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ShowNodeEvent(System.Guid).id'></a>
+
+`id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The id of the event\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ShowNotice(string)'></a>
+
+## MainWindow\.ShowNotice\(string\) Method
+
+Shows a sentence about something done, or removes it\.
+
+```csharp
+public void ShowNotice(string? text);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ShowNotice(string).text'></a>
+
+`text` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The sentence, or null to remove the one shown\.
 
 <a name='DiGi.Node.UI.Windows.MainWindow.ShowPairing()'></a>
 
@@ -532,6 +679,33 @@ public void ShowResumed(string? text);
 `text` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The sentence to show\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.TryApply(System.Action_DiGi.Node.UI.Classes.NodeSettingOptions_,System.Collections.Generic.List_string_)'></a>
+
+## MainWindow\.TryApply\(Action\<NodeSettingOptions\>, List\<string\>\) Method
+
+Makes a change to the settings and saves it at once, without showing anything about a refused one\.
+
+```csharp
+public bool TryApply(System.Action<DiGi.Node.UI.Classes.NodeSettingOptions>? action, out System.Collections.Generic.List<string> errors);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.TryApply(System.Action_DiGi.Node.UI.Classes.NodeSettingOptions_,System.Collections.Generic.List_string_).action'></a>
+
+`action` [System\.Action&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')[NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')
+
+The change to make\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.TryApply(System.Action_DiGi.Node.UI.Classes.NodeSettingOptions_,System.Collections.Generic.List_string_).errors'></a>
+
+`errors` [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+The English sentences that say why nothing was saved; empty on success\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the changed settings were saved\.
 ### Events
 
 <a name='DiGi.Node.UI.Windows.MainWindow.BudgetNoticeClosed'></a>
@@ -555,6 +729,19 @@ Occurs when the user wants to connect this machine to a DiGi account\.
 
 ```csharp
 public event EventHandler? ConnectRequested;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Windows.MainWindow.CopyDiagnosticsRequested'></a>
+
+## MainWindow\.CopyDiagnosticsRequested Event
+
+Occurs when the user wants the diagnostics copied\.
+
+```csharp
+public event EventHandler? CopyDiagnosticsRequested;
 ```
 
 #### Event Type
@@ -585,6 +772,19 @@ public event EventHandler<Guid>? JobHandBackRequested;
 
 #### Event Type
 [System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
+
+<a name='DiGi.Node.UI.Windows.MainWindow.LogsFolderRequested'></a>
+
+## MainWindow\.LogsFolderRequested Event
+
+Occurs when the user wants the folder of the logs opened\.
+
+```csharp
+public event EventHandler? LogsFolderRequested;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
 
 <a name='DiGi.Node.UI.Windows.MainWindow.NodeSettingOptionsChanged'></a>
 
@@ -624,3 +824,172 @@ public event EventHandler? PairingPageRequested;
 
 #### Event Type
 [System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ReportProblemRequested'></a>
+
+## MainWindow\.ReportProblemRequested Event
+
+Occurs when the user wants to report a problem, or to see the diagnostics\.
+
+```csharp
+public event EventHandler? ReportProblemRequested;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Windows.ProblemReportWindow'></a>
+
+## ProblemReportWindow Class
+
+The window of "Report problem" \(08 §7\.1\): the user reads and trims the diagnostics, then the text is copied and the user's own e\-mail program opens\. Nothing is sent by the tray\.
+
+```csharp
+public class ProblemReportWindow : System.Windows.Window, System.Windows.Markup.IComponentConnector
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Threading\.DispatcherObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.threading.dispatcherobject 'System\.Windows\.Threading\.DispatcherObject') → [System\.Windows\.DependencyObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.dependencyobject 'System\.Windows\.DependencyObject') → [System\.Windows\.Media\.Visual](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.visual 'System\.Windows\.Media\.Visual') → [System\.Windows\.UIElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.uielement 'System\.Windows\.UIElement') → [System\.Windows\.FrameworkElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.frameworkelement 'System\.Windows\.FrameworkElement') → [System\.Windows\.Controls\.Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control 'System\.Windows\.Controls\.Control') → [System\.Windows\.Controls\.ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol 'System\.Windows\.Controls\.ContentControl') → [System\.Windows\.Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window 'System\.Windows\.Window') → ProblemReportWindow
+
+Implements [System\.Windows\.Markup\.IComponentConnector](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector 'System\.Windows\.Markup\.IComponentConnector')
+### Constructors
+
+<a name='DiGi.Node.UI.Windows.ProblemReportWindow.ProblemReportWindow(string,string,string,System.Func_string,bool_,System.Func_System.Uri,bool_)'></a>
+
+## ProblemReportWindow\(string, string, string, Func\<string,bool\>, Func\<Uri,bool\>\) Constructor
+
+Initializes a new instance of the [ProblemReportWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.ProblemReportWindow 'DiGi\.Node\.UI\.Windows\.ProblemReportWindow') class\.
+
+```csharp
+public ProblemReportWindow(string? text, string? address, string? subject, System.Func<string,bool>? func_Copy=null, System.Func<System.Uri,bool>? func_Open=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.ProblemReportWindow.ProblemReportWindow(string,string,string,System.Func_string,bool_,System.Func_System.Uri,bool_).text'></a>
+
+`text` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The diagnostics, already redacted\.
+
+<a name='DiGi.Node.UI.Windows.ProblemReportWindow.ProblemReportWindow(string,string,string,System.Func_string,bool_,System.Func_System.Uri,bool_).address'></a>
+
+`address` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The problem report address the server last said, or null\.
+
+<a name='DiGi.Node.UI.Windows.ProblemReportWindow.ProblemReportWindow(string,string,string,System.Func_string,bool_,System.Func_System.Uri,bool_).subject'></a>
+
+`subject` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The subject of the e\-mail\.
+
+<a name='DiGi.Node.UI.Windows.ProblemReportWindow.ProblemReportWindow(string,string,string,System.Func_string,bool_,System.Func_System.Uri,bool_).func_Copy'></a>
+
+`func_Copy` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')
+
+Puts a text on the clipboard and says whether it worked, or null for the clipboard of Windows\.
+
+<a name='DiGi.Node.UI.Windows.ProblemReportWindow.ProblemReportWindow(string,string,string,System.Func_string,bool_,System.Func_System.Uri,bool_).func_Open'></a>
+
+`func_Open` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')
+
+Opens the mail address and says whether it worked, or null for the shell of Windows\.
+### Methods
+
+<a name='DiGi.Node.UI.Windows.ProblemReportWindow.CopyAndOpen()'></a>
+
+## ProblemReportWindow\.CopyAndOpen\(\) Method
+
+Copies the text exactly as it stands in the window and, with an address, opens the e\-mail program\. The result is said in the window\.
+
+```csharp
+public bool CopyAndOpen();
+```
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the text was copied and, with an address, the e\-mail program was opened\.
+
+<a name='DiGi.Node.UI.Windows.ProblemReportWindow.InitializeComponent()'></a>
+
+## ProblemReportWindow\.InitializeComponent\(\) Method
+
+InitializeComponent
+
+```csharp
+public void InitializeComponent();
+```
+
+Implements [InitializeComponent\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector.initializecomponent 'System\.Windows\.Markup\.IComponentConnector\.InitializeComponent')
+
+<a name='DiGi.Node.UI.Windows.SettingsWindow'></a>
+
+## SettingsWindow Class
+
+The window behind "More settings…": every setting of this machine with its range, its default and "Reset to default"\. Nothing is written until Save, and Save writes only what the user changed\.
+
+The rows are built in code from [DiGi\.Node\.Create\.NodeSettingDefinitions](https://learn.microsoft.com/en-us/dotnet/api/digi.node.create.nodesettingdefinitions 'DiGi\.Node\.Create\.NodeSettingDefinitions'). A row of the setting X has the names `Panel_X`, `TextBox_X` or `CheckBox_X`, and `Button_Reset_X`.
+
+```csharp
+public class SettingsWindow : System.Windows.Window, System.Windows.Markup.IComponentConnector
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Threading\.DispatcherObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.threading.dispatcherobject 'System\.Windows\.Threading\.DispatcherObject') → [System\.Windows\.DependencyObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.dependencyobject 'System\.Windows\.DependencyObject') → [System\.Windows\.Media\.Visual](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.visual 'System\.Windows\.Media\.Visual') → [System\.Windows\.UIElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.uielement 'System\.Windows\.UIElement') → [System\.Windows\.FrameworkElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.frameworkelement 'System\.Windows\.FrameworkElement') → [System\.Windows\.Controls\.Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control 'System\.Windows\.Controls\.Control') → [System\.Windows\.Controls\.ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol 'System\.Windows\.Controls\.ContentControl') → [System\.Windows\.Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window 'System\.Windows\.Window') → SettingsWindow
+
+Implements [System\.Windows\.Markup\.IComponentConnector](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector 'System\.Windows\.Markup\.IComponentConnector')
+### Constructors
+
+<a name='DiGi.Node.UI.Windows.SettingsWindow.SettingsWindow(DiGi.Node.UI.Classes.NodeSettingOptions,bool,System.Func_System.Collections.Generic.IReadOnlyDictionary_string,string_,System.Collections.Generic.List_string__)'></a>
+
+## SettingsWindow\(NodeSettingOptions, bool, Func\<IReadOnlyDictionary\<string,string\>,List\<string\>\>\) Constructor
+
+Initializes a new instance of the [SettingsWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.SettingsWindow 'DiGi\.Node\.UI\.Windows\.SettingsWindow') class\.
+
+```csharp
+public SettingsWindow(DiGi.Node.UI.Classes.NodeSettingOptions? nodeSettingOptions, bool hasBattery, System.Func<System.Collections.Generic.IReadOnlyDictionary<string,string?>,System.Collections.Generic.List<string>>? func_Save);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.SettingsWindow.SettingsWindow(DiGi.Node.UI.Classes.NodeSettingOptions,bool,System.Func_System.Collections.Generic.IReadOnlyDictionary_string,string_,System.Collections.Generic.List_string__).nodeSettingOptions'></a>
+
+`nodeSettingOptions` [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')
+
+The settings in use, or null for the default values\.
+
+<a name='DiGi.Node.UI.Windows.SettingsWindow.SettingsWindow(DiGi.Node.UI.Classes.NodeSettingOptions,bool,System.Func_System.Collections.Generic.IReadOnlyDictionary_string,string_,System.Collections.Generic.List_string__).hasBattery'></a>
+
+`hasBattery` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether this machine has a battery, which shows the two settings about it\.
+
+<a name='DiGi.Node.UI.Windows.SettingsWindow.SettingsWindow(DiGi.Node.UI.Classes.NodeSettingOptions,bool,System.Func_System.Collections.Generic.IReadOnlyDictionary_string,string_,System.Collections.Generic.List_string__).func_Save'></a>
+
+`func_Save` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')
+
+Saves the changed values, by property name, and answers the English sentences that say why nothing was saved; empty on success\.
+### Methods
+
+<a name='DiGi.Node.UI.Windows.SettingsWindow.InitializeComponent()'></a>
+
+## SettingsWindow\.InitializeComponent\(\) Method
+
+InitializeComponent
+
+```csharp
+public void InitializeComponent();
+```
+
+Implements [InitializeComponent\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector.initializecomponent 'System\.Windows\.Markup\.IComponentConnector\.InitializeComponent')
+
+<a name='DiGi.Node.UI.Windows.SettingsWindow.Save()'></a>
+
+## SettingsWindow\.Save\(\) Method
+
+Saves what was changed\. A refused change is shown in the window in words, nothing is written and the window stays\.
+
+```csharp
+public bool Save();
+```
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the changes were saved, or there were none\.

@@ -6,92 +6,134 @@
         SizeToContent="Height"
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen">
-    <StackPanel Margin="16">
-        <!-- State line -->
-        <StackPanel Orientation="Horizontal">
-            <Ellipse x:Name="Ellipse_State" Width="12" Height="12" Margin="0,0,8,0" VerticalAlignment="Center" />
-            <TextBlock x:Name="TextBlock_State" FontSize="16" FontWeight="SemiBold" />
+    <DockPanel>
+        <!-- The progress of a read of the server, at the bottom left -->
+        <StackPanel x:Name="StackPanel_Loading" DockPanel.Dock="Bottom" Margin="16,4,16,8" Orientation="Horizontal" Visibility="Collapsed">
+            <ProgressBar Width="120" Height="8" IsIndeterminate="True" />
+            <TextBlock Margin="8,0,0,0" Text="Reading the activity…" />
         </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="16">
+                <!-- State line -->
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="Ellipse_State" Width="12" Height="12" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TextBlock_State" FontSize="16" FontWeight="SemiBold" />
+                </StackPanel>
 
-        <!-- Machine name -->
-        <DockPanel x:Name="DockPanel_MachineName" Margin="0,12,0,0">
-            <Button x:Name="Button_Rename" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,2" Content="_Rename" Click="Button_Rename_Click" />
-            <TextBlock x:Name="TextBlock_MachineName" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        </DockPanel>
-        <StackPanel x:Name="StackPanel_Rename" Margin="0,12,0,0" Visibility="Collapsed">
-            <Label x:Name="Label_DisplayName" Padding="0,0,0,4" Target="{Binding ElementName=TextBox_DisplayName}" Content="Machine _name (leave empty to use the Windows name)" />
-            <DockPanel>
-                <Button x:Name="Button_RenameCancel" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,2" Content="Cancel" Click="Button_RenameCancel_Click" />
-                <Button x:Name="Button_RenameSave" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,2" Content="_Save" Click="Button_RenameSave_Click" />
-                <TextBox x:Name="TextBox_DisplayName" Padding="2" VerticalContentAlignment="Center" KeyDown="TextBox_DisplayName_KeyDown" />
-            </DockPanel>
-        </StackPanel>
-
-        <!-- What the connection needs from the user -->
-        <TextBlock x:Name="TextBlock_Connection" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
-
-        <!-- Why the machine takes no jobs for the moment -->
-        <TextBlock x:Name="TextBlock_Activity" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
-
-        <!-- Windows support (09 §6.1) -->
-        <TextBlock x:Name="TextBlock_WindowsTooOld" Margin="0,8,0,0" Foreground="#B45309" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
-        <TextBlock x:Name="TextBlock_WindowsUpdate" Margin="0,8,0,0" Foreground="#B45309" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
-
-        <!-- Jobs run only on a computer that passed the sandbox check -->
-        <TextBlock x:Name="TextBlock_Jobs" Margin="0,8,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Visibility="Collapsed" Text="Jobs do not run on this machine yet: this version of DiGi Node has no sandbox check." />
-
-        <!-- The held jobs (08 §3) -->
-        <TextBlock x:Name="TextBlock_Resumed" Margin="0,8,0,0" Foreground="#15803D" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
-        <ScrollViewer x:Name="ScrollViewer_Jobs" MaxHeight="320" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed">
-            <StackPanel x:Name="StackPanel_Jobs" />
-        </ScrollViewer>
-
-        <!-- Not paired, or removed from the account -->
-        <StackPanel x:Name="StackPanel_Connect" Margin="0,16,0,0">
-            <Button x:Name="Button_Connect" Padding="12,6" Click="Button_Connect_Click" />
-            <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Text="The page where you approve it can also replace a machine you already have, for example after a reinstall." />
-        </StackPanel>
-
-        <!-- Pairing -->
-        <StackPanel x:Name="StackPanel_Pairing" Margin="0,16,0,0" Visibility="Collapsed">
-            <TextBlock x:Name="TextBlock_Pairing" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-            <StackPanel x:Name="StackPanel_PairingCode" Visibility="Collapsed">
-                <TextBox x:Name="TextBox_UserCode" Margin="0,8,0,0" HorizontalAlignment="Center" Background="Transparent" BorderThickness="0" FontFamily="Consolas" FontSize="36" IsReadOnly="True" AutomationProperties.Name="Pairing code" />
-                <TextBox x:Name="TextBox_PairingAddress" Margin="0,4,0,0" Background="Transparent" BorderThickness="0" IsReadOnly="True" TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.Name="Address of the pairing page" />
-            </StackPanel>
-            <WrapPanel Margin="0,12,0,0" HorizontalAlignment="Right">
-                <Button x:Name="Button_OpenPairingPage" Margin="0,0,8,0" Padding="12,2" Content="_Open the page again" IsEnabled="False" Click="Button_OpenPairingPage_Click" />
-                <Button x:Name="Button_CancelPairing" Padding="12,2" Content="Cance_l" Click="Button_CancelPairing_Click" />
-            </WrapPanel>
-        </StackPanel>
-
-        <!-- What the machine gives, shown once after pairing -->
-        <Border x:Name="Border_Budget" Margin="0,16,0,0" Padding="8" BorderThickness="1" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" Visibility="Collapsed">
-            <StackPanel>
-                <TextBlock x:Name="TextBlock_Budget" TextWrapping="Wrap" />
-                <WrapPanel Margin="0,8,0,0" HorizontalAlignment="Right">
-                    <Button x:Name="Button_BudgetChange" Margin="0,0,8,0" Padding="12,2" Content="C_hange" Click="Button_BudgetChange_Click" />
-                    <Button x:Name="Button_BudgetClose" Padding="12,2" Content="Cl_ose" Click="Button_BudgetClose_Click" />
-                </WrapPanel>
-            </StackPanel>
-        </Border>
-
-        <!-- Settings -->
-        <GroupBox Margin="0,16,0,0" Padding="8" Header="Settings">
-            <StackPanel>
-                <CheckBox x:Name="CheckBox_StartWithWindows" Content="Start _with Windows" Click="CheckBox_StartWithWindows_Click" />
-                <CheckBox x:Name="CheckBox_OnlyWhenIdle" Margin="0,6,0,0" Content="Only when _idle" Click="CheckBox_OnlyWhenIdle_Click" />
-                <DockPanel Margin="0,10,0,0">
-                    <Button x:Name="Button_Pause" DockPanel.Dock="Right" MinWidth="90" Padding="12,2" Click="Button_Pause_Click" />
-                    <Label Padding="0,0,8,0" VerticalAlignment="Center" Target="{Binding ElementName=TextBox_MaxCpuPercent}" Content="Max _CPU" />
-                    <TextBox x:Name="TextBox_MaxCpuPercent" Width="48" Padding="2" MaxLength="3" VerticalContentAlignment="Center" KeyDown="TextBox_MaxCpuPercent_KeyDown" LostKeyboardFocus="TextBox_MaxCpuPercent_LostKeyboardFocus" />
-                    <TextBlock Margin="4,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Text="%" />
+                <!-- Machine name -->
+                <DockPanel x:Name="DockPanel_MachineName" Margin="0,12,0,0">
+                    <Button x:Name="Button_Rename" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,2" Content="_Rename" Click="Button_Rename_Click" />
+                    <TextBlock x:Name="TextBlock_MachineName" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
-                <!-- Its own message: a click on another control saves that control and must not remove this one -->
-                <TextBlock x:Name="TextBlock_MaxCpuPercentError" Margin="0,6,0,0" Foreground="#B91C1C" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
-            </StackPanel>
-        </GroupBox>
+                <StackPanel x:Name="StackPanel_Rename" Margin="0,12,0,0" Visibility="Collapsed">
+                    <Label x:Name="Label_DisplayName" Padding="0,0,0,4" Target="{Binding ElementName=TextBox_DisplayName}" Content="Machine _name (leave empty to use the Windows name)" />
+                    <DockPanel>
+                        <Button x:Name="Button_RenameCancel" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,2" Content="Cancel" Click="Button_RenameCancel_Click" />
+                        <Button x:Name="Button_RenameSave" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,2" Content="_Save" Click="Button_RenameSave_Click" />
+                        <TextBox x:Name="TextBox_DisplayName" Padding="2" VerticalContentAlignment="Center" KeyDown="TextBox_DisplayName_KeyDown" />
+                    </DockPanel>
+                </StackPanel>
 
-        <TextBlock x:Name="TextBlock_Error" Margin="0,12,0,0" Foreground="#B91C1C" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
-    </StackPanel>
+                <!-- Version, sandbox state and the computer (08 §3) -->
+                <TextBlock x:Name="TextBlock_Version" Margin="0,8,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" />
+                <TextBlock x:Name="TextBlock_Specification" Margin="0,2,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Visibility="Collapsed" />
+
+                <Border x:Name="Border_Sandbox" Margin="0,12,0,0" Padding="8" Background="#B91C1C" Visibility="Collapsed">
+                    <TextBlock Foreground="White" TextWrapping="Wrap">
+                        <Run Text="The sandbox check failed, so this machine takes no jobs." />
+                        <Hyperlink x:Name="Hyperlink_Diagnostics" Foreground="White" Click="Hyperlink_Diagnostics_Click">Show diagnostics</Hyperlink>
+                    </TextBlock>
+                </Border>
+
+                <!-- What the connection needs from the user -->
+                <TextBlock x:Name="TextBlock_Connection" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+
+                <!-- Why the machine takes no jobs for the moment -->
+                <TextBlock x:Name="TextBlock_Activity" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+
+                <!-- Windows support (09 §6.1) -->
+                <TextBlock x:Name="TextBlock_WindowsTooOld" Margin="0,8,0,0" Foreground="#B45309" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock x:Name="TextBlock_WindowsUpdate" Margin="0,8,0,0" Foreground="#B45309" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+
+                <!-- Jobs run only on a computer that passed the sandbox check -->
+                <TextBlock x:Name="TextBlock_Jobs" Margin="0,8,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Visibility="Collapsed" Text="Jobs do not run on this machine yet: this version of DiGi Node has no sandbox check." />
+
+                <!-- The held jobs (08 §3) -->
+                <TextBlock x:Name="TextBlock_Resumed" Margin="0,8,0,0" Foreground="#15803D" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+                <ScrollViewer x:Name="ScrollViewer_Jobs" MaxHeight="320" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed">
+                    <StackPanel x:Name="StackPanel_Jobs" />
+                </ScrollViewer>
+
+                <!-- Not paired, or removed from the account -->
+                <StackPanel x:Name="StackPanel_Connect" Margin="0,16,0,0">
+                    <Button x:Name="Button_Connect" Padding="12,6" Click="Button_Connect_Click" />
+                    <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Text="The page where you approve it can also replace a machine you already have, for example after a reinstall." />
+                </StackPanel>
+
+                <!-- Pairing -->
+                <StackPanel x:Name="StackPanel_Pairing" Margin="0,16,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="TextBlock_Pairing" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <StackPanel x:Name="StackPanel_PairingCode" Visibility="Collapsed">
+                        <TextBox x:Name="TextBox_UserCode" Margin="0,8,0,0" HorizontalAlignment="Center" Background="Transparent" BorderThickness="0" FontFamily="Consolas" FontSize="36" IsReadOnly="True" AutomationProperties.Name="Pairing code" />
+                        <TextBox x:Name="TextBox_PairingAddress" Margin="0,4,0,0" Background="Transparent" BorderThickness="0" IsReadOnly="True" TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.Name="Address of the pairing page" />
+                    </StackPanel>
+                    <WrapPanel Margin="0,12,0,0" HorizontalAlignment="Right">
+                        <Button x:Name="Button_OpenPairingPage" Margin="0,0,8,0" Padding="12,2" Content="_Open the page again" IsEnabled="False" Click="Button_OpenPairingPage_Click" />
+                        <Button x:Name="Button_CancelPairing" Padding="12,2" Content="Cance_l" Click="Button_CancelPairing_Click" />
+                    </WrapPanel>
+                </StackPanel>
+
+                <!-- What the machine gives, shown once after pairing -->
+                <Border x:Name="Border_Budget" Margin="0,16,0,0" Padding="8" BorderThickness="1" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="TextBlock_Budget" TextWrapping="Wrap" />
+                        <WrapPanel Margin="0,8,0,0" HorizontalAlignment="Right">
+                            <Button x:Name="Button_BudgetChange" Margin="0,0,8,0" Padding="12,2" Content="C_hange" Click="Button_BudgetChange_Click" />
+                            <Button x:Name="Button_BudgetClose" Padding="12,2" Content="Cl_ose" Click="Button_BudgetClose_Click" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- The events about this machine of the last 30 days, newest first (08 §2) -->
+                <GroupBox x:Name="GroupBox_Activity" Margin="0,16,0,0" Padding="8" Header="Activity" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="TextBlock_ActivityStatus" TextWrapping="Wrap" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+                        <ListBox x:Name="ListBox_Activity" MaxHeight="220" BorderThickness="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Activity" Visibility="Collapsed" />
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Settings -->
+                <GroupBox Margin="0,16,0,0" Padding="8" Header="Settings">
+                    <StackPanel>
+                        <CheckBox x:Name="CheckBox_StartWithWindows" Content="Start _with Windows" Click="CheckBox_StartWithWindows_Click" />
+                        <CheckBox x:Name="CheckBox_OnlyWhenIdle" Margin="0,6,0,0" Content="Only when _idle" Click="CheckBox_OnlyWhenIdle_Click" />
+                        <DockPanel Margin="0,10,0,0">
+                            <Button x:Name="Button_Pause" DockPanel.Dock="Right" MinWidth="90" Padding="12,2" Click="Button_Pause_Click" />
+                            <Label Padding="0,0,8,0" VerticalAlignment="Center" Target="{Binding ElementName=TextBox_MaxCpuPercent}" Content="Max _CPU" />
+                            <TextBox x:Name="TextBox_MaxCpuPercent" Width="48" Padding="2" MaxLength="3" VerticalContentAlignment="Center" KeyDown="TextBox_MaxCpuPercent_KeyDown" LostKeyboardFocus="TextBox_MaxCpuPercent_LostKeyboardFocus" />
+                            <TextBlock Margin="4,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Text="%" />
+                        </DockPanel>
+                        <!-- Its own message: a click on another control saves that control and must not remove this one -->
+                        <TextBlock x:Name="TextBlock_MaxCpuPercentError" Margin="0,6,0,0" Foreground="#B91C1C" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+                        <WrapPanel Margin="0,4,0,0">
+                            <Button x:Name="Button_MoreSettings" Margin="0,6,8,0" Padding="12,2" Content="_More settings…" Click="Button_MoreSettings_Click" />
+                            <Button x:Name="Button_Diagnostics" Margin="0,6,8,0" Padding="12,2" Content="_Diagnostics ▾" Click="Button_Diagnostics_Click">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem x:Name="MenuItem_LogsFolder" Header="_Logs folder" Click="MenuItem_LogsFolder_Click" />
+                                        <MenuItem x:Name="MenuItem_CopyDiagnostics" Header="_Copy diagnostics" Click="MenuItem_CopyDiagnostics_Click" />
+                                        <MenuItem x:Name="MenuItem_ReportProblem" Header="_Report problem…" Click="MenuItem_ReportProblem_Click" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </Button>
+                            <Button x:Name="Button_AboutData" Margin="0,6,0,0" Padding="12,2" Content="A_bout this machine's data" Click="Button_AboutData_Click" />
+                        </WrapPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <TextBlock x:Name="TextBlock_Notice" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock x:Name="TextBlock_Error" Margin="0,12,0,0" Foreground="#B91C1C" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </Window>

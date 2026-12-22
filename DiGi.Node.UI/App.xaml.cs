@@ -36,7 +36,8 @@ namespace DiGi.Node.UI
                 return;
             }
 
-            nodeTrayApplicationContext = new NodeTrayApplicationContext(dataDirectory, !Query.IsAutostart(e.Args));
+            // The toaster registers the application with Windows at its first toast; only the running application creates it.
+            nodeTrayApplicationContext = new NodeTrayApplicationContext(dataDirectory, !Query.IsAutostart(e.Args), null, new WindowsNodeToaster());
             if (nodeTrayApplicationContext.IsSecondaryInstance || nodeTrayApplicationContext.IsBlockedByAnotherAccount)
             {
                 Shutdown();

@@ -283,6 +283,592 @@ The token that ends the loop\.
 [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
 A task that ends only with the cancellation\.
 
+<a name='DiGi.Node.UI.Classes.NodeDataRow'></a>
+
+## NodeDataRow Class
+
+One row of the table "About this machine's data" \(17 §4\.1\)\.
+
+```csharp
+public class NodeDataRow
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeDataRow
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeDataRow.NodeDataRow(string,string,string,string)'></a>
+
+## NodeDataRow\(string, string, string, string\) Constructor
+
+Initializes a new instance of the [NodeDataRow](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeDataRow 'DiGi\.Node\.UI\.Classes\.NodeDataRow') class\.
+
+```csharp
+public NodeDataRow(string information, string source, string visibility, string retention);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeDataRow.NodeDataRow(string,string,string,string).information'></a>
+
+`information` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+What is kept\.
+
+<a name='DiGi.Node.UI.Classes.NodeDataRow.NodeDataRow(string,string,string,string).source'></a>
+
+`source` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+Where it is collected from, or a dash\.
+
+<a name='DiGi.Node.UI.Classes.NodeDataRow.NodeDataRow(string,string,string,string).visibility'></a>
+
+`visibility` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+Who can see it, or a dash\.
+
+<a name='DiGi.Node.UI.Classes.NodeDataRow.NodeDataRow(string,string,string,string).retention'></a>
+
+`retention` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+How long it is kept, or a dash\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeDataRow.Information'></a>
+
+## NodeDataRow\.Information Property
+
+Gets what is kept\.
+
+```csharp
+public string Information { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeDataRow.Retention'></a>
+
+## NodeDataRow\.Retention Property
+
+Gets how long it is kept\.
+
+```csharp
+public string Retention { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeDataRow.Source'></a>
+
+## NodeDataRow\.Source Property
+
+Gets where it is collected from\.
+
+```csharp
+public string Source { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeDataRow.Visibility'></a>
+
+## NodeDataRow\.Visibility Property
+
+Gets who can see it\.
+
+```csharp
+public string Visibility { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics'></a>
+
+## NodeDiagnostics Class
+
+What the diagnostics of the tray say\. It holds no input, result or token; the text made of it is redacted as well\.
+
+```csharp
+public class NodeDiagnostics
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeDiagnostics
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.ApplicationVersion'></a>
+
+## NodeDiagnostics\.ApplicationVersion Property
+
+Gets the version of the tray, or null\.
+
+```csharp
+public string? ApplicationVersion { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.CreatedAt'></a>
+
+## NodeDiagnostics\.CreatedAt Property
+
+Gets the time the diagnostics were collected, or null\.
+
+```csharp
+public System.Nullable<System.DateTimeOffset> CreatedAt { get; init; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.HasWorkerHost'></a>
+
+## NodeDiagnostics\.HasWorkerHost Property
+
+Gets a value indicating whether this version has a part that runs packages\.
+
+```csharp
+public bool HasWorkerHost { get; init; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.IsDelivered'></a>
+
+## NodeDiagnostics\.IsDelivered Property
+
+Gets whether the last heartbeat got through, or null before the first one\.
+
+```csharp
+public System.Nullable<bool> IsDelivered { get; init; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.IsPaused'></a>
+
+## NodeDiagnostics\.IsPaused Property
+
+Gets a value indicating whether the user paused the machine\.
+
+```csharp
+public bool IsPaused { get; init; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.LogLines'></a>
+
+## NodeDiagnostics\.LogLines Property
+
+Gets the last lines of the log of the tray, or null when the log could not be read\.
+
+```csharp
+public System.Collections.Generic.List<string>? LogLines { get; init; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.NodeBusyReason'></a>
+
+## NodeDiagnostics\.NodeBusyReason Property
+
+Gets the reason the machine claims nothing\.
+
+```csharp
+public DiGi.Node.Enums.NodeBusyReason NodeBusyReason { get; init; }
+```
+
+#### Property Value
+[DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.NodeJobInfos'></a>
+
+## NodeDiagnostics\.NodeJobInfos Property
+
+Gets the held jobs, of which only the id and the state are written\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeJobInfo>? NodeJobInfos { get; init; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeJobInfo](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobInfo 'DiGi\.Node\.UI\.Classes\.NodeJobInfo')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.NodeSessionState'></a>
+
+## NodeDiagnostics\.NodeSessionState Property
+
+Gets the state of the connection\.
+
+```csharp
+public DiGi.Node.UI.Enums.NodeSessionState NodeSessionState { get; init; }
+```
+
+#### Property Value
+[NodeSessionState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState 'DiGi\.Node\.UI\.Enums\.NodeSessionState')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.OsVersion'></a>
+
+## NodeDiagnostics\.OsVersion Property
+
+Gets the version of Windows, or null\.
+
+```csharp
+public string? OsVersion { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.RuntimeApi'></a>
+
+## NodeDiagnostics\.RuntimeApi Property
+
+Gets the version of the runtime contract, or null\.
+
+```csharp
+public System.Nullable<int> RuntimeApi { get; init; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.SandboxOk'></a>
+
+## NodeDiagnostics\.SandboxOk Property
+
+Gets the result of the sandbox check, or null before one\.
+
+```csharp
+public System.Nullable<bool> SandboxOk { get; init; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeDiagnostics.WorkerVersion'></a>
+
+## NodeDiagnostics\.WorkerVersion Property
+
+Gets the version of the worker, or null\.
+
+```csharp
+public string? WorkerVersion { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeEventData'></a>
+
+## NodeEventData Class
+
+The content of events\.json: the events about this machine the tray has read, and how far it has read\. It holds no secret\.
+
+```csharp
+public class NodeEventData : DiGi.Core.Classes.SerializableObject, DiGi.Node.Interfaces.INodeSerializableObject, DiGi.Node.Interfaces.INodeObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → NodeEventData
+
+Implements [DiGi\.Node\.Interfaces\.INodeSerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeserializableobject 'DiGi\.Node\.Interfaces\.INodeSerializableObject'), [DiGi\.Node\.Interfaces\.INodeObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeobject 'DiGi\.Node\.Interfaces\.INodeObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.NodeEventData(DiGi.Node.UI.Classes.NodeEventData)'></a>
+
+## NodeEventData\(NodeEventData\) Constructor
+
+Initializes a new instance of the [NodeEventData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeEventData 'DiGi\.Node\.UI\.Classes\.NodeEventData') class as a copy of another instance\.
+
+```csharp
+public NodeEventData(DiGi.Node.UI.Classes.NodeEventData? nodeEventData);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.NodeEventData(DiGi.Node.UI.Classes.NodeEventData).nodeEventData'></a>
+
+`nodeEventData` [NodeEventData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeEventData 'DiGi\.Node\.UI\.Classes\.NodeEventData')
+
+The instance to copy, or null for an empty instance\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.NodeEventData(System.Guid,System.Nullable_long_,long,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_)'></a>
+
+## NodeEventData\(Guid, Nullable\<long\>, long, IEnumerable\<NodeEvent\>\) Constructor
+
+Initializes a new instance of the [NodeEventData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeEventData 'DiGi\.Node\.UI\.Classes\.NodeEventData') class\.
+
+```csharp
+public NodeEventData(System.Guid nodeId, System.Nullable<long> cursor, long historySerial, System.Collections.Generic.IEnumerable<DiGi.Node.Classes.NodeEvent>? nodeEvents);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.NodeEventData(System.Guid,System.Nullable_long_,long,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_).nodeId'></a>
+
+`nodeId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The machine the events are about\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.NodeEventData(System.Guid,System.Nullable_long_,long,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_).cursor'></a>
+
+`cursor` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The serial to ask for the events after, or null before the first successful read\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.NodeEventData(System.Guid,System.Nullable_long_,long,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_).historySerial'></a>
+
+`historySerial` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The newest serial at the time of the first read: events up to it are history and are never told again\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.NodeEventData(System.Guid,System.Nullable_long_,long,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_).nodeEvents'></a>
+
+`nodeEvents` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.Node\.Classes\.NodeEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeevent 'DiGi\.Node\.Classes\.NodeEvent')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The events\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.NodeEventData(System.Text.Json.Nodes.JsonObject)'></a>
+
+## NodeEventData\(JsonObject\) Constructor
+
+Initializes a new instance of the [NodeEventData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeEventData 'DiGi\.Node\.UI\.Classes\.NodeEventData') class from its JSON representation\.
+
+```csharp
+public NodeEventData(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.NodeEventData(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to read\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.Cursor'></a>
+
+## NodeEventData\.Cursor Property
+
+Gets the serial to ask for the events after, or null before the first successful read\.
+
+```csharp
+public System.Nullable<long> Cursor { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.HistorySerial'></a>
+
+## NodeEventData\.HistorySerial Property
+
+Gets the newest serial at the time of the first read: events up to it are history and are never told again\.
+
+```csharp
+public long HistorySerial { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.NodeEvents'></a>
+
+## NodeEventData\.NodeEvents Property
+
+Gets the events\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.Node.Classes.NodeEvent>? NodeEvents { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.Node\.Classes\.NodeEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeevent 'DiGi\.Node\.Classes\.NodeEvent')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeEventData.NodeId'></a>
+
+## NodeEventData\.NodeId Property
+
+Gets the machine the events are about\.
+
+```csharp
+public System.Guid NodeId { get; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed'></a>
+
+## NodeEventFeed Class
+
+The events about this machine \(08 §2\): it asks the server for what is new when the heartbeat's `eventSerial` is above what it has read, keeps the events of the last 30 days in events\.json and tells which of the new ones deserve a toast\.
+
+The first read starts 30 days back; what existed then is history and is never told. Events of another machine, from an earlier pairing, are forgotten. Thread-safe: one update runs at a time.
+
+```csharp
+public sealed class NodeEventFeed : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeEventFeed
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.NodeEventFeed(DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Guid,System.TimeProvider)'></a>
+
+## NodeEventFeed\(NodeSession, NodeWebAPIClient, string, Guid, TimeProvider\) Constructor
+
+Initializes a new instance of the [NodeEventFeed](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeEventFeed 'DiGi\.Node\.UI\.Classes\.NodeEventFeed') class and reads what was stored before\.
+
+```csharp
+public NodeEventFeed(DiGi.Node.UI.Classes.NodeSession nodeSession, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient, string dataDirectory, System.Guid nodeId, System.TimeProvider? timeProvider=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.NodeEventFeed(DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Guid,System.TimeProvider).nodeSession'></a>
+
+`nodeSession` [NodeSession](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession 'DiGi\.Node\.UI\.Classes\.NodeSession')
+
+The session of the machine\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.NodeEventFeed(DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Guid,System.TimeProvider).nodeWebAPIClient'></a>
+
+`nodeWebAPIClient` [NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')
+
+The calls to the server\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.NodeEventFeed(DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Guid,System.TimeProvider).dataDirectory'></a>
+
+`dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The data folder of the tray\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.NodeEventFeed(DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Guid,System.TimeProvider).nodeId'></a>
+
+`nodeId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The machine the tray is paired as\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.NodeEventFeed(DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Guid,System.TimeProvider).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock, or null for the system clock\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.Cursor'></a>
+
+## NodeEventFeed\.Cursor Property
+
+Gets the serial the events are read up to, or null before the first successful read\.
+
+```csharp
+public System.Nullable<long> Cursor { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.IsRead'></a>
+
+## NodeEventFeed\.IsRead Property
+
+Gets whether the last update reached the end of the events: null before the first one, false when it failed\.
+
+```csharp
+public System.Nullable<bool> IsRead { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.Dispose()'></a>
+
+## NodeEventFeed\.Dispose\(\) Method
+
+Releases the lock of the updates\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.IsBehind(long)'></a>
+
+## NodeEventFeed\.IsBehind\(long\) Method
+
+Says whether the server has events the feed has not read\.
+
+```csharp
+public bool IsBehind(long eventSerial);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.IsBehind(long).eventSerial'></a>
+
+`eventSerial` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The `eventSerial` of the heartbeat\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when nothing was read yet or the serial is above the cursor\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.NodeEvents()'></a>
+
+## NodeEventFeed\.NodeEvents\(\) Method
+
+Gets the events of the last 30 days, newest first\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.Node.Classes.NodeEvent>? NodeEvents();
+```
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.Node\.Classes\.NodeEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeevent 'DiGi\.Node\.Classes\.NodeEvent')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The events, empty when there are none, or null when they are unknown: nothing was read yet\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.UpdateAsync(long,bool,System.Threading.CancellationToken)'></a>
+
+## NodeEventFeed\.UpdateAsync\(long, bool, CancellationToken\) Method
+
+Reads what is new, page by page, and stores it\. Nothing is asked when the serial is not above the cursor\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.Node.Classes.NodeEvent>> UpdateAsync(long eventSerial, bool quietWhileWorking, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.UpdateAsync(long,bool,System.Threading.CancellationToken).eventSerial'></a>
+
+`eventSerial` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The `eventSerial` of the heartbeat\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.UpdateAsync(long,bool,System.Threading.CancellationToken).quietWhileWorking'></a>
+
+`quietWhileWorking` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether only decisions and security events are toasted\.
+
+<a name='DiGi.Node.UI.Classes.NodeEventFeed.UpdateAsync(long,bool,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the requests; only a requested cancellation is thrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.Node\.Classes\.NodeEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeevent 'DiGi\.Node\.Classes\.NodeEvent')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The new events to toast, oldest first; never the history of the first read\. A read that failed is told by [IsRead](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeEventFeed.IsRead 'DiGi\.Node\.UI\.Classes\.NodeEventFeed\.IsRead')\.
+
 <a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop'></a>
 
 ## NodeHeartbeatLoop Class
@@ -847,6 +1433,19 @@ Gets a value indicating whether the share of the work done is unknown\.
 
 ```csharp
 public bool IsIndeterminate { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.IsInterrupted'></a>
+
+## NodeJobInfo\.IsInterrupted Property
+
+Gets a value indicating whether the job is held but has no worker now: it was interrupted and continues later\.
+
+```csharp
+public bool IsInterrupted { get; init; }
 ```
 
 #### Property Value
@@ -3520,34 +4119,40 @@ public class NodeTrayApplicationContext : DiGi.UI.Windows.Classes.TrayApplicatio
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Forms\.ApplicationContext](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.applicationcontext 'System\.Windows\.Forms\.ApplicationContext') → [DiGi\.UI\.Windows\.Classes\.TrayApplicationContext&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.ui.windows.classes.trayapplicationcontext-1 'DiGi\.UI\.Windows\.Classes\.TrayApplicationContext\`1')[MainWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.MainWindow 'DiGi\.Node\.UI\.Windows\.MainWindow')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.ui.windows.classes.trayapplicationcontext-1 'DiGi\.UI\.Windows\.Classes\.TrayApplicationContext\`1') → NodeTrayApplicationContext
 ### Constructors
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost)'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeToaster)'></a>
 
-## NodeTrayApplicationContext\(string, bool, INodeWorkerHost\) Constructor
+## NodeTrayApplicationContext\(string, bool, INodeWorkerHost, INodeToaster\) Constructor
 
 Initializes a new instance of the [NodeTrayApplicationContext](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayApplicationContext 'DiGi\.Node\.UI\.Classes\.NodeTrayApplicationContext') class: it reads the data folder, builds the tray, applies Start with Windows and, for a paired machine, starts the connection to the server and the heartbeat\. A second start and a blocked start do none of this\.
 
 ```csharp
-public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, DiGi.Node.UI.Interfaces.INodeWorkerHost? nodeWorkerHost=null);
+public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, DiGi.Node.UI.Interfaces.INodeWorkerHost? nodeWorkerHost=null, DiGi.Node.UI.Interfaces.INodeToaster? nodeToaster=null);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost).dataDirectory'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeToaster).dataDirectory'></a>
 
 `dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The data folder that holds the settings and the identity\.
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost).showWindowOnStartup'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeToaster).showWindowOnStartup'></a>
 
 `showWindowOnStartup` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the window is shown: true for a start by the user, false for a start by Windows\.
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost).nodeWorkerHost'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeToaster).nodeWorkerHost'></a>
 
 `nodeWorkerHost` [INodeWorkerHost](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost')
 
 The part that runs packages, or null when this version has none\.
+
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeToaster).nodeToaster'></a>
+
+`nodeToaster` [INodeToaster](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeToaster 'DiGi\.Node\.UI\.Interfaces\.INodeToaster')
+
+Shows the toasts of the events, or null for none\. The application disposes it through this context\.
 ### Methods
 
 <a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.GetHoverText()'></a>
@@ -3923,6 +4528,45 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeIdResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeidresult 'DiGi\.Node\.Classes\.NodeIdResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.EventsAsync(System.Nullable_long_,int,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.EventsAsync\(Nullable\<long\>, int, string, CancellationToken\) Method
+
+Lists the events about this machine after a serial, oldest first \(`GET node/events?after=&take=`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeEventsResult>> EventsAsync(System.Nullable<long> after, int take, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.EventsAsync(System.Nullable_long_,int,string,System.Threading.CancellationToken).after'></a>
+
+`after` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The serial after which events are listed, or null for all\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.EventsAsync(System.Nullable_long_,int,string,System.Threading.CancellationToken).take'></a>
+
+`take` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+How many events at most; the server never answers more than [DiGi\.Node\.Constants\.Limit\.MaxTake](https://learn.microsoft.com/en-us/dotnet/api/digi.node.constants.limit.maxtake 'DiGi\.Node\.Constants\.Limit\.MaxTake')\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.EventsAsync(System.Nullable_long_,int,string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.EventsAsync(System.Nullable_long_,int,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeEventsResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeeventsresult 'DiGi\.Node\.Classes\.NodeEventsResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The answer\.
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient.FailJobAsync(System.Guid,DiGi.Node.Classes.NodeJobFailRequest,string,System.Threading.CancellationToken)'></a>
@@ -5037,3 +5681,89 @@ Implements [TryTake\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INod
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when this profile has the turn now\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeToaster'></a>
+
+## WindowsNodeToaster Class
+
+The toasts of Windows\. The first toast registers the application under HKCU \(no admin\), so create it only in the running application\.
+
+A click reaches [Activated](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeToaster.Activated 'DiGi\.Node\.UI\.Classes\.WindowsNodeToaster\.Activated') while this process runs; after it ended a click starts nothing.
+
+```csharp
+public sealed class WindowsNodeToaster : DiGi.Node.UI.Interfaces.INodeToaster, System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → WindowsNodeToaster
+
+Implements [INodeToaster](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeToaster 'DiGi\.Node\.UI\.Interfaces\.INodeToaster'), [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeToaster.WindowsNodeToaster(string)'></a>
+
+## WindowsNodeToaster\(string\) Constructor
+
+Initializes a new instance of the [WindowsNodeToaster](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeToaster 'DiGi\.Node\.UI\.Classes\.WindowsNodeToaster') class\. Nothing is registered yet\.
+
+```csharp
+public WindowsNodeToaster(string? applicationUserModelId=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeToaster.WindowsNodeToaster(string).applicationUserModelId'></a>
+
+`applicationUserModelId` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The application user model id, or null for [ApplicationUserModelId](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.RegistryName.ApplicationUserModelId 'DiGi\.Node\.UI\.Constants\.RegistryName\.ApplicationUserModelId')\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeToaster.Dispose()'></a>
+
+## WindowsNodeToaster\.Dispose\(\) Method
+
+Forgets the shown toasts\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeToaster.Show(string)'></a>
+
+## WindowsNodeToaster\.Show\(string\) Method
+
+Shows one toast\. A failure is logged and never thrown\.
+
+```csharp
+public bool Show(string? toastXml);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeToaster.Show(string).toastXml'></a>
+
+`toastXml` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The XML document of the toast\.
+
+Implements [Show\(string\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeToaster.Show(string) 'DiGi\.Node\.UI\.Interfaces\.INodeToaster\.Show\(string\)')
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when Windows took the toast\.
+### Events
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeToaster.Activated'></a>
+
+## WindowsNodeToaster\.Activated Event
+
+Occurs when the user clicks a toast or its Open button, with the id of the event\.
+
+```csharp
+public event EventHandler<Guid>? Activated;
+```
+
+Implements [Activated](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeToaster.Activated 'DiGi\.Node\.UI\.Interfaces\.INodeToaster\.Activated')
+
+#### Event Type
+[System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')

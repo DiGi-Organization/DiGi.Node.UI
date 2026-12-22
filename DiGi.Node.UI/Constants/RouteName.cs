@@ -79,5 +79,10 @@ namespace DiGi.Node.UI.Constants
         /// Takes an interrupted job back; <c>{0}</c> is the id of the job.
         /// </summary>
         public const string JobResume = "node/jobs/{0}/resume";
+
+        /// <summary>
+        /// Lists the events about this machine after a serial, oldest first; asked with GET (04 §3).
+        /// </summary>
+        public const string Events = "node/events";
     }
 }

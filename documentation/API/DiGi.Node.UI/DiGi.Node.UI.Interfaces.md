@@ -350,6 +350,57 @@ bool TryTake();
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when this profile has the turn now\.
 
+<a name='DiGi.Node.UI.Interfaces.INodeToaster'></a>
+
+## INodeToaster Interface
+
+Shows notifications of Windows\.
+
+```csharp
+public interface INodeToaster : System.IDisposable
+```
+
+Derived  
+↳ [WindowsNodeToaster](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeToaster 'DiGi\.Node\.UI\.Classes\.WindowsNodeToaster')
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Methods
+
+<a name='DiGi.Node.UI.Interfaces.INodeToaster.Show(string)'></a>
+
+## INodeToaster\.Show\(string\) Method
+
+Shows one toast\.
+
+```csharp
+bool Show(string? toastXml);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Interfaces.INodeToaster.Show(string).toastXml'></a>
+
+`toastXml` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The XML document of the toast; its launch and button arguments are the id of the event\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when Windows took the toast\.
+### Events
+
+<a name='DiGi.Node.UI.Interfaces.INodeToaster.Activated'></a>
+
+## INodeToaster\.Activated Event
+
+Occurs when the user clicks a toast or its Open button, with the id of the event\. It is raised on any thread\.
+
+```csharp
+event EventHandler<Guid>? Activated;
+```
+
+#### Event Type
+[System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
+
 <a name='DiGi.Node.UI.Interfaces.INodeWorker'></a>
 
 ## INodeWorker Interface

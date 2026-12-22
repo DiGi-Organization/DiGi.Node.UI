@@ -24,5 +24,10 @@ namespace DiGi.Node.UI.Constants
         /// The jobs this computer holds (16 §6.1); it holds no secret.
         /// </summary>
         public const string Journal = "journal.json";
+
+        /// <summary>
+        /// The events about this machine of the last 30 days, the list the window shows; it holds no secret.
+        /// </summary>
+        public const string Events = "events.json";
     }
 }

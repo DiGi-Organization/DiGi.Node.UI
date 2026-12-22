@@ -70,6 +70,11 @@ namespace DiGi.Node.UI.Classes
 
         private long? lowMemoryAt;
 
+        // The processor share of the settings at the last look, and whether it was changed while this manager runs.
+        private int? maxCpuPercent_Seen;
+
+        private bool isMaxCpuPercentChanged;
+
         private NodeBudget? nodeBudget;
 
         private long sweptAt;
@@ -415,7 +420,7 @@ namespace DiGi.Node.UI.Classes
                 NodeJobClaimResult? nodeJobClaimResult = nodeJobStore.Claim(nodeJournalEntry.JobId);
                 NodeJobOwner? nodeJobOwner = nodeJobClaimResult?.JobOwner;
 
-                result.Add(new NodeJobInfo(nodeJournalEntry.JobId, Query.JobName(nodeJobClaimResult), null, null, "Interrupted: it continues when this computer can run it again.", nodeJobOwner?.MaskedEmail, nodeJobOwner is not null && !nodeJobOwner.IsNodeOwner, false, false, false));
+                result.Add(new NodeJobInfo(nodeJournalEntry.JobId, Query.JobName(nodeJobClaimResult), null, null, "Interrupted: it continues when this computer can run it again.", nodeJobOwner?.MaskedEmail, nodeJobOwner is not null && !nodeJobOwner.IsNodeOwner, false, false, false) { IsInterrupted = true });
             }
 
             return result;
@@ -560,6 +565,9 @@ namespace DiGi.Node.UI.Classes
         {
             List<NodeJobSupervisor> nodeJobSupervisors = Supervisors();
 
+            isMaxCpuPercentChanged |= maxCpuPercent_Seen is int maxCpuPercent && maxCpuPercent != nodeSettingOptions.MaxCpuPercent;
+            maxCpuPercent_Seen = nodeSettingOptions.MaxCpuPercent;
+
             if (nodeJobSupervisors.Count > 0 && onBattery == true && !nodeSettingOptions.RunOnBattery)
             {
                 // A level that cannot be read counts as below the line.
@@ -602,8 +610,9 @@ namespace DiGi.Node.UI.Classes
                     isSlowed = nodeJobSupervisors_Capped.Count > 0;
                 }
             }
-            else if (IsSlowed)
+            else if (IsSlowed || isMaxCpuPercentChanged)
             {
+                // Also a changed setting: it counts at once for the running jobs (24 §4). A job already given this share is left alone.
                 foreach (NodeJobSupervisor nodeJobSupervisor in nodeJobSupervisors)
                 {
                     nodeJobSupervisor.SetCpuPercent(nodeSettingOptions.MaxCpuPercent);

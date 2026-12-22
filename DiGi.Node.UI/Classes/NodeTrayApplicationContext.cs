@@ -14,11 +14,13 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Interop;
 using System.Windows.Resources;
+using System.Windows.Threading;
 
 namespace DiGi.Node.UI.Classes
 {
@@ -46,6 +48,10 @@ namespace DiGi.Node.UI.Classes
 
         private readonly INodeWorkerHost? nodeWorkerHost;
 
+        private readonly INodeToaster? nodeToaster;
+
+        private readonly DispatcherTimer? dispatcherTimer_Logs;
+
         private readonly string? path_Identity;
 
         private readonly string? path_Settings;
@@ -70,6 +76,8 @@ namespace DiGi.Node.UI.Classes
 
         private bool isSessionEnding;
 
+        private bool isUpdatingEvents;
+
         // 1 while an update of the jobs waits for the dispatcher: a job reports more often than a window is drawn.
         private int jobsUpdate;
 
@@ -79,6 +87,9 @@ namespace DiGi.Node.UI.Classes
         // The jobs of the connection, or null without a host of workers.
         private NodeJobManager? nodeJobManager;
 
+        // The events about the machine of the connection, or null without one.
+        private NodeEventFeed? nodeEventFeed;
+
         private NodeTrayData nodeTrayData = new(false, null);
 
         private NodeTrayState? nodeTrayState_Indicator;
@@ -86,6 +97,8 @@ namespace DiGi.Node.UI.Classes
         private bool? startWithWindows_Applied;
 
         private Task? task_Connection;
+
+        private Task? task_Events;
 
         private Task? task_Heartbeat;
 
@@ -101,7 +114,8 @@ namespace DiGi.Node.UI.Classes
         /// <param name="dataDirectory">The data folder that holds the settings and the identity.</param>
         /// <param name="showWindowOnStartup">Whether the window is shown: true for a start by the user, false for a start by Windows.</param>
         /// <param name="nodeWorkerHost">The part that runs packages, or null when this version has none.</param>
-        public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, INodeWorkerHost? nodeWorkerHost = null)
+        /// <param name="nodeToaster">Shows the toasts of the events, or null for none. The application disposes it through this context.</param>
+        public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, INodeWorkerHost? nodeWorkerHost = null, INodeToaster? nodeToaster = null)
             : base("DiGi Node", new DiGi.UI.Windows.Classes.TrayApplicationContextOptions() { SingleInstanceName = "DiGi.Node.UI", ShowWindowOnStartup = showWindowOnStartup, HideOnMinimize = true, HideOnDeactivate = false })
         {
             MainWindow? mainWindow = Window;
@@ -111,6 +125,7 @@ namespace DiGi.Node.UI.Classes
             }
 
             this.nodeWorkerHost = nodeWorkerHost;
+            this.nodeToaster = nodeToaster;
             directory_Data = dataDirectory;
 
             Icon? icon = SmallIcon();
@@ -165,6 +180,20 @@ namespace DiGi.Node.UI.Classes
             mainWindow.JobCancelRequested += OnJobCancelRequested;
             mainWindow.JobHandBackRequested += OnJobHandBackRequested;
             mainWindow.SetWorkerHost(nodeWorkerHost is not null, nodeWorkerHost?.SandboxOk);
+            mainWindow.SetVersion(nodeWebAPIClient.ApplicationVersion);
+            mainWindow.LogsFolderRequested += OnLogsFolderRequested;
+            mainWindow.CopyDiagnosticsRequested += OnCopyDiagnosticsRequested;
+            mainWindow.ReportProblemRequested += OnReportProblemRequested;
+
+            if (nodeToaster is not null)
+            {
+                nodeToaster.Activated += OnToastActivated;
+            }
+
+            SweepLogs();
+            dispatcherTimer_Logs = new DispatcherTimer { Interval = Timing.LogSweep };
+            dispatcherTimer_Logs.Tick += (s, e) => SweepLogs();
+            dispatcherTimer_Logs.Start();
 
             UpdateTray();
             ApplyStartWithWindows();
@@ -216,6 +245,8 @@ namespace DiGi.Node.UI.Classes
             }
 
             SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+            dispatcherTimer_Logs?.Stop();
+            nodeToaster?.Dispose();
 
             // Before anything is cancelled: the abandon needs the session and the connection.
             ShutdownJobs(isSessionEnding ? NodeJobReason.Shutdown : NodeJobReason.NodeExit);
@@ -243,6 +274,11 @@ namespace DiGi.Node.UI.Classes
                 tasks.Add(task_Pairing);
             }
 
+            if (task_Events is not null)
+            {
+                tasks.Add(task_Events);
+            }
+
             try
             {
                 Task.WaitAll([.. tasks], TimeSpan.FromSeconds(5));
@@ -253,6 +289,7 @@ namespace DiGi.Node.UI.Classes
             }
 
             nodeJobManager?.Dispose();
+            nodeEventFeed?.Dispose();
             nodeRunTurn?.Dispose();
             nodePowerRequest?.Dispose();
             httpClient?.Dispose();
@@ -322,6 +359,10 @@ namespace DiGi.Node.UI.Classes
             // A pause, a limit or a name: the server hears it at once, and the jobs follow it.
             nodeHeartbeatLoop?.Signal();
             nodeJobManager?.Wake();
+
+            // Keep awake and the age of the logs count at once too; the quiet toasts are read when one is shown.
+            QueueJobsUpdate();
+            SweepLogs();
         }
 
         private void OnBudgetNoticeClosed(object? sender, EventArgs e)
@@ -356,7 +397,195 @@ namespace DiGi.Node.UI.Classes
                 }
 
                 UpdateTray();
+
+                if (nodeEventFeed is null || cancellationTokenSource_Connection is null)
+                {
+                    return;
+                }
+
+                // A heartbeat with a code, such as an update required, says nothing about the events.
+                if (nodeHeartbeatLoop_Sender.IsDelivered == true && nodeHeartbeatResult is { Code: null } && (nodeEventFeed.IsRead != true || nodeEventFeed.IsBehind(nodeHeartbeatResult.EventSerial)))
+                {
+                    UpdateEvents(nodeEventFeed, nodeHeartbeatResult.EventSerial, cancellationTokenSource_Connection.Token);
+                }
+                else if (nodeHeartbeatLoop_Sender.IsDelivered == false && nodeEventFeed.NodeEvents() is null)
+                {
+                    mainWindow.SetNodeEvents(null);
+                }
             });
+        }
+
+        // Reads what is new about this machine, toasts it and shows the list. One read at a time: the next heartbeat asks again.
+        private async void UpdateEvents(NodeEventFeed nodeEventFeed_Update, long eventSerial, CancellationToken cancellationToken_Connection)
+        {
+            MainWindow? mainWindow = Window;
+            if (mainWindow is null || isUpdatingEvents)
+            {
+                return;
+            }
+
+            isUpdatingEvents = true;
+            try
+            {
+                await mainWindow.LoadNodeEventsAsync(async cancellationToken =>
+                {
+                    using CancellationTokenSource cancellationTokenSource_Linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, cancellationToken_Connection);
+                    CancellationToken cancellationToken_Linked = cancellationTokenSource_Linked.Token;
+                    bool quietWhileWorking = mainWindow.NodeSettingOptions.QuietWhileWorking;
+
+                    Task<List<NodeEvent>> task = Task.Run(() => nodeEventFeed_Update.UpdateAsync(eventSerial, quietWhileWorking, cancellationToken_Linked), cancellationToken_Linked);
+                    task_Events = task;
+
+                    List<NodeEvent> nodeEvents_New = await task;
+
+                    // The connection may have ended meanwhile: its events are not shown for the next one.
+                    cancellationToken_Connection.ThrowIfCancellationRequested();
+
+                    ShowToasts(nodeEvents_New);
+
+                    return nodeEventFeed_Update.NodeEvents();
+                });
+
+                if (nodeEventFeed_Update.IsRead == false && ReferenceEquals(nodeEventFeed_Update, nodeEventFeed))
+                {
+                    mainWindow.SetNodeEvents(nodeEventFeed_Update.NodeEvents(), true);
+                }
+            }
+            finally
+            {
+                isUpdatingEvents = false;
+            }
+        }
+
+        private void ShowToasts(List<NodeEvent> nodeEvents)
+        {
+            foreach (string toastXml in Query.ToastXmls(nodeEvents))
+            {
+                nodeToaster?.Show(toastXml);
+            }
+        }
+
+        private void OnToastActivated(object? sender, Guid e)
+        {
+            // Raised on a thread of Windows.
+            Window?.Dispatcher.BeginInvoke(() =>
+            {
+                ShowMainWindow();
+                Window?.ShowNodeEvent(e);
+            });
+        }
+
+        private void ShowMainWindow()
+        {
+            MainWindow? mainWindow = Window;
+            if (mainWindow is null)
+            {
+                return;
+            }
+
+            mainWindow.WindowState = System.Windows.WindowState.Normal;
+            mainWindow.Show();
+            mainWindow.Activate();
+        }
+
+        // Old days of the log get the name of the application and go after LogDays (08 §7).
+        private void SweepLogs()
+        {
+            MainWindow? mainWindow = Window;
+            if (mainWindow is null || directory_Data is null)
+            {
+                return;
+            }
+
+            string logDirectory = Path.Combine(directory_Data, DirectoryName.Logs);
+            int logDays = mainWindow.NodeSettingOptions.LogDays;
+
+            _ = Task.Run(() => Modify.SweepLogs(logDirectory, logDays, DateTime.Now));
+        }
+
+        private string DiagnosticsText()
+        {
+            MainWindow mainWindow = Window!;
+
+            NodeDiagnostics nodeDiagnostics = new()
+            {
+                CreatedAt = DateTimeOffset.Now,
+                ApplicationVersion = nodeWebAPIClient?.ApplicationVersion,
+                WorkerVersion = nodeWorkerHost?.WorkerVersion,
+                RuntimeApi = nodeWorkerHost?.RuntimeApi,
+                OsVersion = Environment.OSVersion.Version.ToString(),
+                HasWorkerHost = nodeWorkerHost is not null,
+                SandboxOk = nodeWorkerHost?.SandboxOk,
+                NodeSessionState = mainWindow.NodeSessionState,
+                IsDelivered = nodeHeartbeatLoop?.IsDelivered,
+                NodeBusyReason = nodeHeartbeatLoop?.NodeBusyReason ?? NodeBusyReason.Undefined,
+                IsPaused = mainWindow.NodeSettingOptions.Paused,
+                NodeJobInfos = nodeJobManager?.Jobs(),
+                LogLines = directory_Data is null ? null : Query.LogLines(Path.Combine(directory_Data, DirectoryName.Logs), 200)
+            };
+
+            return Query.DiagnosticsText(nodeDiagnostics)!;
+        }
+
+        private void OnLogsFolderRequested(object? sender, EventArgs e)
+        {
+            if (directory_Data is null)
+            {
+                return;
+            }
+
+            string logDirectory = Path.Combine(directory_Data, DirectoryName.Logs);
+            try
+            {
+                Directory.CreateDirectory(logDirectory);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Serilog.Modify.Log(exception, "{Type}: the folder of the logs could not be created", nameof(NodeTrayApplicationContext));
+                return;
+            }
+
+            Open(logDirectory);
+        }
+
+        private void OnCopyDiagnosticsRequested(object? sender, EventArgs e)
+        {
+            MainWindow? mainWindow = Window;
+            if (mainWindow is null)
+            {
+                return;
+            }
+
+            mainWindow.ShowNotice(null);
+            mainWindow.ShowError(null);
+            try
+            {
+                System.Windows.Clipboard.SetText(DiagnosticsText());
+                mainWindow.ShowNotice("The diagnostics are on the clipboard. They can show machine and script names, so never put them in a public issue.");
+            }
+            catch (ExternalException exception)
+            {
+                Serilog.Modify.Log(exception, "{Type}: the clipboard could not be written", nameof(NodeTrayApplicationContext));
+                mainWindow.ShowError("The diagnostics could not be copied. Try again, or use Report problem.");
+            }
+        }
+
+        private void OnReportProblemRequested(object? sender, EventArgs e)
+        {
+            MainWindow? mainWindow = Window;
+            if (mainWindow is null)
+            {
+                return;
+            }
+
+            ProblemReportWindow problemReportWindow = new(DiagnosticsText(), nodeTrayData.ProblemReportAddress, "DiGi Node problem report (version " + (nodeWebAPIClient?.ApplicationVersion ?? "unknown") + ")");
+            if (mainWindow.IsVisible)
+            {
+                problemReportWindow.Owner = mainWindow;
+                problemReportWindow.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
+            }
+
+            problemReportWindow.ShowDialog();
         }
 
         private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
@@ -576,7 +805,7 @@ namespace DiGi.Node.UI.Classes
             }
             catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
             {
-                Serilog.Modify.Log(exception, "{Type}: the browser could not be opened", nameof(NodeTrayApplicationContext));
+                Serilog.Modify.Log(exception, "{Type}: the address or folder could not be opened", nameof(NodeTrayApplicationContext));
             }
         }
 
@@ -726,6 +955,19 @@ namespace DiGi.Node.UI.Classes
 
             nodeJobManager = nodeJobManager_New;
 
+            nodeEventFeed?.Dispose();
+            nodeEventFeed = null;
+            if (directory_Data is not null && Create.NodeIdentity(path_Identity)?.NodeId is Guid nodeId)
+            {
+                nodeEventFeed = new NodeEventFeed(nodeSession, nodeWebAPIClient, directory_Data, nodeId);
+
+                // What was read before is shown at once; the first heartbeat brings the rest.
+                if (nodeEventFeed.NodeEvents() is List<NodeEvent> nodeEvents)
+                {
+                    mainWindow.SetNodeEvents(nodeEvents);
+                }
+            }
+
             NodeHeartbeatLoop nodeHeartbeatLoop_New = new(windowsNodeMachine, nodeSession, nodeWebAPIClient, () => mainWindow.NodeSettingOptions, nodeJobManager: nodeJobManager_New);
             nodeHeartbeatLoop_New.HeartbeatChanged += OnHeartbeatChanged;
             nodeHeartbeatLoop = nodeHeartbeatLoop_New;
@@ -745,14 +987,18 @@ namespace DiGi.Node.UI.Classes
 
             Task? task_Temp = task_Heartbeat;
             Task? task_Temp_Jobs = task_Jobs;
+            // A failed read is already said in the window: here it is only waited for.
+            Task? task_Temp_Events = task_Events?.ContinueWith(x => { _ = x.Exception; }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
             NodeJobManager? nodeJobManager_Temp = nodeJobManager;
+            NodeEventFeed? nodeEventFeed_Temp = nodeEventFeed;
             nodeHeartbeatLoop = null;
             nodeJobManager = null;
+            nodeEventFeed = null;
 
             cancellationTokenSource_Temp.Cancel();
             try
             {
-                await Task.WhenAll(task, task_Temp ?? Task.CompletedTask, task_Temp_Jobs ?? Task.CompletedTask);
+                await Task.WhenAll(task, task_Temp ?? Task.CompletedTask, task_Temp_Jobs ?? Task.CompletedTask, task_Temp_Events ?? Task.CompletedTask);
             }
             catch (OperationCanceledException) when (cancellationTokenSource_Temp.IsCancellationRequested)
             {
@@ -763,7 +1009,9 @@ namespace DiGi.Node.UI.Classes
             task_Connection = null;
             task_Heartbeat = null;
             task_Jobs = null;
+            task_Events = null;
             nodeJobManager_Temp?.Dispose();
+            nodeEventFeed_Temp?.Dispose();
             QueueJobsUpdate();
         }
 
@@ -776,9 +1024,7 @@ namespace DiGi.Node.UI.Classes
             }
 
             // The reason is written in the window, which may be hidden.
-            mainWindow.WindowState = System.Windows.WindowState.Normal;
-            mainWindow.Show();
-            mainWindow.Activate();
+            ShowMainWindow();
         }
 
         private void UpdateTray()

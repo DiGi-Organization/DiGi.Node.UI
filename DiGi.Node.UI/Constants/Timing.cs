@@ -176,5 +176,15 @@ namespace DiGi.Node.UI.Constants
         /// How long the tray waits for the jobs to be given up when the process or the session ends: the <c>abandon</c> and the end of the workers.
         /// </summary>
         public static readonly TimeSpan ShutdownWait = TimeSpan.FromSeconds(5);
+
+        /// <summary>
+        /// How long the tray keeps the events about this machine (08 §2).
+        /// </summary>
+        public static readonly TimeSpan EventRetention = TimeSpan.FromDays(30);
+
+        /// <summary>
+        /// How often the tray sweeps its log files while it runs.
+        /// </summary>
+        public static readonly TimeSpan LogSweep = TimeSpan.FromHours(1);
     }
 }

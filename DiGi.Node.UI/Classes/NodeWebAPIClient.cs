@@ -109,6 +109,24 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Lists the events about this machine after a serial, oldest first (<c>GET node/events?after=&amp;take=</c>).
+        /// </summary>
+        /// <param name="after">The serial after which events are listed, or null for all.</param>
+        /// <param name="take">How many events at most; the server never answers more than <see cref="DiGi.Node.Constants.Limit.MaxTake"/>.</param>
+        /// <param name="sessionToken">The token of the session.</param>
+        /// <param name="cancellationToken">The token that cancels the request.</param>
+        /// <returns>The answer.</returns>
+        public Task<NodeWebAPIResult<NodeEventsResult>> EventsAsync(long? after, int take, string? sessionToken, CancellationToken cancellationToken = default)
+        {
+            string route = after is long serial
+                ? string.Format(CultureInfo.InvariantCulture, "{0}?after={1}&take={2}", RouteName.Events, serial, take)
+                : string.Format(CultureInfo.InvariantCulture, "{0}?take={1}", RouteName.Events, take);
+
+            // A full page of events is much longer than any other short answer.
+            return SendAsync(route, null, sessionToken, x => new NodeEventsResult(x), timeout ?? Timing.Request, JobAnswerBytes, cancellationToken);
+        }
+
+        /// <summary>
         /// Reports that a job failed (<c>node/jobs/{id}/fail</c>).
         /// </summary>
         /// <param name="jobId">The job.</param>
@@ -319,7 +337,8 @@ namespace DiGi.Node.UI.Classes
             return SendAsync(string.Format(CultureInfo.InvariantCulture, route, jobId), body, sessionToken, func, timeout ?? Timing.JobRequest, answerBytes, cancellationToken);
         }
 
-        private async Task<NodeWebAPIResult<T>> SendAsync<T>(string route, string body, string? sessionToken, Func<JsonObject, T> func, TimeSpan timeLimit, int answerBytes, CancellationToken cancellationToken)
+        // A request without a body is a GET.
+        private async Task<NodeWebAPIResult<T>> SendAsync<T>(string route, string? body, string? sessionToken, Func<JsonObject, T> func, TimeSpan timeLimit, int answerBytes, CancellationToken cancellationToken)
             where T : class
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -330,9 +349,9 @@ namespace DiGi.Node.UI.Classes
 
             try
             {
-                using HttpRequestMessage httpRequestMessage = new(HttpMethod.Post, new Uri(route, UriKind.Relative))
+                using HttpRequestMessage httpRequestMessage = new(body is null ? HttpMethod.Get : HttpMethod.Post, new Uri(route, UriKind.Relative))
                 {
-                    Content = new StringContent(body, Encoding.UTF8, "application/json")
+                    Content = body is null ? null : new StringContent(body, Encoding.UTF8, "application/json")
                 };
 
                 if (!string.IsNullOrWhiteSpace(ApplicationVersion))

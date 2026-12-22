@@ -102,6 +102,41 @@ The icon of the application, or null\.
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Drawing\.Icon](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.icon 'System\.Drawing\.Icon')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The frames, empty without an icon\.
 
+<a name='DiGi.Node.UI.Create.NodeDataRows()'></a>
+
+## Create\.NodeDataRows\(\) Method
+
+Creates the rows of the table "About this machine's data" \(17 §4\.1\), the same the web shows\. The periods of jobs and of the activity are the defaults of [DiGi\.Node\.Create\.NodeSettingDefinitions](https://learn.microsoft.com/en-us/dotnet/api/digi.node.create.nodesettingdefinitions 'DiGi\.Node\.Create\.NodeSettingDefinitions')\.
+
+```csharp
+public static System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeDataRow> NodeDataRows();
+```
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeDataRow](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeDataRow 'DiGi\.Node\.UI\.Classes\.NodeDataRow')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The rows, the last one saying what is never collected\.
+
+<a name='DiGi.Node.UI.Create.NodeEventData(string)'></a>
+
+## Create\.NodeEventData\(string\) Method
+
+Reads events\.json\. A missing file gives nothing read yet; a file that cannot be read or that is not a JSON object is logged at Error and gives the same\.
+
+```csharp
+public static DiGi.Node.UI.Classes.NodeEventData NodeEventData(string? path);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeEventData(string).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The path of the file\.
+
+#### Returns
+[NodeEventData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeEventData 'DiGi\.Node\.UI\.Classes\.NodeEventData')  
+What was read before; never null\. Its NodeId is empty when nothing was read\.
+
 <a name='DiGi.Node.UI.Create.NodeIdentity(string)'></a>
 
 ## Create\.NodeIdentity\(string\) Method
@@ -281,6 +316,72 @@ The name of the value under the sub key\.
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the value was added or removed, false when the given names are null or white space, when there is no command or when the registry refused the change\.
 
+<a name='DiGi.Node.UI.Modify.SweepLogs(string,int,System.DateTime)'></a>
+
+## Modify\.SweepLogs\(string, int, DateTime\) Method
+
+Sweeps the logger files of a directory: every `log-yyyyMMdd.txt` or `log-yyyyMMdd_NNN.txt` file dated before [today](DiGi.Node.UI.md#DiGi.Node.UI.Modify.SweepLogs(string,int,System.DateTime).today 'DiGi\.Node\.UI\.Modify\.SweepLogs\(string, int, System\.DateTime\)\.today') is moved onto `DiGi.Node.UI-yyyy-MM-dd.log` or `DiGi.Node.UI-yyyy-MM-dd_NNN.log`, overwriting an existing file of that name, and every such swept file dated before [today](DiGi.Node.UI.md#DiGi.Node.UI.Modify.SweepLogs(string,int,System.DateTime).today 'DiGi\.Node\.UI\.Modify\.SweepLogs\(string, int, System\.DateTime\)\.today') minus [days](DiGi.Node.UI.md#DiGi.Node.UI.Modify.SweepLogs(string,int,System.DateTime).days 'DiGi\.Node\.UI\.Modify\.SweepLogs\(string, int, System\.DateTime\)\.days') days is deleted\.
+
+File names are matched with a regular expression that has a match timeout; dates are parsed with [System\.DateTime\.TryParseExact\(System\.String,System\.String,System\.IFormatProvider,System\.Globalization\.DateTimeStyles,System\.DateTime@\)](https://learn.microsoft.com/en-us/dotnet/api/system.datetime.tryparseexact#system-datetime-tryparseexact(system-string-system-string-system-iformatprovider-system-globalization-datetimestyles-system-datetime@) 'System\.DateTime\.TryParseExact\(System\.String,System\.String,System\.IFormatProvider,System\.Globalization\.DateTimeStyles,System\.DateTime@\)') and the invariant culture. An IOException or an UnauthorizedAccessException on one file is caught and the sweep continues with the next file. Files that do not match the logger names are never touched.
+
+```csharp
+public static void SweepLogs(string? logDirectory, int days, System.DateTime today);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.SweepLogs(string,int,System.DateTime).logDirectory'></a>
+
+`logDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The directory that holds the logger files; null, white space or a missing directory is unusable and the sweep does nothing\.
+
+<a name='DiGi.Node.UI.Modify.SweepLogs(string,int,System.DateTime).days'></a>
+
+`days` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of days to keep the swept files; values below 1 count as 1\.
+
+<a name='DiGi.Node.UI.Modify.SweepLogs(string,int,System.DateTime).today'></a>
+
+`today` [System\.DateTime](https://learn.microsoft.com/en-us/dotnet/api/system.datetime 'System\.DateTime')
+
+The reference date; only files dated before `today.Date` are moved and only swept files dated before `today.Date` minus the effective days are deleted\.
+
+<a name='DiGi.Node.UI.Modify.TrySet(thisDiGi.Node.UI.Classes.NodeSettingOptions,System.Collections.Generic.IEnumerable_System.Collections.Generic.KeyValuePair_string,string__,System.Collections.Generic.List_string_)'></a>
+
+## Modify\.TrySet\(this NodeSettingOptions, IEnumerable\<KeyValuePair\<string,string\>\>, List\<string\>\) Method
+
+Takes entered texts into the settings, by the name of the property\. It only reads the texts: the ranges and the rules between values are checked by [NodeSettingErrors\(NodeSettingOptions\)](DiGi.Node.UI.md#DiGi.Node.UI.Query.NodeSettingErrors(DiGi.Node.UI.Classes.NodeSettingOptions) 'DiGi\.Node\.UI\.Query\.NodeSettingErrors\(DiGi\.Node\.UI\.Classes\.NodeSettingOptions\)') when the settings are saved\.
+
+A number is a whole number in the culture of the user, a switch is "True" or "False", an empty display name returns to the Windows name. A key that is not a setting is an error.
+
+```csharp
+public static bool TrySet(this DiGi.Node.UI.Classes.NodeSettingOptions? nodeSettingOptions, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string,string?>>? values, out System.Collections.Generic.List<string> errors);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.TrySet(thisDiGi.Node.UI.Classes.NodeSettingOptions,System.Collections.Generic.IEnumerable_System.Collections.Generic.KeyValuePair_string,string__,System.Collections.Generic.List_string_).nodeSettingOptions'></a>
+
+`nodeSettingOptions` [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')
+
+The settings to change; the values that could be read are set even when others could not\.
+
+<a name='DiGi.Node.UI.Modify.TrySet(thisDiGi.Node.UI.Classes.NodeSettingOptions,System.Collections.Generic.IEnumerable_System.Collections.Generic.KeyValuePair_string,string__,System.Collections.Generic.List_string_).values'></a>
+
+`values` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Collections\.Generic\.KeyValuePair&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The texts by the name of the property; a setting that is not named keeps its value\.
+
+<a name='DiGi.Node.UI.Modify.TrySet(thisDiGi.Node.UI.Classes.NodeSettingOptions,System.Collections.Generic.IEnumerable_System.Collections.Generic.KeyValuePair_string,string__,System.Collections.Generic.List_string_).errors'></a>
+
+`errors` [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+The English sentences that say which texts could not be read; empty on success\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when every text was read\.
+
 <a name='DiGi.Node.UI.Modify.TryUpdate(thisDiGi.Node.UI.Classes.NodeSettingOptions,System.Action_DiGi.Node.UI.Classes.NodeSettingOptions_,string,DiGi.Node.UI.Classes.NodeSettingOptions,System.Collections.Generic.List_string_)'></a>
 
 ## Modify\.TryUpdate\(this NodeSettingOptions, Action\<NodeSettingOptions\>, string, NodeSettingOptions, List\<string\>\) Method
@@ -325,6 +426,33 @@ The English sentences that say why nothing was saved; empty on success\.
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the changed settings were written\.
+
+<a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeEventData,string)'></a>
+
+## Modify\.Write\(this NodeEventData, string\) Method
+
+Writes events\.json atomically\.
+
+```csharp
+public static bool Write(this DiGi.Node.UI.Classes.NodeEventData? nodeEventData, string? path);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeEventData,string).nodeEventData'></a>
+
+`nodeEventData` [NodeEventData](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeEventData 'DiGi\.Node\.UI\.Classes\.NodeEventData')
+
+The events and how far they were read\.
+
+<a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeEventData,string).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The path of the file\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the file was written\.
 
 <a name='DiGi.Node.UI.Modify.Write(thisDiGi.Node.UI.Classes.NodeIdentity,string)'></a>
 
@@ -554,6 +682,27 @@ public static string DataDirectory();
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The full path of the data folder\.
 
+<a name='DiGi.Node.UI.Query.DiagnosticsText(DiGi.Node.UI.Classes.NodeDiagnostics)'></a>
+
+## Query\.DiagnosticsText\(NodeDiagnostics\) Method
+
+Writes the diagnostics as text: versions, the sandbox check, the connection, the ids and states of the jobs and the log lines\. The whole text goes through [RedactedText\(string\)](DiGi.Node.UI.md#DiGi.Node.UI.Query.RedactedText(string) 'DiGi\.Node\.UI\.Query\.RedactedText\(string\)')\.
+
+```csharp
+public static string? DiagnosticsText(DiGi.Node.UI.Classes.NodeDiagnostics? nodeDiagnostics);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.DiagnosticsText(DiGi.Node.UI.Classes.NodeDiagnostics).nodeDiagnostics'></a>
+
+`nodeDiagnostics` [NodeDiagnostics](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeDiagnostics 'DiGi\.Node\.UI\.Classes\.NodeDiagnostics')
+
+The diagnostics, or null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text, or null when [nodeDiagnostics](DiGi.Node.UI.md#DiGi.Node.UI.Query.DiagnosticsText(DiGi.Node.UI.Classes.NodeDiagnostics).nodeDiagnostics 'DiGi\.Node\.UI\.Query\.DiagnosticsText\(DiGi\.Node\.UI\.Classes\.NodeDiagnostics\)\.nodeDiagnostics') is null\.
+
 <a name='DiGi.Node.UI.Query.DisplayName(string)'></a>
 
 ## Query\.DisplayName\(string\) Method
@@ -574,6 +723,33 @@ The text the user entered\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The display name, or null when the Windows computer name is to be used\. The result is not checked against the rules of [NodeSettingErrors\(NodeSettingOptions\)](DiGi.Node.UI.md#DiGi.Node.UI.Query.NodeSettingErrors(DiGi.Node.UI.Classes.NodeSettingOptions) 'DiGi\.Node\.UI\.Query\.NodeSettingErrors\(DiGi\.Node\.UI\.Classes\.NodeSettingOptions\)')\.
+
+<a name='DiGi.Node.UI.Query.EventTimeText(System.Nullable_System.DateTimeOffset_,System.DateTimeOffset)'></a>
+
+## Query\.EventTimeText\(Nullable\<DateTimeOffset\>, DateTimeOffset\) Method
+
+Gets when an event happened, in the time of the computer: "today 09:14", "yesterday 17:02" or "12 Dec 09:14"\.
+
+```csharp
+public static string EventTimeText(System.Nullable<System.DateTimeOffset> createdAt, System.DateTimeOffset now);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.EventTimeText(System.Nullable_System.DateTimeOffset_,System.DateTimeOffset).createdAt'></a>
+
+`createdAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The time of the event, or null when unknown\.
+
+<a name='DiGi.Node.UI.Query.EventTimeText(System.Nullable_System.DateTimeOffset_,System.DateTimeOffset).now'></a>
+
+`now` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+The time now\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text, empty when the time is unknown\.
 
 <a name='DiGi.Node.UI.Query.HeartbeatTiming(DiGi.Node.Enums.NodeState,DiGi.Node.Enums.NodeBusyReason,int,int)'></a>
 
@@ -724,6 +900,33 @@ The command line arguments of this start\.
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the arguments hold the autostart argument, in any letter case\.
 
+<a name='DiGi.Node.UI.Query.IsToast(DiGi.Node.Classes.NodeEvent,bool)'></a>
+
+## Query\.IsToast\(NodeEvent, bool\) Method
+
+Tells whether the event has to be shown as a toast in the user interface: only the severities that ask for an answer or that mark a security relevant step are raised, the informational ones stay in the log\.
+
+```csharp
+public static bool IsToast(DiGi.Node.Classes.NodeEvent? nodeEvent, bool quietWhileWorking);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.IsToast(DiGi.Node.Classes.NodeEvent,bool).nodeEvent'></a>
+
+`nodeEvent` [DiGi\.Node\.Classes\.NodeEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeevent 'DiGi\.Node\.Classes\.NodeEvent')
+
+The event to inspect; a null event carries no severity and is never raised\.
+
+<a name='DiGi.Node.UI.Query.IsToast(DiGi.Node.Classes.NodeEvent,bool).quietWhileWorking'></a>
+
+`quietWhileWorking` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+true when the user interface works quietly and the events that only inform about progress are suppressed; false when they are raised as well\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true for [DiGi\.Node\.Enums\.NodeEventSeverity\.Decision](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.decision 'DiGi\.Node\.Enums\.NodeEventSeverity\.Decision') and [DiGi\.Node\.Enums\.NodeEventSeverity\.Security](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.security 'DiGi\.Node\.Enums\.NodeEventSeverity\.Security') and, when quiet work is not requested, for [DiGi\.Node\.Enums\.NodeEventSeverity\.Notice](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.notice 'DiGi\.Node\.Enums\.NodeEventSeverity\.Notice') and [DiGi\.Node\.Enums\.NodeEventSeverity\.Warning](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.warning 'DiGi\.Node\.Enums\.NodeEventSeverity\.Warning'); false for a null event, for [DiGi\.Node\.Enums\.NodeEventSeverity\.Undefined](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.undefined 'DiGi\.Node\.Enums\.NodeEventSeverity\.Undefined') and [DiGi\.Node\.Enums\.NodeEventSeverity\.Info](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeeventseverity.info 'DiGi\.Node\.Enums\.NodeEventSeverity\.Info') and for every other severity\.
+
 <a name='DiGi.Node.UI.Query.IsWindowsSupported(System.Version,bool,string)'></a>
 
 ## Query\.IsWindowsSupported\(Version, bool, string\) Method
@@ -853,6 +1056,33 @@ The job, or null\.
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The line, or null without a job\.
 
+<a name='DiGi.Node.UI.Query.LogLines(string,int)'></a>
+
+## Query\.LogLines\(string, int\) Method
+
+Gets the last lines of the log of the tray, across the files the logger writes \(`log-yyyyMMdd.txt`\) and the swept ones \(`DiGi.Node.UI-yyyy-MM-dd.log`\)\. A file the logger holds open is read too\.
+
+```csharp
+public static System.Collections.Generic.List<string>? LogLines(string? logDirectory, int count);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.LogLines(string,int).logDirectory'></a>
+
+`logDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder of the log files\.
+
+<a name='DiGi.Node.UI.Query.LogLines(string,int).count'></a>
+
+`count` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+How many lines at most\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The lines, oldest first, empty when there is no log, or null when the folder or the newest files could not be read\.
+
 <a name='DiGi.Node.UI.Query.MachineName(DiGi.Node.UI.Classes.NodeSettingOptions)'></a>
 
 ## Query\.MachineName\(NodeSettingOptions\) Method
@@ -873,6 +1103,33 @@ The settings, or null for the Windows computer name\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The name of the machine\.
+
+<a name='DiGi.Node.UI.Query.MailUri(string,string)'></a>
+
+## Query\.MailUri\(string, string\) Method
+
+Builds the mailto address the operating system opens to write an e\-mail: the address must be a plain e\-mail address, because it is handed to the shell without further escaping\.
+
+```csharp
+public static System.Uri? MailUri(string? address, string? subject);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.MailUri(string,string).address'></a>
+
+`address` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The e\-mail address the server sent; it must be a plain address with exactly one @, at least one character before the @ and a dot after it, and without whitespace, control characters or characters that could end the address or start another part of the command\.
+
+<a name='DiGi.Node.UI.Query.MailUri(string,string).subject'></a>
+
+`subject` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The subject the mail opens with; null counts as an empty subject\.
+
+#### Returns
+[System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')  
+The address to open, or null when the address is missing or does not pass\.
 
 <a name='DiGi.Node.UI.Query.NextNodeKeyName(string,System.Guid)'></a>
 
@@ -996,6 +1253,33 @@ The settings to check, or null\.
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The English sentences of the broken rules, empty when the settings are valid, or null when [nodeSettingOptions](DiGi.Node.UI.md#DiGi.Node.UI.Query.NodeSettingErrors(DiGi.Node.UI.Classes.NodeSettingOptions).nodeSettingOptions 'DiGi\.Node\.UI\.Query\.NodeSettingErrors\(DiGi\.Node\.UI\.Classes\.NodeSettingOptions\)\.nodeSettingOptions') is null\.
 
+<a name='DiGi.Node.UI.Query.NodeSettingValue(DiGi.Node.UI.Classes.NodeSettingOptions,string)'></a>
+
+## Query\.NodeSettingValue\(NodeSettingOptions, string\) Method
+
+Gets the value of one setting as the settings window shows it: a whole number, "True" or "False", or the display name\.
+
+```csharp
+public static string? NodeSettingValue(DiGi.Node.UI.Classes.NodeSettingOptions? nodeSettingOptions, string? key);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.NodeSettingValue(DiGi.Node.UI.Classes.NodeSettingOptions,string).nodeSettingOptions'></a>
+
+`nodeSettingOptions` [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')
+
+The settings, or null\.
+
+<a name='DiGi.Node.UI.Query.NodeSettingValue(DiGi.Node.UI.Classes.NodeSettingOptions,string).key'></a>
+
+`key` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the property of [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text, or null when there are no settings, the key is unknown or the display name is not set\.
+
 <a name='DiGi.Node.UI.Query.PairingUri(string,string)'></a>
 
 ## Query\.PairingUri\(string, string\) Method
@@ -1049,6 +1333,27 @@ How many items there are, or null\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text, empty when nothing is counted\.
+
+<a name='DiGi.Node.UI.Query.RedactedText(string)'></a>
+
+## Query\.RedactedText\(string\) Method
+
+Replaces every secret in the text with "\[removed\]": tokens starting with digi\_node\_, digi\_job\_ or digi\_pat\_, the token of a Bearer authorization header and JSON web tokens\.
+
+```csharp
+public static string? RedactedText(string? text);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.RedactedText(string).text'></a>
+
+`text` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The text to redact; null passes through\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text with every secret replaced by "\[removed\]", or null when the text is null\.
 
 <a name='DiGi.Node.UI.Query.RetryDelay(int,System.TimeSpan,System.TimeSpan)'></a>
 
@@ -1125,6 +1430,27 @@ The held jobs, or null\.
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text, or null when no job runs\.
 
+<a name='DiGi.Node.UI.Query.SpecificationText(DiGi.Node.Classes.NodeSpecification)'></a>
+
+## Query\.SpecificationText\(NodeSpecification\) Method
+
+Gets the one line that describes the computer: processor, cores and threads, memory and graphics, such as "AMD Ryzen 9 7950X · 16C/32T · 64 GB · NVIDIA GeForce RTX 5090 32 GB"\. What is unknown is left out\.
+
+```csharp
+public static string? SpecificationText(DiGi.Node.Classes.NodeSpecification? nodeSpecification);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.SpecificationText(DiGi.Node.Classes.NodeSpecification).nodeSpecification'></a>
+
+`nodeSpecification` [DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')
+
+The specification, or null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The line, or null when nothing is known\.
+
 <a name='DiGi.Node.UI.Query.StateText(DiGi.Node.Enums.NodeBusyReason)'></a>
 
 ## Query\.StateText\(NodeBusyReason\) Method
@@ -1187,6 +1513,54 @@ The state of the machine\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text of the state\.
+
+<a name='DiGi.Node.UI.Query.ToastXml(DiGi.Node.Classes.NodeEvent)'></a>
+
+## Query\.ToastXml\(NodeEvent\) Method
+
+Builds the XML document of a toast notification for the event\.
+
+```csharp
+public static string? ToastXml(DiGi.Node.Classes.NodeEvent? nodeEvent);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.ToastXml(DiGi.Node.Classes.NodeEvent).nodeEvent'></a>
+
+`nodeEvent` [DiGi\.Node\.Classes\.NodeEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeevent 'DiGi\.Node\.Classes\.NodeEvent')
+
+The event whose identifier and text are shown; a null event or a null or white\-space text produces no document\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The toast XML document, or null when the event or its text is missing\.
+
+<a name='DiGi.Node.UI.Query.ToastXmls(System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_,int)'></a>
+
+## Query\.ToastXmls\(IEnumerable\<NodeEvent\>, int\) Method
+
+Gets the toasts of the new events of one read\. A long absence does not flood the screen: decisions and security events come first, then the newest, and one more toast says how many are left for the Activity list\.
+
+```csharp
+public static System.Collections.Generic.List<string> ToastXmls(System.Collections.Generic.IEnumerable<DiGi.Node.Classes.NodeEvent>? nodeEvents, int count=5);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.ToastXmls(System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_,int).nodeEvents'></a>
+
+`nodeEvents` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.Node\.Classes\.NodeEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeevent 'DiGi\.Node\.Classes\.NodeEvent')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The events to tell about, or null\.
+
+<a name='DiGi.Node.UI.Query.ToastXmls(System.Collections.Generic.IEnumerable_DiGi.Node.Classes.NodeEvent_,int).count'></a>
+
+`count` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+How many events get a toast of their own\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The XML of each toast, the newest event last of those with a toast of their own, followed by the summary when events are left\.
 
 <a name='DiGi.Node.UI.Query.TrayState(bool,bool)'></a>
 
@@ -1313,6 +1687,39 @@ The most bytes the result may take\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text itself when it fits, else its start; null without a text\.
+
+<a name='DiGi.Node.UI.Query.VersionText(string,bool,System.Nullable_bool_)'></a>
+
+## Query\.VersionText\(string, bool, Nullable\<bool\>\) Method
+
+Gets the one line with the version of the tray and the state of the sandbox, such as "Version 0\.1\.0 · Sandbox OK"\.
+
+```csharp
+public static string VersionText(string? version, bool hasWorkerHost, System.Nullable<bool> sandboxOk);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.VersionText(string,bool,System.Nullable_bool_).version'></a>
+
+`version` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The version of the tray, or null when unknown\.
+
+<a name='DiGi.Node.UI.Query.VersionText(string,bool,System.Nullable_bool_).hasWorkerHost'></a>
+
+`hasWorkerHost` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether this version has a part that runs packages\.
+
+<a name='DiGi.Node.UI.Query.VersionText(string,bool,System.Nullable_bool_).sandboxOk'></a>
+
+`sandboxOk` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The result of the sandbox check, or null before one\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The line\.
 
 <a name='DiGi.Node.UI.Query.WorkerHostText(bool,System.Nullable_bool_)'></a>
 
