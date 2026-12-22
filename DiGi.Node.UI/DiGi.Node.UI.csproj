@@ -47,6 +47,11 @@
     <Resource Include="Resources\DiGi.Node.ico" />
   </ItemGroup>
 
+  <!-- The tray tries outside the sandbox what the self-check tries inside. -->
+  <ItemGroup>
+    <Compile Include="..\DiGi.Node.Canary\Classes\CanaryProbe.cs" Link="Classes\CanaryProbe.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="DiGi.Node.UI.xUnit" />
   </ItemGroup>

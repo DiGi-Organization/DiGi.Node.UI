@@ -4,6 +4,7 @@
 
 | Namespaces | |
 | :--- | :--- |
+| [DiGi\.Node\.Canary\.Classes](DiGi.Node.Canary.Classes.md 'DiGi\.Node\.Canary\.Classes') | |
 | [DiGi\.Node\.UI](DiGi.Node.UI.md 'DiGi\.Node\.UI') | |
 | [DiGi\.Node\.UI\.Classes](DiGi.Node.UI.Classes.md 'DiGi\.Node\.UI\.Classes') | |
 | [DiGi\.Node\.UI\.Constants](DiGi.Node.UI.Constants.md 'DiGi\.Node\.UI\.Constants') | |

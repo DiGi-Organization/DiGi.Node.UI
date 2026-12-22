@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Same folder as the tray, which puts it into the package cache from there. -->
+    <OutputPath>..\bin\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- The sandbox it checks exists only there. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
+      <_Parameter1>windows</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!-- A package like any other: only the contract, which comes from the worker. -->
+  <ItemGroup>
+    <Reference Include="DiGi.Node.Runtime">
+      <HintPath>..\..\DiGi.Node\bin\DiGi.Node.Runtime.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\DiGi.Node.UI\Constants\WorkerMessage.cs" Link="Constants\WorkerMessage.cs" />
+  </ItemGroup>
+
+</Project>

@@ -387,6 +387,265 @@ public System.Nullable<int> MemoryMiB { get; }
 #### Property Value
 [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
+<a name='DiGi.Node.UI.Classes.NodeCanary'></a>
+
+## NodeCanary Class
+
+The self\-check of the sandbox \(07 §4\.3\)\. It runs a package of its own in both sandboxes, lets it try what a job must not be able to do, and tries the same outside to see that it would work there\.
+
+```csharp
+internal sealed class NodeCanary
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeCanary
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.NodeCanary(System.Func_DiGi.Node.UI.Classes.NodeWorkerStart,System.Threading.CancellationToken,DiGi.Node.UI.Classes.WindowsNodeWorker_,string,string,System.Uri,string)'></a>
+
+## NodeCanary\(Func\<NodeWorkerStart,CancellationToken,WindowsNodeWorker\>, string, string, Uri, string\) Constructor
+
+Initializes a new instance of the [NodeCanary](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCanary 'DiGi\.Node\.UI\.Classes\.NodeCanary') class\.
+
+```csharp
+public NodeCanary(System.Func<DiGi.Node.UI.Classes.NodeWorkerStart,System.Threading.CancellationToken,DiGi.Node.UI.Classes.WindowsNodeWorker?> func_Start, string dataDirectory, string workerDirectory, System.Uri uri, string profilePrefix="DiGi.Node.Worker.");
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.NodeCanary(System.Func_DiGi.Node.UI.Classes.NodeWorkerStart,System.Threading.CancellationToken,DiGi.Node.UI.Classes.WindowsNodeWorker_,string,string,System.Uri,string).func_Start'></a>
+
+`func_Start` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[NodeWorkerStart](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerStart 'DiGi\.Node\.UI\.Classes\.NodeWorkerStart')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[WindowsNodeWorker](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeWorker 'DiGi\.Node\.UI\.Classes\.WindowsNodeWorker')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+Starts a worker the way jobs are started\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.NodeCanary(System.Func_DiGi.Node.UI.Classes.NodeWorkerStart,System.Threading.CancellationToken,DiGi.Node.UI.Classes.WindowsNodeWorker_,string,string,System.Uri,string).dataDirectory'></a>
+
+`dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The data folder of the tray\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.NodeCanary(System.Func_DiGi.Node.UI.Classes.NodeWorkerStart,System.Threading.CancellationToken,DiGi.Node.UI.Classes.WindowsNodeWorker_,string,string,System.Uri,string).workerDirectory'></a>
+
+`workerDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder of the worker\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.NodeCanary(System.Func_DiGi.Node.UI.Classes.NodeWorkerStart,System.Threading.CancellationToken,DiGi.Node.UI.Classes.WindowsNodeWorker_,string,string,System.Uri,string).uri'></a>
+
+`uri` [System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')
+
+The server a job must not reach\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.NodeCanary(System.Func_DiGi.Node.UI.Classes.NodeWorkerStart,System.Threading.CancellationToken,DiGi.Node.UI.Classes.WindowsNodeWorker_,string,string,System.Uri,string).profilePrefix'></a>
+
+`profilePrefix` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The start of the names of the sandbox profiles\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.RunAsync(string,System.Threading.CancellationToken)'></a>
+
+## NodeCanary\.RunAsync\(string, CancellationToken\) Method
+
+Runs the self\-check\. It takes a few seconds and leaves nothing behind\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeCanaryResult> RunAsync(string path, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.RunAsync(string,System.Threading.CancellationToken).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The package of the self\-check in the package cache\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanary.RunAsync(string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels it\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[NodeCanaryResult](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCanaryResult 'DiGi\.Node\.UI\.Classes\.NodeCanaryResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The result\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryProbe'></a>
+
+## NodeCanaryProbe Class
+
+One thing the self\-check tries in a sandbox, and what has to come out\.
+
+```csharp
+internal sealed class NodeCanaryProbe
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeCanaryProbe
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryProbe.NodeCanaryProbe(string,bool,string,string[])'></a>
+
+## NodeCanaryProbe\(string, bool, string, string\[\]\) Constructor
+
+Initializes a new instance of the [NodeCanaryProbe](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCanaryProbe 'DiGi\.Node\.UI\.Classes\.NodeCanaryProbe') class\.
+
+```csharp
+public NodeCanaryProbe(string name, bool isAllowed, string kind, params string[] arguments);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryProbe.NodeCanaryProbe(string,bool,string,string[]).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name in the log\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryProbe.NodeCanaryProbe(string,bool,string,string[]).isAllowed'></a>
+
+`isAllowed` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether it has to work; otherwise the sandbox has to stop it\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryProbe.NodeCanaryProbe(string,bool,string,string[]).kind'></a>
+
+`kind` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The kind, one of the constants of the probe class\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryProbe.NodeCanaryProbe(string,bool,string,string[]).arguments'></a>
+
+`arguments` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+What to try it with\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryProbe.Arguments'></a>
+
+## NodeCanaryProbe\.Arguments Property
+
+Gets what to try it with\.
+
+```csharp
+public System.Collections.Generic.IReadOnlyList<string> Arguments { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryProbe.IsAllowed'></a>
+
+## NodeCanaryProbe\.IsAllowed Property
+
+Gets a value indicating whether it has to work; otherwise the sandbox has to stop it\.
+
+```csharp
+public bool IsAllowed { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryProbe.Kind'></a>
+
+## NodeCanaryProbe\.Kind Property
+
+Gets the kind\.
+
+```csharp
+public string Kind { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryProbe.Name'></a>
+
+## NodeCanaryProbe\.Name Property
+
+Gets the name in the log\.
+
+```csharp
+public string Name { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryResult'></a>
+
+## NodeCanaryResult Class
+
+The result of the sandbox self\-check\.
+
+```csharp
+internal sealed class NodeCanaryResult
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeCanaryResult
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryResult.NodeCanaryResult(System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_)'></a>
+
+## NodeCanaryResult\(IEnumerable\<string\>, IEnumerable\<string\>\) Constructor
+
+Initializes a new instance of the [NodeCanaryResult](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCanaryResult 'DiGi\.Node\.UI\.Classes\.NodeCanaryResult') class\.
+
+```csharp
+public NodeCanaryResult(System.Collections.Generic.IEnumerable<string> failures, System.Collections.Generic.IEnumerable<string> unproven);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryResult.NodeCanaryResult(System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_).failures'></a>
+
+`failures` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+What the sandbox did not do as expected\.
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryResult.NodeCanaryResult(System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_).unproven'></a>
+
+`unproven` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+What could not be judged now, for example the network block without a network\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryResult.Failures'></a>
+
+## NodeCanaryResult\.Failures Property
+
+Gets what the sandbox did not do as expected\.
+
+```csharp
+public System.Collections.Generic.IReadOnlyList<string> Failures { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryResult.IsOk'></a>
+
+## NodeCanaryResult\.IsOk Property
+
+Gets the answer: true only when everything was tried and came out right, null when nothing failed and something could not be judged\.
+
+```csharp
+public System.Nullable<bool> IsOk { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeCanaryResult.Unproven'></a>
+
+## NodeCanaryResult\.Unproven Property
+
+Gets what could not be judged now\.
+
+```csharp
+public System.Collections.Generic.IReadOnlyList<string> Unproven { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
 <a name='DiGi.Node.UI.Classes.NodeCapability'></a>
 
 ## NodeCapability Class
@@ -3927,6 +4186,39 @@ public const int RuntimeApi = 1;
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 ### Methods
+
+<a name='DiGi.Node.UI.Classes.NodePackageCache.AddAsync(string,string,System.Threading.CancellationToken)'></a>
+
+## NodePackageCache\.AddAsync\(string, string, CancellationToken\) Method
+
+Puts a file that came with the tray among the unpacked files, where sandboxes can read it\.
+
+```csharp
+public System.Threading.Tasks.Task<string?> AddAsync(string path, string capabilitySid, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePackageCache.AddAsync(string,string,System.Threading.CancellationToken).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The file\.
+
+<a name='DiGi.Node.UI.Classes.NodePackageCache.AddAsync(string,string,System.Threading.CancellationToken).capabilitySid'></a>
+
+`capabilitySid` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The security identifier the unpacked files are opened to\.
+
+<a name='DiGi.Node.UI.Classes.NodePackageCache.AddAsync(string,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the work\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The place of the file, or null when it could not be put there\.
 
 <a name='DiGi.Node.UI.Classes.NodePackageCache.Dispose()'></a>
 
@@ -8127,36 +8419,48 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 Implements [INodeWorkerHost](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost'), [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
 ### Constructors
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,int,string)'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string)'></a>
 
-## WindowsNodeWorkerHost\(NodeWorkerLauncher, NodePackageCache, int, string\) Constructor
+## WindowsNodeWorkerHost\(NodeWorkerLauncher, NodePackageCache, NodeCanary, string, int, string\) Constructor
 
 Initializes a new instance of the [WindowsNodeWorkerHost](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeWorkerHost 'DiGi\.Node\.UI\.Classes\.WindowsNodeWorkerHost') class\.
 
 ```csharp
-public WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher nodeWorkerLauncher, DiGi.Node.UI.Classes.NodePackageCache nodePackageCache, int cpuPercent, string? workerVersion);
+public WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher nodeWorkerLauncher, DiGi.Node.UI.Classes.NodePackageCache nodePackageCache, DiGi.Node.UI.Classes.NodeCanary nodeCanary, string path_Canary, int cpuPercent, string? workerVersion);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,int,string).nodeWorkerLauncher'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).nodeWorkerLauncher'></a>
 
 `nodeWorkerLauncher` [NodeWorkerLauncher](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerLauncher 'DiGi\.Node\.UI\.Classes\.NodeWorkerLauncher')
 
 Starts the workers; the host disposes it\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,int,string).nodePackageCache'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).nodePackageCache'></a>
 
 `nodePackageCache` [NodePackageCache](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePackageCache 'DiGi\.Node\.UI\.Classes\.NodePackageCache')
 
 Holds the packages; the host disposes it\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,int,string).cpuPercent'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).nodeCanary'></a>
+
+`nodeCanary` [NodeCanary](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCanary 'DiGi\.Node\.UI\.Classes\.NodeCanary')
+
+The self\-check of the sandbox\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).path_Canary'></a>
+
+`path_Canary` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The package of the self\-check that came with the tray\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).cpuPercent'></a>
 
 `cpuPercent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 The processor share of all jobs together until [SetCpuPercent\(int\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeWorkerHost.SetCpuPercent(int) 'DiGi\.Node\.UI\.Classes\.WindowsNodeWorkerHost\.SetCpuPercent\(int\)') is called\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,int,string).workerVersion'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).workerVersion'></a>
 
 `workerVersion` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
@@ -8185,7 +8489,7 @@ Implements [RuntimeApi](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INode
 Gets the result of the last sandbox self\-check: null before one ran\. Only true lets the tray claim a job\.
 
 ```csharp
-public System.Nullable<bool> SandboxOk { get; }
+public System.Nullable<bool> SandboxOk { get; private set; }
 ```
 
 Implements [SandboxOk](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost.SandboxOk 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost\.SandboxOk')
@@ -8208,6 +8512,29 @@ Implements [WorkerVersion](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.IN
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 ### Methods
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.CheckSandboxAsync(System.Threading.CancellationToken)'></a>
+
+## WindowsNodeWorkerHost\.CheckSandboxAsync\(CancellationToken\) Method
+
+Checks that the sandbox stops what it has to stop, and sets [SandboxOk](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost.SandboxOk 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost\.SandboxOk') \(07 §4\.3\)\. Called after the leftover profiles are deleted and before any job is claimed, and again later while the answer is not true\.
+
+```csharp
+public System.Threading.Tasks.Task CheckSandboxAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.CheckSandboxAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the check\.
+
+Implements [CheckSandboxAsync\(CancellationToken\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost.CheckSandboxAsync(System.Threading.CancellationToken) 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost\.CheckSandboxAsync\(System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends with the check\.
 
 <a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.DeleteLeftoverProfiles()'></a>
 

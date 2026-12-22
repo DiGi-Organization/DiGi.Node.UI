@@ -1,0 +1,253 @@
+#### [DiGi\.Node\.UI](DiGi.Node.UI.Overview.md 'DiGi\.Node\.UI\.Overview')
+
+## DiGi\.Node\.Canary\.Classes Namespace
+### Classes
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe'></a>
+
+## CanaryProbe Class
+
+Tries one thing a sandbox has to stop\. The tray compiles this file too and tries the same outside, so a wrong path cannot look like a working sandbox \(07 §4\.3\)\.
+
+```csharp
+internal static class CanaryProbe
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CanaryProbe
+### Fields
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Allowed'></a>
+
+## CanaryProbe\.Allowed Field
+
+It worked\.
+
+```csharp
+internal const string Allowed = "allowed";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Broken'></a>
+
+## CanaryProbe\.Broken Field
+
+The probe itself did not run, so it says nothing\.
+
+```csharp
+internal const string Broken = "broken";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Busy'></a>
+
+## CanaryProbe\.Busy Field
+
+It could not be tried now, because another program was in the way\.
+
+```csharp
+internal const string Busy = "busy";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Clipboard'></a>
+
+## CanaryProbe\.Clipboard Field
+
+Asks the clipboard for a format nobody uses, so the answer says whether reading is allowed and no content is touched\.
+
+```csharp
+internal const string Clipboard = "clipboard";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Connect'></a>
+
+## CanaryProbe\.Connect Field
+
+Opens a connection: address, port\.
+
+```csharp
+internal const string Connect = "connect";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Denied'></a>
+
+## CanaryProbe\.Denied Field
+
+Windows refused it\.
+
+```csharp
+internal const string Denied = "denied";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Event'></a>
+
+## CanaryProbe\.Event Field
+
+Opens an event: name, or full path of the object\.
+
+```csharp
+internal const string Event = "event";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Junction'></a>
+
+## CanaryProbe\.Junction Field
+
+Reads through a new junction: folder for the junction, target folder, file name\.
+
+```csharp
+internal const string Junction = "junction";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Key'></a>
+
+## CanaryProbe\.Key Field
+
+Opens a key of Windows: name\.
+
+```csharp
+internal const string Key = "key";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.List'></a>
+
+## CanaryProbe\.List Field
+
+Lists a folder: path\.
+
+```csharp
+internal const string List = "list";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Mutex'></a>
+
+## CanaryProbe\.Mutex Field
+
+Opens a mutex: name, or full path of the object\.
+
+```csharp
+internal const string Mutex = "mutex";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Read'></a>
+
+## CanaryProbe\.Read Field
+
+Opens a file for reading: path\.
+
+```csharp
+internal const string Read = "read";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Resolve'></a>
+
+## CanaryProbe\.Resolve Field
+
+Asks for the address of a name: name\.
+
+```csharp
+internal const string Resolve = "resolve";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Section'></a>
+
+## CanaryProbe\.Section Field
+
+Opens a section: name, or full path of the object\.
+
+```csharp
+internal const string Section = "section";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Start'></a>
+
+## CanaryProbe\.Start Field
+
+Starts a program: path, arguments\.
+
+```csharp
+internal const string Start = "start";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Write'></a>
+
+## CanaryProbe\.Write Field
+
+Creates a file and deletes it: path of a file that does not exist\.
+
+```csharp
+internal const string Write = "write";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+### Methods
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Run(string,System.Collections.Generic.IReadOnlyList_string_)'></a>
+
+## CanaryProbe\.Run\(string, IReadOnlyList\<string\>\) Method
+
+Runs one probe\.
+
+```csharp
+internal static (string Outcome,int Code) Run(string kind, System.Collections.Generic.IReadOnlyList<string> arguments);
+```
+#### Parameters
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Run(string,System.Collections.Generic.IReadOnlyList_string_).kind'></a>
+
+`kind` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+What to try\.
+
+<a name='DiGi.Node.Canary.Classes.CanaryProbe.Run(string,System.Collections.Generic.IReadOnlyList_string_).arguments'></a>
+
+`arguments` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
+What to try it with\.
+
+#### Returns
+[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')  
+The outcome, and the error code when it was denied\.

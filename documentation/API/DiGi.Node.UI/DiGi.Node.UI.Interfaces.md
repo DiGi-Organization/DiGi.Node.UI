@@ -532,6 +532,27 @@ string? WorkerVersion { get; }
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 ### Methods
 
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.CheckSandboxAsync(System.Threading.CancellationToken)'></a>
+
+## INodeWorkerHost\.CheckSandboxAsync\(CancellationToken\) Method
+
+Checks that the sandbox stops what it has to stop, and sets [SandboxOk](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost.SandboxOk 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost\.SandboxOk') \(07 §4\.3\)\. Called after the leftover profiles are deleted and before any job is claimed, and again later while the answer is not true\.
+
+```csharp
+System.Threading.Tasks.Task CheckSandboxAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.CheckSandboxAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the check\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends with the check\.
+
 <a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.DeleteLeftoverProfiles()'></a>
 
 ## INodeWorkerHost\.DeleteLeftoverProfiles\(\) Method

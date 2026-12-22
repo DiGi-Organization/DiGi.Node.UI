@@ -78,6 +78,39 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Puts a file that came with the tray among the unpacked files, where sandboxes can read it.
+        /// </summary>
+        /// <param name="path">The file.</param>
+        /// <param name="capabilitySid">The security identifier the unpacked files are opened to.</param>
+        /// <param name="cancellationToken">The token that cancels the work.</param>
+        /// <returns>The place of the file, or null when it could not be put there.</returns>
+        public async Task<string?> AddAsync(string path, string capabilitySid, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                if (!TryOpenDirectories(capabilitySid) || await Query.Sha256Async(path, cancellationToken).ConfigureAwait(false) is not string sha256)
+                {
+                    return null;
+                }
+
+                string result = Path.Combine(FilesDirectory, string.Concat(sha256, Path.GetExtension(path).ToLowerInvariant()));
+                if (!string.Equals(await Query.Sha256Async(result, cancellationToken).ConfigureAwait(false), sha256, StringComparison.Ordinal))
+                {
+                    // A copy takes the rights of the folder; a file moved there would keep its own.
+                    File.Copy(path, result, true);
+                }
+
+                Touch(result);
+                return result;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Serilog.Modify.Log(exception, "{Type}: a file of the tray could not be put into the package cache", nameof(NodePackageCache));
+                return null;
+            }
+        }
+
+        /// <summary>
         /// Gets a package ready to run. Two jobs that need the same one share the download.
         /// </summary>
         /// <param name="nodePackageReference">The package the claim names.</param>

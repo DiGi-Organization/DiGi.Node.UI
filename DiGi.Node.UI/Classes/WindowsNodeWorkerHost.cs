@@ -15,6 +15,8 @@ namespace DiGi.Node.UI.Classes
     internal sealed class WindowsNodeWorkerHost : INodeWorkerHost, IDisposable
     {
         private readonly ConcurrentDictionary<Guid, NodePackageResult> nodePackageResults = [];
+        private readonly NodeCanary nodeCanary;
+        private readonly string path_Canary;
         private readonly NodePackageCache nodePackageCache;
         private readonly NodeWorkerLauncher nodeWorkerLauncher;
         private int cpuPercent;
@@ -24,12 +26,16 @@ namespace DiGi.Node.UI.Classes
         /// </summary>
         /// <param name="nodeWorkerLauncher">Starts the workers; the host disposes it.</param>
         /// <param name="nodePackageCache">Holds the packages; the host disposes it.</param>
+        /// <param name="nodeCanary">The self-check of the sandbox.</param>
+        /// <param name="path_Canary">The package of the self-check that came with the tray.</param>
         /// <param name="cpuPercent">The processor share of all jobs together until <see cref="SetCpuPercent"/> is called.</param>
         /// <param name="workerVersion">The version of the worker, or null when unknown.</param>
-        public WindowsNodeWorkerHost(NodeWorkerLauncher nodeWorkerLauncher, NodePackageCache nodePackageCache, int cpuPercent, string? workerVersion)
+        public WindowsNodeWorkerHost(NodeWorkerLauncher nodeWorkerLauncher, NodePackageCache nodePackageCache, NodeCanary nodeCanary, string path_Canary, int cpuPercent, string? workerVersion)
         {
             this.nodeWorkerLauncher = nodeWorkerLauncher;
             this.nodePackageCache = nodePackageCache;
+            this.nodeCanary = nodeCanary;
+            this.path_Canary = path_Canary;
             this.cpuPercent = cpuPercent;
             WorkerVersion = workerVersion;
         }
@@ -38,11 +44,43 @@ namespace DiGi.Node.UI.Classes
         public int? RuntimeApi => NodePackageCache.RuntimeApi;
 
         /// <inheritdoc/>
-        // TODO [NodeCanary]: set from the self-check (stage 4 of DiGi-Organization/DiGi.Node#8). Until then the tray claims no job.
-        public bool? SandboxOk => null;
+        public bool? SandboxOk { get; private set; }
 
         /// <inheritdoc/>
         public string? WorkerVersion { get; }
+
+        /// <inheritdoc/>
+        public async Task CheckSandboxAsync(CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                if (!nodeWorkerLauncher.TryPrepare(cpuPercent) || nodeWorkerLauncher.CapabilitySid is not string capabilitySid || await nodePackageCache.AddAsync(path_Canary, capabilitySid, cancellationToken).ConfigureAwait(false) is not string path)
+                {
+                    SandboxOk = false;
+                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: the sandbox check failed: it could not be prepared", nameof(WindowsNodeWorkerHost));
+                    return;
+                }
+
+                NodeCanaryResult nodeCanaryResult = await nodeCanary.RunAsync(path, cancellationToken).ConfigureAwait(false);
+                foreach (string failure in nodeCanaryResult.Failures)
+                {
+                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: the sandbox check failed: {Failure}", nameof(WindowsNodeWorkerHost), failure);
+                }
+
+                foreach (string unproven in nodeCanaryResult.Unproven)
+                {
+                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Type}: the sandbox check is not complete: {Unproven}", nameof(WindowsNodeWorkerHost), unproven);
+                }
+
+                SandboxOk = nodeCanaryResult.IsOk;
+            }
+            catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                // Whatever went wrong, nothing was proven.
+                SandboxOk = false;
+                Serilog.Modify.Log(exception, "{Type}: the sandbox check failed", nameof(WindowsNodeWorkerHost));
+            }
+        }
 
         /// <inheritdoc/>
         public void DeleteLeftoverProfiles()

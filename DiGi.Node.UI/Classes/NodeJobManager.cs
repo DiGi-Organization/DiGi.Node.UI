@@ -60,6 +60,10 @@ namespace DiGi.Node.UI.Classes
         private readonly HashSet<Guid> canceled = [];
         private bool isRecovered;
 
+        private long sandboxCheckedAt;
+
+        private Task? task_SandboxCheck;
+
         private bool isSlowed;
 
         private bool isStopping;
@@ -531,6 +535,8 @@ namespace DiGi.Node.UI.Classes
                     isRecovered = true;
                 }
 
+                CheckSandbox(cancellationToken);
+
                 NodeSettingOptions nodeSettingOptions = func_NodeSettingOptions();
                 bool? onBattery = nodeMachine.IsOnBattery();
                 TimeSpan? idleTime = nodeMachine.IdleTime();
@@ -909,6 +915,41 @@ namespace DiGi.Node.UI.Classes
             {
                 int failures = resumeBackoffs.TryGetValue(jobId, out (int Failures, long Timestamp) backoff) ? backoff.Failures + 1 : 1;
                 resumeBackoffs[jobId] = (failures, timeProvider.GetTimestamp());
+            }
+        }
+
+        // The check runs beside the loop: the outbox does not wait for it, and without a true answer nothing is claimed.
+        private void CheckSandbox(CancellationToken cancellationToken)
+        {
+            if (nodeWorkerHost is null || nodeWorkerHost.SandboxOk == true)
+            {
+                return;
+            }
+
+            if (task_SandboxCheck is not null && (!task_SandboxCheck.IsCompleted || timeProvider.GetElapsedTime(sandboxCheckedAt) < (nodeWorkerHost.SandboxOk == false ? Timing.SandboxRecheck : Timing.SandboxRetry)))
+            {
+                return;
+            }
+
+            sandboxCheckedAt = timeProvider.GetTimestamp();
+            task_SandboxCheck = Task.Run(checkAsync, CancellationToken.None);
+
+            async Task checkAsync()
+            {
+                try
+                {
+                    await nodeWorkerHost.CheckSandboxAsync(cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    return;
+                }
+                catch (Exception exception)
+                {
+                    Serilog.Modify.Log(exception, "{Type}: the sandbox check failed", nameof(NodeJobManager));
+                }
+
+                Signal();
             }
         }
 

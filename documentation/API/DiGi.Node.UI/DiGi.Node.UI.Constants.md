@@ -81,6 +81,19 @@ public static class DirectoryName
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → DirectoryName
 ### Fields
 
+<a name='DiGi.Node.UI.Constants.DirectoryName.Canary'></a>
+
+## DirectoryName\.Canary Field
+
+The folder of the sandbox self\-check, inside the data folder\. It exists only while the check runs\.
+
+```csharp
+public const string Canary = "canary";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.DirectoryName.Claims'></a>
 
 ## DirectoryName\.Claims Field
@@ -1207,6 +1220,32 @@ How long the window says that a job was resumed\.
 
 ```csharp
 public static readonly TimeSpan ResumedMessage;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.SandboxRecheck'></a>
+
+## Timing\.SandboxRecheck Field
+
+The pause before the self\-check of the sandbox runs again after it failed\.
+
+```csharp
+public static readonly TimeSpan SandboxRecheck;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.SandboxRetry'></a>
+
+## Timing\.SandboxRetry Field
+
+The pause before the self\-check of the sandbox runs again when it could not judge everything, for example without a network\.
+
+```csharp
+public static readonly TimeSpan SandboxRetry;
 ```
 
 #### Field Value

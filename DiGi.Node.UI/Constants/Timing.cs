@@ -226,5 +226,15 @@ namespace DiGi.Node.UI.Constants
         /// How long an unfinished download is kept to be continued.
         /// </summary>
         public static readonly TimeSpan PartialAge = TimeSpan.FromDays(7);
+
+        /// <summary>
+        /// The pause before the self-check of the sandbox runs again when it could not judge everything, for example without a network.
+        /// </summary>
+        public static readonly TimeSpan SandboxRetry = TimeSpan.FromMinutes(1);
+
+        /// <summary>
+        /// The pause before the self-check of the sandbox runs again after it failed.
+        /// </summary>
+        public static readonly TimeSpan SandboxRecheck = TimeSpan.FromHours(1);
     }
 }

@@ -6,6 +6,7 @@
     <File Path="Directory.Build.targets" />
     <File Path="SECURITY.md" />
   </Folder>
+  <Project Path="DiGi.Node.Canary/DiGi.Node.Canary.csproj" />
   <Project Path="DiGi.Node.UI/DiGi.Node.UI.csproj" />
   <Project Path="DiGi.Node.Worker/DiGi.Node.Worker.csproj" />
 </Solution>

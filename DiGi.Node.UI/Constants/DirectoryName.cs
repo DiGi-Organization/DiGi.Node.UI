@@ -44,5 +44,10 @@ namespace DiGi.Node.UI.Constants
         /// The folder of the downloaded packages and unfinished downloads, inside the data folder. Closed to sandboxes.
         /// </summary>
         public const string Packages = "packages";
+
+        /// <summary>
+        /// The folder of the sandbox self-check, inside the data folder. It exists only while the check runs.
+        /// </summary>
+        public const string Canary = "canary";
     }
 }

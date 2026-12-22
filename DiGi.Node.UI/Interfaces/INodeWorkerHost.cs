@@ -26,6 +26,13 @@ namespace DiGi.Node.UI.Interfaces
         string? WorkerVersion { get; }
 
         /// <summary>
+        /// Checks that the sandbox stops what it has to stop, and sets <see cref="SandboxOk"/> (07 §4.3). Called after the leftover profiles are deleted and before any job is claimed, and again later while the answer is not true.
+        /// </summary>
+        /// <param name="cancellationToken">The token that cancels the check.</param>
+        /// <returns>A task that ends with the check.</returns>
+        Task CheckSandboxAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Deletes the sandbox profiles (DiGi.Node.Worker.*) that workers of an earlier run left behind. Called once, before any worker starts (08 §8).
         /// </summary>
         void DeleteLeftoverProfiles();
