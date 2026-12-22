@@ -8,7 +8,19 @@ The Windows tray application of DiGi Node: it connects a computer to a DiGi acco
 | `DiGi.Node.Worker` | The process that runs one job. It references only `DiGi.Node.Runtime` |
 | `DiGi.Node.Canary` | The package of the sandbox self-check, which runs at every start, and of the speed measurement |
 
-**No package runs yet**: a package has to be signed with a release key, and none is compiled in (`TODO [NodeReleaseKey]`). No installer is published yet ([DiGi.Node#9](https://github.com/DiGi-Organization/DiGi.Node/issues/9)).
+**No package runs yet**: a package has to be signed with a release key, and none is compiled in (`TODO [NodeReleaseKey]`). For the same reason a normal build takes no update. No installer is published yet ([DiGi.Node#9](https://github.com/DiGi-Organization/DiGi.Node/issues/9)).
+
+## Install
+This holds from the first release on. DiGi Node needs **Windows 11, 64-bit**, no administrator rights and nothing installed before.
+
+1. In your DiGi account open **Settings → Nodes** and choose **Download DiGi Node**. Take `DiGi.Node-win-Setup.exe` only from there.
+2. Open the file. **The releases are not signed with a publisher certificate**, so Windows may say "Windows protected your PC": choose **More info → Run anyway**. The download page shows the SHA-256 to compare with
+   `Get-FileHash .\DiGi.Node-win-Setup.exe`. A company's computer may block unsigned programs; DiGi Node cannot run there yet.
+3. DiGi Node opens. Choose **Connect this machine to your DiGi account** and confirm the code in the browser.
+
+**Updates** come by themselves and are installed when you choose **Update and restart**, or when no job runs with **Install updates when no job runs** (off by default). The tray accepts only what a release key of DiGi signed, and never an older version.
+
+**Repair:** open the installer again; settings and jobs stay. **Uninstall:** Windows **Settings → Apps → Installed apps**; the machine leaves your account, and its keys, settings and data are deleted. What the program keeps is in `%LOCALAPPDATA%\DiGi.Node.Data`.
 
 Starting the program adds it to the programs that start with Windows (`HKCU\...\Run`); **Start with Windows** in the window switches that off. It sends nothing until the machine is connected to an account.
 

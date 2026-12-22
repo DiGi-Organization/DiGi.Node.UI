@@ -322,7 +322,7 @@ namespace DiGi.Node.UI.Classes
                 updateInfo = await nodeUpdateManager.CheckForUpdatesAsync().ConfigureAwait(false) ?? throw new InvalidDataException("The feed holds no newer version.");
             }
 
-            Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Information, "{Type}: version {Version} is downloaded ({Deltas} deltas)", nameof(NodeUpdater), nodeReleaseIndex.Version!, updateInfo.DeltasToTarget.Length);
+            Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Information, "{Type}: version {Version} is being downloaded ({Deltas} deltas)", nameof(NodeUpdater), nodeReleaseIndex.Version!, updateInfo.DeltasToTarget.Length);
             await nodeUpdateManager.DownloadUpdatesAsync(updateInfo, null, cancellationToken).ConfigureAwait(false);
             return updateInfo.TargetFullRelease;
         }
