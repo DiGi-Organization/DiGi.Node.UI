@@ -1,0 +1,19 @@
+<Window x:Class="DiGi.Node.UI.Windows.ExitWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DiGi Node"
+        Width="420"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="16">
+        <TextBlock TextWrapping="Wrap" Text="A job is running. Hand it back and exit, or cancel it?" />
+        <TextBlock Margin="0,8,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Text="A job that is handed back continues when DiGi Node starts again, unless another computer takes it first. A canceled job ends." />
+        <TextBlock x:Name="TextBlock_Lost" Margin="0,8,0,0" Foreground="#B45309" TextWrapping="Wrap" Visibility="Collapsed" Text="A job that cannot be started again ends either way." />
+        <WrapPanel Margin="0,16,0,0" HorizontalAlignment="Right">
+            <Button x:Name="Button_HandBack" Margin="0,0,8,0" Padding="12,2" Content="_Hand back and exit" Click="Button_HandBack_Click" />
+            <Button x:Name="Button_CancelJob" Margin="0,0,8,0" Padding="12,2" Content="_Cancel job and exit" Click="Button_CancelJob_Click" />
+            <Button x:Name="Button_Stay" Padding="12,2" Content="_Keep running" IsCancel="True" IsDefault="True" />
+        </WrapPanel>
+    </StackPanel>
+</Window>

@@ -81,6 +81,27 @@ public static class Create
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Create
 ### Methods
 
+<a name='DiGi.Node.UI.Create.AnimationIcons(System.Drawing.Icon)'></a>
+
+## Create\.AnimationIcons\(Icon\) Method
+
+Creates the frames of the tray icon while a job runs \(08 §2\): the icon fading out and back\.
+
+```csharp
+public static System.Collections.Generic.List<System.Drawing.Icon> AnimationIcons(System.Drawing.Icon? icon);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.AnimationIcons(System.Drawing.Icon).icon'></a>
+
+`icon` [System\.Drawing\.Icon](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.icon 'System\.Drawing\.Icon')
+
+The icon of the application, or null\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Drawing\.Icon](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.icon 'System\.Drawing\.Icon')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The frames, empty without an icon\.
+
 <a name='DiGi.Node.UI.Create.NodeIdentity(string)'></a>
 
 ## Create\.NodeIdentity\(string\) Method
@@ -101,6 +122,72 @@ The path of the identity file\.
 #### Returns
 [NodeIdentity](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeIdentity 'DiGi\.Node\.UI\.Classes\.NodeIdentity')  
 The identity, or null when there is no usable file, so the machine is not paired\.
+
+<a name='DiGi.Node.UI.Create.NodeJobClaimResult(DiGi.Node.Classes.NodeJobClaimResult,DiGi.Node.Classes.NodeJobResumeResult)'></a>
+
+## Create\.NodeJobClaimResult\(NodeJobClaimResult, NodeJobResumeResult\) Method
+
+Creates a claim from an earlier one and the answer of a `resume`: the new claim id, checkpoint, attempt and job token\. Without an answer it is the claim without its job token, the form that may be written to disk\.
+
+```csharp
+public static DiGi.Node.Classes.NodeJobClaimResult? NodeJobClaimResult(DiGi.Node.Classes.NodeJobClaimResult? nodeJobClaimResult, DiGi.Node.Classes.NodeJobResumeResult? nodeJobResumeResult);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeJobClaimResult(DiGi.Node.Classes.NodeJobClaimResult,DiGi.Node.Classes.NodeJobResumeResult).nodeJobClaimResult'></a>
+
+`nodeJobClaimResult` [DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')
+
+The earlier claim, or null\.
+
+<a name='DiGi.Node.UI.Create.NodeJobClaimResult(DiGi.Node.Classes.NodeJobClaimResult,DiGi.Node.Classes.NodeJobResumeResult).nodeJobResumeResult'></a>
+
+`nodeJobResumeResult` [DiGi\.Node\.Classes\.NodeJobResumeResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobresumeresult 'DiGi\.Node\.Classes\.NodeJobResumeResult')
+
+The answer of the resume, or null\.
+
+#### Returns
+[DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')  
+The claim, or null without an earlier one\.
+
+<a name='DiGi.Node.UI.Create.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.DateTimeOffset)'></a>
+
+## Create\.NodeOutboxEntry\(Guid, Guid, NodeWorkerOutcome, DateTimeOffset\) Method
+
+Creates the final transition of a job from how it ended, kept inside the limits of the server \(04 §4\): a result over 1 MiB or a missing one becomes a failure, and the message is cut to 4 KB\.
+
+```csharp
+public static DiGi.Node.UI.Classes.NodeOutboxEntry NodeOutboxEntry(System.Guid jobId, System.Guid claimId, DiGi.Node.UI.Classes.NodeWorkerOutcome? nodeWorkerOutcome, System.DateTimeOffset createdAt);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.DateTimeOffset).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Create.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.DateTimeOffset).claimId'></a>
+
+`claimId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The claim that holds it\.
+
+<a name='DiGi.Node.UI.Create.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.DateTimeOffset).nodeWorkerOutcome'></a>
+
+`nodeWorkerOutcome` [NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')
+
+How the job ended, or null when its worker said nothing\.
+
+<a name='DiGi.Node.UI.Create.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.DateTimeOffset).createdAt'></a>
+
+`createdAt` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+The time of the entry\.
+
+#### Returns
+[NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry')  
+The entry to keep in the outbox\.
 
 <a name='DiGi.Node.UI.Create.NodeSettingOptions(string)'></a>
 
@@ -360,28 +447,34 @@ public static class Query
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Query
 ### Methods
 
-<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason)'></a>
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool)'></a>
 
-## Query\.ActivityText\(NodeSettingOptions, NodeBusyReason\) Method
+## Query\.ActivityText\(NodeSettingOptions, NodeBusyReason, bool\) Method
 
 Gets the sentence that says in plain words why this machine takes no jobs for the moment\. A pause comes first\.
 
 ```csharp
-public static string? ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions? nodeSettingOptions, DiGi.Node.Enums.NodeBusyReason nodeBusyReason);
+public static string? ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions? nodeSettingOptions, DiGi.Node.Enums.NodeBusyReason nodeBusyReason, bool isRunning=false);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason).nodeSettingOptions'></a>
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool).nodeSettingOptions'></a>
 
 `nodeSettingOptions` [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')
 
 The settings in use\.
 
-<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason).nodeBusyReason'></a>
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool).nodeBusyReason'></a>
 
 `nodeBusyReason` [DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
 
 The reason the machine is busy, or Undefined when it is not\.
+
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool).isRunning'></a>
+
+`isRunning` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether a job runs now, which changes what some reasons mean\.
 
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
@@ -718,6 +811,48 @@ The time now\.
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when the tray should warn\.
 
+<a name='DiGi.Node.UI.Query.JobName(DiGi.Node.Classes.NodeJobClaimResult)'></a>
+
+## Query\.JobName\(NodeJobClaimResult\) Method
+
+Gets the name of a job: the short name of the type its package starts, because a claim carries no display name\.
+
+```csharp
+public static string JobName(DiGi.Node.Classes.NodeJobClaimResult? nodeJobClaimResult);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.JobName(DiGi.Node.Classes.NodeJobClaimResult).nodeJobClaimResult'></a>
+
+`nodeJobClaimResult` [DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')
+
+The claimed job, or null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The name, `Job` when the claim names no entry point\.
+
+<a name='DiGi.Node.UI.Query.JobText(DiGi.Node.UI.Classes.NodeJobInfo)'></a>
+
+## Query\.JobText\(NodeJobInfo\) Method
+
+Gets the one line of a job for the hover text of the tray icon \(08 §2\): its name and its progress\.
+
+```csharp
+public static string? JobText(DiGi.Node.UI.Classes.NodeJobInfo? nodeJobInfo);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.JobText(DiGi.Node.UI.Classes.NodeJobInfo).nodeJobInfo'></a>
+
+`nodeJobInfo` [NodeJobInfo](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobInfo 'DiGi\.Node\.UI\.Classes\.NodeJobInfo')
+
+The job, or null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The line, or null without a job\.
+
 <a name='DiGi.Node.UI.Query.MachineName(DiGi.Node.UI.Classes.NodeSettingOptions)'></a>
 
 ## Query\.MachineName\(NodeSettingOptions\) Method
@@ -888,6 +1023,33 @@ The code the user approves\.
 [System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')  
 The address to open, or null when an argument is missing or the address does not pass\.
 
+<a name='DiGi.Node.UI.Query.ProgressText(System.Nullable_long_,System.Nullable_long_)'></a>
+
+## Query\.ProgressText\(Nullable\<long\>, Nullable\<long\>\) Method
+
+Gets the counted progress of a job as text, for example `4,210 / 12,000  (35 %)`\.
+
+```csharp
+public static string ProgressText(System.Nullable<long> current, System.Nullable<long> total);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.ProgressText(System.Nullable_long_,System.Nullable_long_).current'></a>
+
+`current` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+How many items are done, or null\.
+
+<a name='DiGi.Node.UI.Query.ProgressText(System.Nullable_long_,System.Nullable_long_).total'></a>
+
+`total` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+How many items there are, or null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text, empty when nothing is counted\.
+
 <a name='DiGi.Node.UI.Query.RetryDelay(int,System.TimeSpan,System.TimeSpan)'></a>
 
 ## Query\.RetryDelay\(int, TimeSpan, TimeSpan\) Method
@@ -941,6 +1103,27 @@ The full path of the executable\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The command, or null when [path](DiGi.Node.UI.md#DiGi.Node.UI.Query.RunCommand(string).path 'DiGi\.Node\.UI\.Query\.RunCommand\(string\)\.path') is null or white space\.
+
+<a name='DiGi.Node.UI.Query.ShutdownBlockText(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_)'></a>
+
+## Query\.ShutdownBlockText\(IReadOnlyList\<NodeJobInfo\>\) Method
+
+Gets what Windows shows for this tray on its "apps are preventing shutdown" screen \(16 §6\.3\)\.
+
+```csharp
+public static string? ShutdownBlockText(System.Collections.Generic.IReadOnlyList<DiGi.Node.UI.Classes.NodeJobInfo>? nodeJobInfos);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.ShutdownBlockText(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_).nodeJobInfos'></a>
+
+`nodeJobInfos` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[NodeJobInfo](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobInfo 'DiGi\.Node\.UI\.Classes\.NodeJobInfo')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
+The held jobs, or null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text, or null when no job runs\.
 
 <a name='DiGi.Node.UI.Query.StateText(DiGi.Node.Enums.NodeBusyReason)'></a>
 
@@ -1059,41 +1242,101 @@ Whether the user paused the machine\.
 [NodeTrayState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeTrayState 'DiGi\.Node\.UI\.Enums\.NodeTrayState')  
 The state to show\.
 
-<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason)'></a>
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool)'></a>
 
-## Query\.TrayState\(NodeSessionState, bool, bool, NodeBusyReason\) Method
+## Query\.TrayState\(NodeSessionState, bool, bool, NodeBusyReason, bool\) Method
 
-Gets the state of this machine from the state of its connection and what a connected machine says about itself\. A machine that would show as available shows an old Windows first, and then that it is busy\.
+Gets the state of this machine from the state of its connection and what a connected machine says about itself\. A machine that would show as available shows an old Windows first, and then that it is busy or runs a job\.
 
 ```csharp
-public static DiGi.Node.UI.Enums.NodeTrayState TrayState(DiGi.Node.UI.Enums.NodeSessionState nodeSessionState, bool paused, bool isWindowsTooOld, DiGi.Node.Enums.NodeBusyReason nodeBusyReason);
+public static DiGi.Node.UI.Enums.NodeTrayState TrayState(DiGi.Node.UI.Enums.NodeSessionState nodeSessionState, bool paused, bool isWindowsTooOld, DiGi.Node.Enums.NodeBusyReason nodeBusyReason, bool isRunning=false);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason).nodeSessionState'></a>
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool).nodeSessionState'></a>
 
 `nodeSessionState` [NodeSessionState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeSessionState 'DiGi\.Node\.UI\.Enums\.NodeSessionState')
 
 The state of the connection\.
 
-<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason).paused'></a>
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool).paused'></a>
 
 `paused` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the user paused the machine\.
 
-<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason).isWindowsTooOld'></a>
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool).isWindowsTooOld'></a>
 
 `isWindowsTooOld` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the Windows build is below the one the server needs\.
 
-<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason).nodeBusyReason'></a>
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool).nodeBusyReason'></a>
 
 `nodeBusyReason` [DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
 
 The reason the machine is busy, or Undefined when it is not\.
 
+<a name='DiGi.Node.UI.Query.TrayState(DiGi.Node.UI.Enums.NodeSessionState,bool,bool,DiGi.Node.Enums.NodeBusyReason,bool).isRunning'></a>
+
+`isRunning` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether a job runs now\.
+
 #### Returns
 [NodeTrayState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeTrayState 'DiGi\.Node\.UI\.Enums\.NodeTrayState')  
 The state to show\.
+
+<a name='DiGi.Node.UI.Query.TruncatedUtf8(string,int)'></a>
+
+## Query\.TruncatedUtf8\(string, int\) Method
+
+Gets the start of a text that fits a number of bytes in UTF\-8, without cutting a character in two\.
+
+```csharp
+public static string? TruncatedUtf8(string? text, int bytes);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.TruncatedUtf8(string,int).text'></a>
+
+`text` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The text, or null\.
+
+<a name='DiGi.Node.UI.Query.TruncatedUtf8(string,int).bytes'></a>
+
+`bytes` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The most bytes the result may take\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text itself when it fits, else its start; null without a text\.
+
+<a name='DiGi.Node.UI.Query.WorkerHostText(bool,System.Nullable_bool_)'></a>
+
+## Query\.WorkerHostText\(bool, Nullable\<bool\>\) Method
+
+Gets the sentence that says why no job can run on this computer, whatever it is doing\.
+
+```csharp
+public static string? WorkerHostText(bool hasWorkerHost, System.Nullable<bool> sandboxOk);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.WorkerHostText(bool,System.Nullable_bool_).hasWorkerHost'></a>
+
+`hasWorkerHost` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether this version has a part that runs packages\.
+
+<a name='DiGi.Node.UI.Query.WorkerHostText(bool,System.Nullable_bool_).sandboxOk'></a>
+
+`sandboxOk` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The result of the sandbox check, or null before one\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The sentence, or null when jobs can run\.

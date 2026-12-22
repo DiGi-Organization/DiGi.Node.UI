@@ -3,6 +3,76 @@
 ## DiGi\.Node\.UI\.Enums Namespace
 ### Enums
 
+<a name='DiGi.Node.UI.Enums.NodeExitChoice'></a>
+
+## NodeExitChoice Enum
+
+What the user chose when the tray was asked to exit while a job runs \(16 §6\.3\)\.
+
+```csharp
+public enum NodeExitChoice
+```
+### Fields
+
+<a name='DiGi.Node.UI.Enums.NodeExitChoice.Undefined'></a>
+
+`Undefined` 0
+
+Nothing was chosen: the tray keeps running\.
+
+<a name='DiGi.Node.UI.Enums.NodeExitChoice.HandBack'></a>
+
+`HandBack` 1
+
+The jobs are given back and the tray exits\.
+
+<a name='DiGi.Node.UI.Enums.NodeExitChoice.Cancel'></a>
+
+`Cancel` 2
+
+The jobs are canceled and the tray exits\.
+
+<a name='DiGi.Node.UI.Enums.NodeOutboxKind'></a>
+
+## NodeOutboxKind Enum
+
+How a job ended, which decides the route its end is reported on\.
+
+```csharp
+public enum NodeOutboxKind
+```
+### Fields
+
+<a name='DiGi.Node.UI.Enums.NodeOutboxKind.Undefined'></a>
+
+`Undefined` 0
+
+Not set\.
+
+<a name='DiGi.Node.UI.Enums.NodeOutboxKind.Complete'></a>
+
+`Complete` 1
+
+The job finished and has a result\.
+
+<a name='DiGi.Node.UI.Enums.NodeOutboxKind.Fail'></a>
+
+`Fail` 2
+
+The job failed\.
+
+<a name='DiGi.Node.UI.Enums.NodeOutboxKind.Canceled'></a>
+
+`Canceled` 3
+
+The job was canceled\.
+
+<a name='DiGi.Node.UI.Enums.NodeOutboxKind.Abandon'></a>
+
+`Abandon` 4
+
+The job was handed back at the machine \(`abandon` with `HandedBack`\)\.
+
 <a name='DiGi.Node.UI.Enums.NodePairingStatus'></a>
 
 ## NodePairingStatus Enum

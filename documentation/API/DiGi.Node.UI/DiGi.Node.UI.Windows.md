@@ -3,6 +3,161 @@
 ## DiGi\.Node\.UI\.Windows Namespace
 ### Classes
 
+<a name='DiGi.Node.UI.Windows.ExitWindow'></a>
+
+## ExitWindow Class
+
+Asks what happens to the running jobs when the user exits DiGi Node \(16 §6\.3\)\.
+
+```csharp
+public class ExitWindow : System.Windows.Window, System.Windows.Markup.IComponentConnector
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Threading\.DispatcherObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.threading.dispatcherobject 'System\.Windows\.Threading\.DispatcherObject') → [System\.Windows\.DependencyObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.dependencyobject 'System\.Windows\.DependencyObject') → [System\.Windows\.Media\.Visual](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.visual 'System\.Windows\.Media\.Visual') → [System\.Windows\.UIElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.uielement 'System\.Windows\.UIElement') → [System\.Windows\.FrameworkElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.frameworkelement 'System\.Windows\.FrameworkElement') → [System\.Windows\.Controls\.Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control 'System\.Windows\.Controls\.Control') → [System\.Windows\.Controls\.ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol 'System\.Windows\.Controls\.ContentControl') → [System\.Windows\.Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window 'System\.Windows\.Window') → ExitWindow
+
+Implements [System\.Windows\.Markup\.IComponentConnector](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector 'System\.Windows\.Markup\.IComponentConnector')
+### Constructors
+
+<a name='DiGi.Node.UI.Windows.ExitWindow.ExitWindow(bool)'></a>
+
+## ExitWindow\(bool\) Constructor
+
+Initializes a new instance of the [ExitWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.ExitWindow 'DiGi\.Node\.UI\.Windows\.ExitWindow') class\.
+
+```csharp
+public ExitWindow(bool isAnyLost=false);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.ExitWindow.ExitWindow(bool).isAnyLost'></a>
+
+`isAnyLost` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether a running job cannot be started again\.
+### Properties
+
+<a name='DiGi.Node.UI.Windows.ExitWindow.NodeExitChoice'></a>
+
+## ExitWindow\.NodeExitChoice Property
+
+Gets what the user chose; Undefined keeps DiGi Node running\.
+
+```csharp
+public DiGi.Node.UI.Enums.NodeExitChoice NodeExitChoice { get; private set; }
+```
+
+#### Property Value
+[NodeExitChoice](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeExitChoice 'DiGi\.Node\.UI\.Enums\.NodeExitChoice')
+### Methods
+
+<a name='DiGi.Node.UI.Windows.ExitWindow.InitializeComponent()'></a>
+
+## ExitWindow\.InitializeComponent\(\) Method
+
+InitializeComponent
+
+```csharp
+public void InitializeComponent();
+```
+
+Implements [InitializeComponent\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector.initializecomponent 'System\.Windows\.Markup\.IComponentConnector\.InitializeComponent')
+
+<a name='DiGi.Node.UI.Windows.JobControl'></a>
+
+## JobControl Class
+
+One held job in the window of DiGi Node: its name, whose it is, its progress and what can be done with it \(08 §3\)\.
+
+```csharp
+public class JobControl : System.Windows.Controls.UserControl, System.Windows.Markup.IComponentConnector
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Threading\.DispatcherObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.threading.dispatcherobject 'System\.Windows\.Threading\.DispatcherObject') → [System\.Windows\.DependencyObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.dependencyobject 'System\.Windows\.DependencyObject') → [System\.Windows\.Media\.Visual](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.visual 'System\.Windows\.Media\.Visual') → [System\.Windows\.UIElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.uielement 'System\.Windows\.UIElement') → [System\.Windows\.FrameworkElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.frameworkelement 'System\.Windows\.FrameworkElement') → [System\.Windows\.Controls\.Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control 'System\.Windows\.Controls\.Control') → [System\.Windows\.Controls\.ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol 'System\.Windows\.Controls\.ContentControl') → [System\.Windows\.Controls\.UserControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.usercontrol 'System\.Windows\.Controls\.UserControl') → JobControl
+
+Implements [System\.Windows\.Markup\.IComponentConnector](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector 'System\.Windows\.Markup\.IComponentConnector')
+### Constructors
+
+<a name='DiGi.Node.UI.Windows.JobControl.JobControl()'></a>
+
+## JobControl\(\) Constructor
+
+Initializes a new instance of the [JobControl](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.JobControl 'DiGi\.Node\.UI\.Windows\.JobControl') class\.
+
+```csharp
+public JobControl();
+```
+### Properties
+
+<a name='DiGi.Node.UI.Windows.JobControl.JobId'></a>
+
+## JobControl\.JobId Property
+
+Gets the job shown\.
+
+```csharp
+public System.Guid JobId { get; private set; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+### Methods
+
+<a name='DiGi.Node.UI.Windows.JobControl.InitializeComponent()'></a>
+
+## JobControl\.InitializeComponent\(\) Method
+
+InitializeComponent
+
+```csharp
+public void InitializeComponent();
+```
+
+Implements [InitializeComponent\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector.initializecomponent 'System\.Windows\.Markup\.IComponentConnector\.InitializeComponent')
+
+<a name='DiGi.Node.UI.Windows.JobControl.SetJob(DiGi.Node.UI.Classes.NodeJobInfo)'></a>
+
+## JobControl\.SetJob\(NodeJobInfo\) Method
+
+Shows a job\. The controls are updated in place, so that the focus and a click stay\.
+
+```csharp
+public void SetJob(DiGi.Node.UI.Classes.NodeJobInfo nodeJobInfo);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.JobControl.SetJob(DiGi.Node.UI.Classes.NodeJobInfo).nodeJobInfo'></a>
+
+`nodeJobInfo` [NodeJobInfo](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobInfo 'DiGi\.Node\.UI\.Classes\.NodeJobInfo')
+
+The job\.
+### Events
+
+<a name='DiGi.Node.UI.Windows.JobControl.CancelRequested'></a>
+
+## JobControl\.CancelRequested Event
+
+Occurs when the user cancels the job\.
+
+```csharp
+public event EventHandler<Guid>? CancelRequested;
+```
+
+#### Event Type
+[System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
+
+<a name='DiGi.Node.UI.Windows.JobControl.HandBackRequested'></a>
+
+## JobControl\.HandBackRequested Event
+
+Occurs when the user wants the job handed back\.
+
+```csharp
+public event EventHandler<Guid>? HandBackRequested;
+```
+
+#### Event Type
+[System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
+
 <a name='DiGi.Node.UI.Windows.MainWindow'></a>
 
 ## MainWindow Class
@@ -13,7 +168,7 @@ The window of DiGi Node: the state of this machine, its name, what keeps it from
 public class MainWindow : System.Windows.Window, System.Windows.Markup.IComponentConnector
 ```
 
-Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Threading\.DispatcherObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.threading.dispatcherobject 'System\.Windows\.Threading\.DispatcherObject') → [System\.Windows\.DependencyObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.dependencyobject 'System\.Windows\.DependencyObject') → [System\.Windows\.Media\.Visual](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.visual 'System\.Windows\.Media\.Visual') → [System\.Windows\.UIElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.uielement 'System\.Windows\.UIElement') → [System\.ComponentModel\.ISupportInitialize](https://learn.microsoft.com/en-us/dotnet/api/system.componentmodel.isupportinitialize 'System\.ComponentModel\.ISupportInitialize') → [System\.Windows\.FrameworkElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.frameworkelement 'System\.Windows\.FrameworkElement') → [System\.Windows\.Controls\.Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control 'System\.Windows\.Controls\.Control') → [System\.Windows\.Controls\.ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol 'System\.Windows\.Controls\.ContentControl') → [System\.Windows\.Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window 'System\.Windows\.Window') → MainWindow
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Threading\.DispatcherObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.threading.dispatcherobject 'System\.Windows\.Threading\.DispatcherObject') → [System\.Windows\.DependencyObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.dependencyobject 'System\.Windows\.DependencyObject') → [System\.Windows\.Media\.Visual](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.visual 'System\.Windows\.Media\.Visual') → [System\.Windows\.UIElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.uielement 'System\.Windows\.UIElement') → [System\.Windows\.FrameworkElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.frameworkelement 'System\.Windows\.FrameworkElement') → [System\.Windows\.Controls\.Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control 'System\.Windows\.Controls\.Control') → [System\.Windows\.Controls\.ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol 'System\.Windows\.Controls\.ContentControl') → [System\.Windows\.Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window 'System\.Windows\.Window') → MainWindow
 
 Implements [System\.Windows\.Markup\.IComponentConnector](https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.icomponentconnector 'System\.Windows\.Markup\.IComponentConnector')
 ### Constructors
@@ -219,6 +374,29 @@ The lowest Windows build the server gives jobs to, or null before it said one\.
 
 The reason the machine claims nothing, or Undefined\.
 
+<a name='DiGi.Node.UI.Windows.MainWindow.SetJobs(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_,bool)'></a>
+
+## MainWindow\.SetJobs\(IReadOnlyList\<NodeJobInfo\>, bool\) Method
+
+Shows the held jobs\. A job already shown is updated in place\.
+
+```csharp
+public void SetJobs(System.Collections.Generic.IReadOnlyList<DiGi.Node.UI.Classes.NodeJobInfo>? nodeJobInfos, bool isRunning);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetJobs(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_,bool).nodeJobInfos'></a>
+
+`nodeJobInfos` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[NodeJobInfo](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobInfo 'DiGi\.Node\.UI\.Classes\.NodeJobInfo')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
+The jobs, or null for none\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetJobs(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_,bool).isRunning'></a>
+
+`isRunning` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether a job runs now, which shows the machine as busy\.
+
 <a name='DiGi.Node.UI.Windows.MainWindow.SetSessionState(DiGi.Node.UI.Enums.NodeSessionState,string,bool)'></a>
 
 ## MainWindow\.SetSessionState\(NodeSessionState, string, bool\) Method
@@ -264,6 +442,29 @@ public void SetSpecification(DiGi.Node.Classes.NodeSpecification? nodeSpecificat
 `nodeSpecification` [DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')
 
 The specification, or null when it is unknown\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetWorkerHost(bool,System.Nullable_bool_)'></a>
+
+## MainWindow\.SetWorkerHost\(bool, Nullable\<bool\>\) Method
+
+Says whether this version can run jobs at all, and whether this computer passed the sandbox check\.
+
+```csharp
+public void SetWorkerHost(bool hasWorkerHost, System.Nullable<bool> sandboxOk);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetWorkerHost(bool,System.Nullable_bool_).hasWorkerHost'></a>
+
+`hasWorkerHost` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether this version has a part that runs packages\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetWorkerHost(bool,System.Nullable_bool_).sandboxOk'></a>
+
+`sandboxOk` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The result of the sandbox check, or null before one\.
 
 <a name='DiGi.Node.UI.Windows.MainWindow.ShowError(string)'></a>
 
@@ -314,6 +515,23 @@ The code the user approves\.
 `address` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The address of the page, or null when there is none that can be opened\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ShowResumed(string)'></a>
+
+## MainWindow\.ShowResumed\(string\) Method
+
+Says for a few seconds that a job was taken up again\.
+
+```csharp
+public void ShowResumed(string? text);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Windows.MainWindow.ShowResumed(string).text'></a>
+
+`text` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The sentence to show\.
 ### Events
 
 <a name='DiGi.Node.UI.Windows.MainWindow.BudgetNoticeClosed'></a>
@@ -341,6 +559,32 @@ public event EventHandler? ConnectRequested;
 
 #### Event Type
 [System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Windows.MainWindow.JobCancelRequested'></a>
+
+## MainWindow\.JobCancelRequested Event
+
+Occurs when the user cancels a job in the window\.
+
+```csharp
+public event EventHandler<Guid>? JobCancelRequested;
+```
+
+#### Event Type
+[System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
+
+<a name='DiGi.Node.UI.Windows.MainWindow.JobHandBackRequested'></a>
+
+## MainWindow\.JobHandBackRequested Event
+
+Occurs when the user wants a job handed back\.
+
+```csharp
+public event EventHandler<Guid>? JobHandBackRequested;
+```
+
+#### Event Type
+[System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
 
 <a name='DiGi.Node.UI.Windows.MainWindow.NodeSettingOptionsChanged'></a>
 

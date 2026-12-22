@@ -1,0 +1,1120 @@
+using DiGi.Node.Classes;
+using DiGi.Node.Enums;
+using DiGi.Node.UI.Constants;
+using DiGi.Node.UI.Enums;
+using DiGi.Node.UI.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace DiGi.Node.UI.Classes
+{
+    /// <summary>
+    /// The jobs of this machine: it claims them, supervises several at once, keeps their journal and outbox, takes them back after a restart and interrupts them when the machine asks for it.
+    /// <para><see cref="RunAsync"/> calls <see cref="TickAsync"/> about every second. The methods are thread-safe and the events are raised on any thread. The delay is used between two looks, so a replacement must not end at once.</para>
+    /// <para>Without a host of workers it claims nothing and runs nothing.</para>
+    /// </summary>
+    public class NodeJobManager : IDisposable
+    {
+        private readonly CancellationTokenSource cancellationTokenSource = new();
+
+        private readonly Func<TimeSpan, CancellationToken, Task> delayAsync;
+
+        private readonly Func<NodeSettingOptions> func_NodeSettingOptions;
+
+        // Why an interrupted job was given up, for the conditions of its resume.
+        private readonly Dictionary<Guid, NodeJobReason> interrupts = [];
+
+        private readonly Lock @lock = new();
+
+        private readonly NodeJobChannel nodeJobChannel;
+
+        private readonly NodeJobStore nodeJobStore;
+
+        private readonly INodeMachine nodeMachine;
+
+        private readonly NodeOutboxSender nodeOutboxSender;
+
+        private readonly NodeOutboxStore nodeOutboxStore;
+
+        private readonly INodeRunTurn nodeRunTurn;
+
+        private readonly INodeWorkerHost? nodeWorkerHost;
+
+        private readonly Dictionary<Guid, (int Failures, long Timestamp)> resumeBackoffs = [];
+
+        private readonly SemaphoreSlim semaphoreSlim = new(1, 1);
+
+        // In the order they started: the newest is the last.
+        private readonly List<(NodeJobSupervisor NodeJobSupervisor, Task Task)> supervisors = [];
+
+        private readonly TimeProvider timeProvider;
+
+        private string? activity_Raised;
+
+        private bool isJobAvailable;
+
+        // Cancelled at the machine while no worker ran: a claim or resume still on its way must not start one.
+        private readonly HashSet<Guid> canceled = [];
+        private bool isRecovered;
+
+        private bool isSlowed;
+
+        private bool isStopping;
+
+        private bool isTurnOver;
+
+        private bool isWaitingForTurn;
+
+        private long? lowMemoryAt;
+
+        private NodeBudget? nodeBudget;
+
+        private long sweptAt;
+
+        private TaskCompletionSource taskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        private long? turnTakenAt;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NodeJobManager"/> class.
+        /// </summary>
+        /// <param name="nodeWorkerHost">The part that runs packages, or null when this version has none.</param>
+        /// <param name="nodeRunTurn">The turn of the Windows profiles; it is not disposed by the manager.</param>
+        /// <param name="nodeMachine">The computer.</param>
+        /// <param name="nodeSession">The session of the machine.</param>
+        /// <param name="nodeWebAPIClient">The calls to the server.</param>
+        /// <param name="dataDirectory">The data folder of the tray.</param>
+        /// <param name="func_NodeSettingOptions">Gives the settings in use; it is called on any thread.</param>
+        /// <param name="timeProvider">The clock, or null for the system clock.</param>
+        /// <param name="delayAsync">How to wait, or null to wait on the clock.</param>
+        public NodeJobManager(
+            INodeWorkerHost? nodeWorkerHost,
+            INodeRunTurn nodeRunTurn,
+            INodeMachine nodeMachine,
+            NodeSession nodeSession,
+            NodeWebAPIClient nodeWebAPIClient,
+            string dataDirectory,
+            Func<NodeSettingOptions> func_NodeSettingOptions,
+            TimeProvider? timeProvider = null,
+            Func<TimeSpan, CancellationToken, Task>? delayAsync = null)
+        {
+            this.nodeWorkerHost = nodeWorkerHost;
+            this.nodeRunTurn = nodeRunTurn;
+            this.nodeMachine = nodeMachine;
+            this.func_NodeSettingOptions = func_NodeSettingOptions;
+            this.timeProvider = timeProvider ?? TimeProvider.System;
+            this.delayAsync = delayAsync ?? ((delay, cancellationToken) => Task.Delay(delay, this.timeProvider, cancellationToken));
+
+            nodeJobChannel = new NodeJobChannel(nodeSession, nodeWebAPIClient);
+            nodeJobStore = new NodeJobStore(dataDirectory);
+            nodeOutboxStore = new NodeOutboxStore(dataDirectory, this.timeProvider);
+            nodeOutboxSender = new NodeOutboxSender(nodeOutboxStore, nodeJobChannel, this.timeProvider);
+        }
+
+        /// <summary>
+        /// Occurs when what the heartbeat says about this machine changed: the held jobs, or why it claims nothing.
+        /// </summary>
+        public event EventHandler? ActivityChanged;
+
+        /// <summary>
+        /// Occurs when what the window and the tray show changed.
+        /// </summary>
+        public event EventHandler? Changed;
+
+        /// <summary>
+        /// Occurs when a job was taken up again, with the text that says so.
+        /// </summary>
+        public event EventHandler<string>? Resumed;
+
+        /// <summary>
+        /// Gets a value indicating whether a running job cannot be started again, so that ending its worker loses it.
+        /// </summary>
+        public bool HasUnrestartableJob => Supervisors().Exists(x => x.NodeJobClaimResult.Execution?.Idempotent != true);
+
+        /// <summary>
+        /// Gets a value indicating whether idle sleep must be held off: a job runs on mains power and the setting asks for it (16 §6.3).
+        /// </summary>
+        public bool IsKeepAwakeWanted => IsRunning && func_NodeSettingOptions().KeepAwakeWhileRunning && nodeMachine.IsOnBattery() != true;
+
+        /// <summary>
+        /// Gets a value indicating whether a job runs now.
+        /// </summary>
+        public bool IsRunning
+        {
+            get
+            {
+                lock (@lock)
+                {
+                    return supervisors.Count > 0;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the running jobs are held to the processor share of a computer in use (D46).
+        /// </summary>
+        public bool IsSlowed
+        {
+            get
+            {
+                lock (@lock)
+                {
+                    return isSlowed;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether another Windows profile runs jobs, so this one claims nothing (15 §10).
+        /// </summary>
+        public bool IsWaitingForTurn
+        {
+            get
+            {
+                lock (@lock)
+                {
+                    return isWaitingForTurn || isTurnOver;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets the version of the runtime contract of the host, or null.
+        /// </summary>
+        public int? RuntimeApi => nodeWorkerHost?.RuntimeApi;
+
+        /// <summary>
+        /// Gets the result of the sandbox self-check, or null without a host or before a check.
+        /// </summary>
+        public bool? SandboxOk => nodeWorkerHost?.SandboxOk;
+
+        /// <summary>
+        /// Gets the version of the worker, or null.
+        /// </summary>
+        public string? WorkerVersion => nodeWorkerHost?.WorkerVersion;
+
+        /// <summary>
+        /// Takes what a heartbeat answered: whether a job waits and which held jobs are canceled.
+        /// </summary>
+        /// <param name="nodeHeartbeatResult">The answer of the server, or null.</param>
+        /// <param name="nodeBudget">The budget the heartbeat was sent with, or null.</param>
+        public void Accept(NodeHeartbeatResult? nodeHeartbeatResult, NodeBudget? nodeBudget)
+        {
+            if (nodeHeartbeatResult is null)
+            {
+                return;
+            }
+
+            lock (@lock)
+            {
+                isJobAvailable = nodeHeartbeatResult.JobAvailable && nodeHeartbeatResult.Code is null;
+                this.nodeBudget = nodeBudget;
+            }
+
+            foreach (NodeJobCancellation nodeJobCancellation in nodeHeartbeatResult.NodeJobCancellations ?? [])
+            {
+                NodeJobSupervisor? nodeJobSupervisor = Supervisor(nodeJobCancellation.JobId);
+                if (nodeJobSupervisor is not null)
+                {
+                    nodeJobSupervisor.Cancel(nodeJobCancellation.Reason);
+                    continue;
+                }
+
+                if (nodeJobStore.Entry(nodeJobCancellation.JobId) is not NodeJournalEntry nodeJournalEntry || nodeOutboxStore.Contains(nodeJobCancellation.JobId))
+                {
+                    continue;
+                }
+
+                // An interrupted job has no worker to stop.
+                if (nodeJobCancellation.Reason == NodeJobReason.CompletedElsewhere)
+                {
+                    nodeJobStore.Release(nodeJournalEntry.JobId, nodeJournalEntry.ClaimId);
+                }
+                else
+                {
+                    WriteCanceled(nodeJournalEntry, nodeJobCancellation.Reason);
+                }
+            }
+
+            Signal();
+        }
+
+        /// <summary>
+        /// Adds what the jobs know to the activity of the machine: an idle machine that waits for its turn or has no room is busy.
+        /// </summary>
+        /// <param name="nodeState">The state from the settings and the computer.</param>
+        /// <param name="nodeBusyReason">The reason from the settings and the computer.</param>
+        /// <returns>The state and the reason to report.</returns>
+        public (NodeState NodeState, NodeBusyReason NodeBusyReason) Activity(NodeState nodeState, NodeBusyReason nodeBusyReason)
+        {
+            if (nodeState != NodeState.Idle || nodeWorkerHost is null)
+            {
+                return (nodeState, nodeBusyReason);
+            }
+
+            NodeSettingOptions nodeSettingOptions = func_NodeSettingOptions();
+
+            lock (@lock)
+            {
+                if (isWaitingForTurn || isTurnOver)
+                {
+                    return (NodeState.Busy, NodeBusyReason.OtherWindowsUser);
+                }
+
+                return IsFull(nodeSettingOptions) ? (NodeState.Busy, NodeBusyReason.BudgetFull) : (nodeState, nodeBusyReason);
+            }
+        }
+
+        /// <summary>
+        /// Cancels a held job at the machine (04 §5): the server reads <see cref="NodeJobReason.AtMachine"/>.
+        /// </summary>
+        /// <param name="jobId">The job.</param>
+        /// <returns>true when the job is held.</returns>
+        public bool Cancel(Guid jobId)
+        {
+            NodeJobSupervisor? nodeJobSupervisor;
+            lock (@lock)
+            {
+                nodeJobSupervisor = Supervisor(jobId);
+                if (nodeJobSupervisor is null)
+                {
+                    canceled.Add(jobId);
+                }
+            }
+
+            if (nodeJobSupervisor is not null)
+            {
+                nodeJobSupervisor.Cancel(NodeJobReason.AtMachine);
+                return true;
+            }
+
+            if (nodeJobStore.Entry(jobId) is not NodeJournalEntry nodeJournalEntry || nodeOutboxStore.Contains(jobId))
+            {
+                return false;
+            }
+
+            WriteCanceled(nodeJournalEntry, NodeJobReason.AtMachine);
+            Signal();
+
+            return true;
+        }
+
+        /// <summary>
+        /// Cancels every held job at the machine, waits for the workers to stop and posts the ends once. Nothing is claimed afterwards: it is what happens before an exit.
+        /// </summary>
+        /// <param name="cancellationToken">The token that cancels the wait; only a requested cancellation is thrown.</param>
+        /// <returns>A task that ends when the jobs ended, or the time to wait ran out.</returns>
+        public async Task CancelAllAsync(CancellationToken cancellationToken = default)
+        {
+            Stopping();
+
+            // Cancelled at once, so that a resume on its way starts nothing. A claim on its way was never shown here: it is given back.
+            foreach (Guid jobId in nodeJobStore.Entries().ConvertAll(x => x.JobId))
+            {
+                Cancel(jobId);
+            }
+
+            await IdleAsync(Timing.JobRequest, cancellationToken).ConfigureAwait(false);
+
+            // A killed worker is given the grace period twice, and a last report may take as long as a request.
+            await WaitAsync(Timing.CancelGrace + Timing.CancelGrace + Timing.JobRequest, cancellationToken).ConfigureAwait(false);
+
+            using CancellationTokenSource cancellationTokenSource_Timeout = new(Timing.JobRequest, timeProvider);
+            using CancellationTokenSource cancellationTokenSource_Linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, cancellationTokenSource_Timeout.Token);
+            try
+            {
+                await DeliverAsync(true, cancellationTokenSource_Linked.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationTokenSource_Timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+            {
+                // The outbox delivers at the next start.
+            }
+
+            Release();
+        }
+
+        /// <summary>
+        /// Releases the lock and ends what still runs.
+        /// </summary>
+        public void Dispose()
+        {
+            cancellationTokenSource.Cancel();
+            nodeOutboxSender.Dispose();
+            semaphoreSlim.Dispose();
+            GC.SuppressFinalize(this);
+        }
+
+        /// <summary>
+        /// Ends every job without a report, because this machine was removed from the account (04 §5). The outbox stays.
+        /// </summary>
+        public void Drop()
+        {
+            foreach (NodeJobSupervisor nodeJobSupervisor in Supervisors())
+            {
+                nodeJobSupervisor.Drop();
+            }
+
+            foreach (NodeJournalEntry nodeJournalEntry in nodeJobStore.Entries())
+            {
+                nodeJobStore.Release(nodeJournalEntry.JobId);
+            }
+
+            lock (@lock)
+            {
+                isJobAvailable = false;
+                interrupts.Clear();
+                resumeBackoffs.Clear();
+            }
+
+            Release();
+            Raise();
+        }
+
+        /// <summary>
+        /// Gives a running job back to the queue at the machine (D54). The window offers it only for a job that may be restarted.
+        /// </summary>
+        /// <param name="jobId">The job.</param>
+        /// <returns>true when the job runs.</returns>
+        public bool HandBack(Guid jobId)
+        {
+            NodeJobSupervisor? nodeJobSupervisor = Supervisor(jobId);
+            nodeJobSupervisor?.HandBack();
+
+            return nodeJobSupervisor is not null;
+        }
+
+        /// <summary>
+        /// Gets the jobs the heartbeat reports as held: every job of the journal.
+        /// </summary>
+        /// <returns>The jobs and their claims.</returns>
+        public List<NodeHeldJob> HeldJobs()
+        {
+            return nodeJobStore.Entries().ConvertAll(x => new NodeHeldJob(x.JobId, x.ClaimId));
+        }
+
+        /// <summary>
+        /// Gets the held jobs as the window shows them: the running ones in the order they started, then the interrupted ones.
+        /// </summary>
+        /// <returns>The descriptions.</returns>
+        public List<NodeJobInfo> Jobs()
+        {
+            List<NodeJobSupervisor> nodeJobSupervisors = Supervisors();
+
+            List<NodeJobInfo> result = nodeJobSupervisors.ConvertAll(x => x.Info());
+
+            foreach (NodeJournalEntry nodeJournalEntry in nodeJobStore.Entries())
+            {
+                if (nodeJobSupervisors.Exists(x => x.JobId == nodeJournalEntry.JobId) || nodeOutboxStore.Contains(nodeJournalEntry.JobId))
+                {
+                    continue;
+                }
+
+                NodeJobClaimResult? nodeJobClaimResult = nodeJobStore.Claim(nodeJournalEntry.JobId);
+                NodeJobOwner? nodeJobOwner = nodeJobClaimResult?.JobOwner;
+
+                result.Add(new NodeJobInfo(nodeJournalEntry.JobId, Query.JobName(nodeJobClaimResult), null, null, "Interrupted: it continues when this computer can run it again.", nodeJobOwner?.MaskedEmail, nodeJobOwner is not null && !nodeJobOwner.IsNodeOwner, false, false, false));
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Runs until cancelled. A failure of one look is logged and the next look follows.
+        /// </summary>
+        /// <param name="cancellationToken">The token that ends the loop and the workers.</param>
+        /// <returns>A task that ends only with the cancellation.</returns>
+        public async Task RunAsync(CancellationToken cancellationToken = default)
+        {
+            using CancellationTokenRegistration cancellationTokenRegistration = cancellationToken.Register(cancellationTokenSource.Cancel);
+
+            while (true)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                Task task_Signal = NextSignal();
+                try
+                {
+                    await TickAsync(cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception exception)
+                {
+                    Serilog.Modify.Log(exception, "{Type}: a look at the jobs failed", nameof(NodeJobManager));
+                }
+
+                using CancellationTokenSource cancellationTokenSource_Delay = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                Task task_Delay = delayAsync(Timing.JobTick, cancellationTokenSource_Delay.Token);
+                await Task.WhenAny(task_Signal, task_Delay).ConfigureAwait(false);
+                await cancellationTokenSource_Delay.CancelAsync().ConfigureAwait(false);
+            }
+        }
+
+        /// <summary>
+        /// Gives every running job up before the process or the Windows session ends (16 §6.3): <c>abandon</c> with at most 2 seconds, then the worker is killed. The journal keeps the jobs for the next start; nothing is claimed afterwards.
+        /// </summary>
+        /// <param name="nodeJobReason">Why the jobs are given up, such as <see cref="NodeJobReason.Shutdown"/>.</param>
+        /// <param name="cancellationToken">The token that cancels the requests; only a requested cancellation is thrown.</param>
+        /// <returns>A task that ends when the workers are killed.</returns>
+        public async Task ShutdownAsync(NodeJobReason nodeJobReason, CancellationToken cancellationToken = default)
+        {
+            Stopping();
+
+            // A claim or a resume on its way is given back meanwhile.
+            Task task_Idle = IdleAsync(Timing.Abandon, cancellationToken);
+
+            await Task.WhenAll(Supervisors().ConvertAll(x => x.InterruptAsync(nodeJobReason, false, cancellationToken))).ConfigureAwait(false);
+            await task_Idle.ConfigureAwait(false);
+
+            // A job that had just finished still writes its result to the outbox.
+            await WaitAsync(Timing.Abandon, cancellationToken).ConfigureAwait(false);
+
+            Release();
+        }
+
+        /// <summary>
+        /// Gives every running job up before sleep (16 §6.3): <c>abandon</c> with a live worker, waited for at most 2 seconds.
+        /// </summary>
+        /// <param name="cancellationToken">The token that cancels the requests; only a requested cancellation is thrown.</param>
+        /// <returns>A task that ends when the answers arrived or the time ran out.</returns>
+        public async Task SuspendAsync(CancellationToken cancellationToken = default)
+        {
+            await Task.WhenAll(Supervisors().ConvertAll(x => x.InterruptAsync(NodeJobReason.Sleep, true, cancellationToken))).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Takes one look: the outbox first, then the conditions of the machine, the turn, the interrupted jobs and the claim.
+        /// </summary>
+        /// <param name="cancellationToken">The token that cancels the requests; only a requested cancellation is thrown.</param>
+        /// <returns>A task that ends with the look.</returns>
+        public async Task TickAsync(CancellationToken cancellationToken = default)
+        {
+            await semaphoreSlim.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                if (isStopping)
+                {
+                    return;
+                }
+
+                if (!isRecovered || timeProvider.GetElapsedTime(sweptAt) >= TimeSpan.FromDays(1))
+                {
+                    nodeOutboxStore.Sweep();
+                    sweptAt = timeProvider.GetTimestamp();
+                }
+
+                // The outbox first: a result that finished just before a power cut is not computed again (16 §6.2).
+                await DeliverAsync(false, cancellationToken).ConfigureAwait(false);
+
+                if (!isRecovered)
+                {
+                    nodeJobStore.Clean();
+                    isRecovered = true;
+                }
+
+                NodeSettingOptions nodeSettingOptions = func_NodeSettingOptions();
+                bool? onBattery = nodeMachine.IsOnBattery();
+                TimeSpan? idleTime = nodeMachine.IdleTime();
+                int? availableMemoryMiB = nodeMachine.AvailableMemoryMiB();
+
+                await ApplyConditionsAsync(nodeSettingOptions, onBattery, idleTime, availableMemoryMiB, cancellationToken).ConfigureAwait(false);
+                await ScheduleAsync(nodeSettingOptions, onBattery, idleTime, availableMemoryMiB, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                semaphoreSlim.Release();
+                RaiseActivity();
+            }
+        }
+
+        /// <summary>
+        /// Says that the computer woke up, the connection is back or a setting changed: interrupted jobs are resumed at once.
+        /// </summary>
+        public void Wake()
+        {
+            lock (@lock)
+            {
+                resumeBackoffs.Clear();
+            }
+
+            foreach (NodeJobSupervisor nodeJobSupervisor in Supervisors())
+            {
+                nodeJobSupervisor.Wake();
+            }
+
+            Signal();
+        }
+
+        private static bool IsUserActive(NodeSettingOptions nodeSettingOptions, TimeSpan? idleTime)
+        {
+            return nodeSettingOptions.OnlyWhenIdle && (idleTime is null || idleTime.Value < TimeSpan.FromMinutes(nodeSettingOptions.IdleMinutes));
+        }
+
+        // Interrupts the running jobs the computer cannot carry now (08 §5.1, 06 §3.2).
+        private async Task ApplyConditionsAsync(NodeSettingOptions nodeSettingOptions, bool? onBattery, TimeSpan? idleTime, int? availableMemoryMiB, CancellationToken cancellationToken)
+        {
+            List<NodeJobSupervisor> nodeJobSupervisors = Supervisors();
+
+            if (nodeJobSupervisors.Count > 0 && onBattery == true && !nodeSettingOptions.RunOnBattery)
+            {
+                // A level that cannot be read counts as below the line.
+                int? batteryPercent = nodeMachine.BatteryPercent();
+                if (batteryPercent is null || batteryPercent <= nodeSettingOptions.StopOnBatteryPercent)
+                {
+                    await InterruptAsync(nodeJobSupervisors, NodeJobReason.OnBattery, cancellationToken).ConfigureAwait(false);
+                    return;
+                }
+            }
+
+            if (nodeJobSupervisors.Count > 0 && availableMemoryMiB < nodeSettingOptions.MinFreeMemoryGiB * 1024 / 2)
+            {
+                lowMemoryAt ??= timeProvider.GetTimestamp();
+                if (timeProvider.GetElapsedTime(lowMemoryAt.Value) >= Timing.LowMemoryInterrupt)
+                {
+                    lowMemoryAt = null;
+                    await InterruptAsync([nodeJobSupervisors[^1]], NodeJobReason.LowMemory, cancellationToken).ConfigureAwait(false);
+                    return;
+                }
+            }
+            else
+            {
+                lowMemoryAt = null;
+            }
+
+            if (IsUserActive(nodeSettingOptions, idleTime))
+            {
+                // A graphics processor cannot be capped: its job is given up (D46).
+                await InterruptAsync(nodeJobSupervisors.FindAll(x => x.UsesGpu), NodeJobReason.UserActive, cancellationToken).ConfigureAwait(false);
+
+                List<NodeJobSupervisor> nodeJobSupervisors_Capped = nodeJobSupervisors.FindAll(x => !x.UsesGpu);
+                foreach (NodeJobSupervisor nodeJobSupervisor in nodeJobSupervisors_Capped)
+                {
+                    nodeJobSupervisor.SetCpuPercent(Math.Max(1, nodeSettingOptions.InUseCpuPercent / nodeJobSupervisors_Capped.Count));
+                }
+
+                lock (@lock)
+                {
+                    isSlowed = nodeJobSupervisors_Capped.Count > 0;
+                }
+            }
+            else if (IsSlowed)
+            {
+                foreach (NodeJobSupervisor nodeJobSupervisor in nodeJobSupervisors)
+                {
+                    nodeJobSupervisor.SetCpuPercent(nodeSettingOptions.MaxCpuPercent);
+                }
+
+                lock (@lock)
+                {
+                    isSlowed = false;
+                }
+            }
+        }
+
+        private async Task ClaimAsync(NodeSettingOptions nodeSettingOptions, CancellationToken cancellationToken)
+        {
+            while (!isStopping && !cancellationToken.IsCancellationRequested)
+            {
+                lock (@lock)
+                {
+                    if (!isJobAvailable || IsFull(nodeSettingOptions))
+                    {
+                        return;
+                    }
+                }
+
+                long sentAt = timeProvider.GetTimestamp();
+
+                NodeWebAPIResult<NodeJobClaimResult> result = await nodeJobChannel.SendAsync((x, token, cancellationToken_Request) => x.ClaimJobAsync(token, cancellationToken_Request), cancellationToken).ConfigureAwait(false);
+                if (!result.IsSuccess || result.Value!.JobId == Guid.Empty)
+                {
+                    // 204 is nothing to claim; anything else waits for the next heartbeat.
+                    lock (@lock)
+                    {
+                        isJobAvailable = false;
+                    }
+
+                    return;
+                }
+
+                NodeJobClaimResult nodeJobClaimResult = result.Value;
+
+                NodeOutboxEntry? nodeOutboxEntry = nodeOutboxStore.Entries().Find(x => x.JobId == nodeJobClaimResult.JobId);
+                if (nodeOutboxEntry?.Kind == NodeOutboxKind.Complete)
+                {
+                    // The result of this job waits already: it is delivered and not computed again.
+                    lock (@lock)
+                    {
+                        isJobAvailable = false;
+                    }
+
+                    return;
+                }
+
+                if (nodeOutboxEntry is not null)
+                {
+                    // An end of an earlier claim: the server would refuse it now.
+                    nodeOutboxStore.Reject(nodeJobClaimResult.JobId);
+                }
+
+                lock (@lock)
+                {
+                    canceled.Remove(nodeJobClaimResult.JobId);
+                }
+
+                if (!nodeJobStore.Write(JournalEntry(nodeJobClaimResult), nodeJobClaimResult))
+                {
+                    await AbandonAsync(nodeJobClaimResult.JobId, nodeJobClaimResult.ClaimId, cancellationToken).ConfigureAwait(false);
+
+                    lock (@lock)
+                    {
+                        isJobAvailable = false;
+                    }
+
+                    return;
+                }
+
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Information, "{Type}: job {JobId} claimed (attempt {Attempt})", nameof(NodeJobManager), nodeJobClaimResult.JobId, nodeJobClaimResult.Attempt);
+
+                if (!Start(nodeJobClaimResult, sentAt, false))
+                {
+                    await GiveBackAsync(nodeJobClaimResult, cancellationToken).ConfigureAwait(false);
+                }
+            }
+        }
+
+        // Gives back a job that cannot be run here.
+        // Whether the server has the job no longer with this machine.
+        private async Task<bool> AbandonAsync(Guid jobId, Guid claimId, CancellationToken cancellationToken)
+        {
+            NodeJobAbandonRequest nodeJobAbandonRequest = new(claimId, NodeJobReason.NodeExit, false, null);
+
+            NodeWebAPIResult<NodeJobStateResult> result = await nodeJobChannel.SendAsync((x, token, cancellationToken_Request) => x.AbandonJobAsync(jobId, nodeJobAbandonRequest, token, cancellationToken_Request), cancellationToken).ConfigureAwait(false);
+
+            // An interrupted job stays with this machine and is resumed at the next start.
+            return result.StatusCode is 404 or 409 || (result.IsSuccess && result.Value!.Status is NodeJobStatus.Expired or NodeJobStatus.Canceled or NodeJobStatus.Failed or NodeJobStatus.Succeeded or NodeJobStatus.Queued);
+        }
+
+        // A job that may not start here: cancelled with the claim that holds now, or given back.
+        private async Task GiveBackAsync(NodeJobClaimResult nodeJobClaimResult, CancellationToken cancellationToken)
+        {
+            bool isCanceled;
+            lock (@lock)
+            {
+                isCanceled = canceled.Contains(nodeJobClaimResult.JobId);
+            }
+
+            if (isCanceled)
+            {
+                WriteCanceled(JournalEntry(nodeJobClaimResult), NodeJobReason.AtMachine);
+                Signal();
+                return;
+            }
+
+            // Without an answer the journal keeps it and the next start asks.
+            if (await AbandonAsync(nodeJobClaimResult.JobId, nodeJobClaimResult.ClaimId, cancellationToken).ConfigureAwait(false))
+            {
+                nodeJobStore.Release(nodeJobClaimResult.JobId, nodeJobClaimResult.ClaimId);
+            }
+        }
+
+        // Waits, for so long at most, until the look in progress is over.
+        private async Task IdleAsync(TimeSpan timeSpan, CancellationToken cancellationToken)
+        {
+            if (await semaphoreSlim.WaitAsync(timeSpan, cancellationToken).ConfigureAwait(false))
+            {
+                semaphoreSlim.Release();
+            }
+        }
+
+        private async Task DeliverAsync(bool all, CancellationToken cancellationToken)
+        {
+            foreach (NodeOutboxEntry nodeOutboxEntry in await nodeOutboxSender.DeliverAsync(all, cancellationToken).ConfigureAwait(false))
+            {
+                nodeJobStore.Release(nodeOutboxEntry.JobId, nodeOutboxEntry.ClaimId);
+
+                lock (@lock)
+                {
+                    interrupts.Remove(nodeOutboxEntry.JobId);
+                }
+            }
+        }
+
+        private async Task InterruptAsync(List<NodeJobSupervisor> nodeJobSupervisors, NodeJobReason nodeJobReason, CancellationToken cancellationToken)
+        {
+            if (nodeJobSupervisors.Count == 0)
+            {
+                return;
+            }
+
+            lock (@lock)
+            {
+                foreach (NodeJobSupervisor nodeJobSupervisor in nodeJobSupervisors)
+                {
+                    interrupts[nodeJobSupervisor.JobId] = nodeJobReason;
+                }
+            }
+
+            await Task.WhenAll(nodeJobSupervisors.ConvertAll(x => x.InterruptAsync(nodeJobReason, false, cancellationToken))).ConfigureAwait(false);
+
+            List<Task> tasks = [];
+            lock (@lock)
+            {
+                tasks.AddRange(supervisors.Where(x => nodeJobSupervisors.Contains(x.NodeJobSupervisor)).Select(x => x.Task));
+            }
+
+            using CancellationTokenSource cancellationTokenSource_Timeout = new(Timing.Abandon, timeProvider);
+            await Task.WhenAny(Task.WhenAll(tasks), Task.Delay(System.Threading.Timeout.InfiniteTimeSpan, cancellationTokenSource_Timeout.Token)).ConfigureAwait(false);
+        }
+
+        // No room: as many jobs as the settings allow, or the reservations fill the budget (06 §3.2).
+        private bool IsFull(NodeSettingOptions nodeSettingOptions)
+        {
+            if (supervisors.Count == 0)
+            {
+                return false;
+            }
+
+            if (nodeSettingOptions.MaxConcurrentJobs > 0 && supervisors.Count >= nodeSettingOptions.MaxConcurrentJobs)
+            {
+                return true;
+            }
+
+            int threads = 0;
+            long memoryMiB = 0;
+            foreach ((NodeJobSupervisor nodeJobSupervisor, _) in supervisors)
+            {
+                NodeJobReservation? nodeJobReservation = nodeJobSupervisor.NodeJobClaimResult.Reservation;
+                threads += nodeJobReservation?.Threads ?? 0;
+                memoryMiB += nodeJobReservation?.MemoryMiB ?? 0;
+            }
+
+            return (nodeBudget?.Threads is int threads_Budget && threads >= threads_Budget) || (nodeBudget?.MemoryMiB is int memoryMiB_Budget && memoryMiB >= memoryMiB_Budget);
+        }
+
+        private NodeJournalEntry JournalEntry(NodeJobClaimResult nodeJobClaimResult)
+        {
+            return new NodeJournalEntry(nodeJobClaimResult.JobId, nodeJobClaimResult.ClaimId, nodeJobClaimResult.Package?.Sha256, nodeJobStore.JobDirectory(nodeJobClaimResult.JobId), timeProvider.GetUtcNow(), nodeJobClaimResult.LeaseSeconds, nodeJobClaimResult.ResumeLimitSeconds);
+        }
+
+        private Task NextSignal()
+        {
+            lock (@lock)
+            {
+                if (taskCompletionSource.Task.IsCompleted)
+                {
+                    taskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                }
+
+                return taskCompletionSource.Task;
+            }
+        }
+
+        private void Raise()
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+            RaiseActivity();
+        }
+
+        private void RaiseActivity()
+        {
+            string activity = string.Join(';', nodeJobStore.Entries().Select(x => x.JobId + ":" + x.ClaimId));
+
+            lock (@lock)
+            {
+                activity += "|" + isWaitingForTurn + "|" + isTurnOver + "|" + isSlowed + "|" + supervisors.Count + "|" + SandboxOk;
+                if (activity == activity_Raised)
+                {
+                    return;
+                }
+
+                activity_Raised = activity;
+            }
+
+            ActivityChanged?.Invoke(this, EventArgs.Empty);
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        // Gives the turn up and forgets what belonged to it.
+        private void Release()
+        {
+            nodeRunTurn.Release();
+
+            lock (@lock)
+            {
+                isTurnOver = false;
+                isWaitingForTurn = false;
+                turnTakenAt = null;
+            }
+        }
+
+        // Takes a job back whose worker is gone: after a start of the tray, or when what interrupted it is over (16 §6.2).
+        private async Task ResumeAsync(NodeJournalEntry nodeJournalEntry, CancellationToken cancellationToken)
+        {
+            Guid jobId = nodeJournalEntry.JobId;
+
+            if (nodeJobStore.Claim(jobId) is not NodeJobClaimResult nodeJobClaimResult)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: job {JobId} cannot be started again without its claim", nameof(NodeJobManager), jobId);
+                await AbandonAsync(jobId, nodeJournalEntry.ClaimId, cancellationToken).ConfigureAwait(false);
+                nodeJobStore.Release(jobId, nodeJournalEntry.ClaimId);
+                return;
+            }
+
+            long sentAt = timeProvider.GetTimestamp();
+
+            NodeWebAPIResult<NodeJobResumeResult> result = await nodeJobChannel.SendAsync((x, token, cancellationToken_Request) => x.ResumeJobAsync(jobId, new NodeJobResumeRequest(nodeJournalEntry.ClaimId, false), token, cancellationToken_Request), cancellationToken).ConfigureAwait(false);
+
+            if (result.IsSuccess)
+            {
+                NodeJobClaimResult nodeJobClaimResult_Resumed = Create.NodeJobClaimResult(nodeJobClaimResult, result.Value)!;
+
+                // A journal that cannot be written is tried again: the server answers the same claim to a repeat.
+                if (nodeJobStore.Write(JournalEntry(nodeJobClaimResult_Resumed), nodeJobClaimResult_Resumed))
+                {
+                    lock (@lock)
+                    {
+                        interrupts.Remove(jobId);
+                        resumeBackoffs.Remove(jobId);
+                    }
+
+                    if (!Start(nodeJobClaimResult_Resumed, sentAt, true))
+                    {
+                        await GiveBackAsync(nodeJobClaimResult_Resumed, cancellationToken).ConfigureAwait(false);
+                    }
+
+                    return;
+                }
+            }
+            else if (result.StatusCode is 404 or 409)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Information, "{Type}: job {JobId} cannot be taken back (status {Status})", nameof(NodeJobManager), jobId, result.StatusCode);
+                nodeJobStore.Release(jobId, nodeJournalEntry.ClaimId);
+
+                lock (@lock)
+                {
+                    interrupts.Remove(jobId);
+                    resumeBackoffs.Remove(jobId);
+                }
+
+                return;
+            }
+
+            lock (@lock)
+            {
+                int failures = resumeBackoffs.TryGetValue(jobId, out (int Failures, long Timestamp) backoff) ? backoff.Failures + 1 : 1;
+                resumeBackoffs[jobId] = (failures, timeProvider.GetTimestamp());
+            }
+        }
+
+        // The turn, then the interrupted jobs, then the claim: a resume comes before any claim (16 §3).
+        private async Task ScheduleAsync(NodeSettingOptions nodeSettingOptions, bool? onBattery, TimeSpan? idleTime, int? availableMemoryMiB, CancellationToken cancellationToken)
+        {
+            if (nodeWorkerHost is null)
+            {
+                return;
+            }
+
+            bool sandboxOk = nodeWorkerHost.SandboxOk == true;
+            bool userActive = IsUserActive(nodeSettingOptions, idleTime);
+            bool canRun = sandboxOk && !(onBattery == true && !nodeSettingOptions.RunOnBattery) && !(availableMemoryMiB < nodeSettingOptions.MinFreeMemoryGiB * 1024);
+
+            List<NodeJobSupervisor> nodeJobSupervisors = Supervisors();
+            List<NodeJournalEntry> nodeJournalEntries_Suspended = nodeJobStore.Entries().FindAll(x => !nodeJobSupervisors.Exists(y => y.JobId == x.JobId) && !nodeOutboxStore.Contains(x.JobId));
+
+            List<NodeJournalEntry> nodeJournalEntries_Resumable = [];
+            bool wantsClaim;
+            bool needsTurn;
+            lock (@lock)
+            {
+                if (canRun)
+                {
+                    nodeJournalEntries_Resumable = nodeJournalEntries_Suspended.FindAll(x =>
+                        !(userActive && interrupts.GetValueOrDefault(x.JobId) == NodeJobReason.UserActive)
+                        && !(resumeBackoffs.TryGetValue(x.JobId, out (int Failures, long Timestamp) backoff) && timeProvider.GetElapsedTime(backoff.Timestamp) < Query.RetryDelay(backoff.Failures, Timing.FirstOutboxRetry, Timing.LongestOutboxRetry)));
+                }
+
+                (NodeState nodeState, _) = Query.NodeActivity(nodeSettingOptions, onBattery, idleTime, availableMemoryMiB, nodeBudget);
+                wantsClaim = isJobAvailable && sandboxOk && nodeState == NodeState.Idle && !IsFull(nodeSettingOptions);
+                needsTurn = supervisors.Count > 0 || nodeJournalEntries_Resumable.Count > 0 || wantsClaim;
+            }
+
+            if (nodeRunTurn.IsHeld)
+            {
+                bool isReleased;
+                bool isRequested = nodeRunTurn.IsRequested;
+                lock (@lock)
+                {
+                    turnTakenAt ??= timeProvider.GetTimestamp();
+                    isWaitingForTurn = false;
+
+                    // A turn of 10 minutes with a waiting profile takes nothing new (15 §10).
+                    if (isRequested && timeProvider.GetElapsedTime(turnTakenAt.Value) >= Timing.Turn)
+                    {
+                        isTurnOver = true;
+                    }
+
+                    isReleased = supervisors.Count == 0 && (isTurnOver || !needsTurn);
+                }
+
+                if (isReleased)
+                {
+                    Release();
+                    return;
+                }
+            }
+            else if (needsTurn)
+            {
+                bool isTaken = nodeRunTurn.TryTake();
+                lock (@lock)
+                {
+                    isTurnOver = false;
+                    isWaitingForTurn = !isTaken;
+                    turnTakenAt = isTaken ? timeProvider.GetTimestamp() : null;
+                }
+            }
+            else if (IsWaitingForTurn)
+            {
+                // The job is gone: this profile stops waiting.
+                Release();
+            }
+
+            if (!nodeRunTurn.IsHeld || isTurnOver)
+            {
+                return;
+            }
+
+            foreach (NodeJournalEntry nodeJournalEntry in nodeJournalEntries_Resumable)
+            {
+                await ResumeAsync(nodeJournalEntry, cancellationToken).ConfigureAwait(false);
+            }
+
+            // Nothing is claimed while an interrupted job waits: it could be this very job.
+            bool isWaiting = nodeJobStore.Entries().Exists(x => Supervisor(x.JobId) is null && !nodeOutboxStore.Contains(x.JobId));
+            if (wantsClaim && !isWaiting)
+            {
+                await ClaimAsync(nodeSettingOptions, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        private void Signal()
+        {
+            lock (@lock)
+            {
+                taskCompletionSource.TrySetResult();
+            }
+        }
+
+        private bool Start(NodeJobClaimResult nodeJobClaimResult, long leaseTimestamp, bool isResumed)
+        {
+            NodeJobSupervisor nodeJobSupervisor = new(nodeWorkerHost!, nodeJobChannel, nodeMachine, nodeJobStore, nodeOutboxStore, nodeJobClaimResult, leaseTimestamp, isResumed, timeProvider, delayAsync);
+            nodeJobSupervisor.Changed += (s, e) => Changed?.Invoke(this, EventArgs.Empty);
+            nodeJobSupervisor.Resumed += (s, e) => Resumed?.Invoke(this, e);
+
+            Task task;
+            lock (@lock)
+            {
+                if (isStopping || canceled.Contains(nodeJobClaimResult.JobId))
+                {
+                    nodeJobSupervisor.Dispose();
+                    return false;
+                }
+
+                task = Task.Run(() => nodeJobSupervisor.RunAsync(cancellationTokenSource.Token), CancellationToken.None);
+                supervisors.Add((nodeJobSupervisor, task));
+            }
+
+            _ = task.ContinueWith(
+                x =>
+                {
+                    if (x.Exception is AggregateException aggregateException)
+                    {
+                        Serilog.Modify.Log(aggregateException, "{Type}: the supervision of job {JobId} failed", nameof(NodeJobManager), nodeJobSupervisor.JobId);
+                    }
+
+                    lock (@lock)
+                    {
+                        supervisors.RemoveAll(y => ReferenceEquals(y.NodeJobSupervisor, nodeJobSupervisor));
+                    }
+
+                    nodeJobSupervisor.Dispose();
+
+                    Signal();
+                    Changed?.Invoke(this, EventArgs.Empty);
+                },
+                CancellationToken.None,
+                TaskContinuationOptions.None,
+                TaskScheduler.Default);
+
+            Raise();
+
+            return true;
+        }
+
+        private void Stopping()
+        {
+            lock (@lock)
+            {
+                isStopping = true;
+                isJobAvailable = false;
+            }
+        }
+
+        private NodeJobSupervisor? Supervisor(Guid jobId)
+        {
+            lock (@lock)
+            {
+                return supervisors.Find(x => x.NodeJobSupervisor.JobId == jobId).NodeJobSupervisor;
+            }
+        }
+
+        private List<NodeJobSupervisor> Supervisors()
+        {
+            lock (@lock)
+            {
+                return supervisors.ConvertAll(x => x.NodeJobSupervisor);
+            }
+        }
+
+        // Waits for the running supervisors to end, at most this long.
+        private async Task WaitAsync(TimeSpan timeSpan, CancellationToken cancellationToken)
+        {
+            List<Task> tasks;
+            lock (@lock)
+            {
+                tasks = supervisors.ConvertAll(x => x.Task);
+            }
+
+            if (tasks.Count == 0)
+            {
+                return;
+            }
+
+            try
+            {
+                await Task.WhenAll(tasks).WaitAsync(timeSpan, timeProvider, cancellationToken).ConfigureAwait(false);
+            }
+            catch (TimeoutException)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Type}: a job did not end in time", nameof(NodeJobManager));
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                // The manager itself was cancelled.
+            }
+        }
+
+        private void WriteCanceled(NodeJournalEntry nodeJournalEntry, NodeJobReason nodeJobReason)
+        {
+            if (!nodeOutboxStore.Write(new NodeOutboxEntry(nodeJournalEntry.JobId, nodeJournalEntry.ClaimId, NodeOutboxKind.Canceled, nodeJobReason, null, null, null, null, timeProvider.GetUtcNow())))
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: the end of job {JobId} could not be written to the outbox", nameof(NodeJobManager), nodeJournalEntry.JobId);
+            }
+        }
+    }
+}

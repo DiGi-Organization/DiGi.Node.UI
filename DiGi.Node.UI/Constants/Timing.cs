@@ -96,5 +96,85 @@ namespace DiGi.Node.UI.Constants
         /// The age of the last Windows quality update from which the tray warns (09 §6.1).
         /// </summary>
         public static readonly TimeSpan WindowsUpdateAge = TimeSpan.FromDays(60);
+
+        /// <summary>
+        /// The longest time one request of a job route may take (16 §7, the control channel).
+        /// </summary>
+        public static readonly TimeSpan JobRequest = TimeSpan.FromSeconds(15);
+
+        /// <summary>
+        /// The longest time an <c>abandon</c> before a shutdown, a sleep or an exit is waited for (16 §6.3).
+        /// </summary>
+        public static readonly TimeSpan Abandon = TimeSpan.FromSeconds(2);
+
+        /// <summary>
+        /// The pause between two looks at the jobs and at the conditions of the machine.
+        /// </summary>
+        public static readonly TimeSpan JobTick = TimeSpan.FromSeconds(1);
+
+        /// <summary>
+        /// The shortest time between two progress reports of one job (04 §4).
+        /// </summary>
+        public static readonly TimeSpan Progress = DiGi.Node.Constants.Duration.Progress;
+
+        /// <summary>
+        /// The longest time between two progress reports of one job: the lease renewal (16 §7).
+        /// </summary>
+        public static readonly TimeSpan LeaseRenewal = TimeSpan.FromSeconds(20);
+
+        /// <summary>
+        /// The shortest time between two checkpoints sent for one job (16 §4).
+        /// </summary>
+        public static readonly TimeSpan Checkpoint = DiGi.Node.Constants.Duration.Checkpoint;
+
+        /// <summary>
+        /// The time a canceled job has to stop by itself before it is killed (04 §5).
+        /// </summary>
+        public static readonly TimeSpan CancelGrace = TimeSpan.FromSeconds(10);
+
+        /// <summary>
+        /// How long less than half of the free memory the settings ask for must last before the newest job is interrupted (06 §3.2).
+        /// </summary>
+        public static readonly TimeSpan LowMemoryInterrupt = TimeSpan.FromSeconds(60);
+
+        /// <summary>
+        /// The age of a turn from which a waiting Windows profile is let in (15 §10).
+        /// </summary>
+        public static readonly TimeSpan Turn = TimeSpan.FromMinutes(10);
+
+        /// <summary>
+        /// How often a waiting Windows profile says again that it waits (15 §10).
+        /// </summary>
+        public static readonly TimeSpan TurnWaiting = TimeSpan.FromSeconds(30);
+
+        /// <summary>
+        /// The first pause after a final transition that was not accepted, doubled with every failure in a row (16 §8.2).
+        /// </summary>
+        public static readonly TimeSpan FirstOutboxRetry = TimeSpan.FromSeconds(1);
+
+        /// <summary>
+        /// The longest pause between two tries of a final transition or of a resume (16 §8.2).
+        /// </summary>
+        public static readonly TimeSpan LongestOutboxRetry = TimeSpan.FromSeconds(60);
+
+        /// <summary>
+        /// How long a refused final transition is kept for diagnostics (16 §6.1).
+        /// </summary>
+        public static readonly TimeSpan RejectedOutbox = TimeSpan.FromDays(7);
+
+        /// <summary>
+        /// How long the window says that a job was resumed.
+        /// </summary>
+        public static readonly TimeSpan ResumedMessage = TimeSpan.FromSeconds(8);
+
+        /// <summary>
+        /// How long one frame of the tray icon shows while a job runs.
+        /// </summary>
+        public static readonly TimeSpan AnimationFrame = TimeSpan.FromMilliseconds(250);
+
+        /// <summary>
+        /// How long the tray waits for the jobs to be given up when the process or the session ends: the <c>abandon</c> and the end of the workers.
+        /// </summary>
+        public static readonly TimeSpan ShutdownWait = TimeSpan.FromSeconds(5);
     }
 }

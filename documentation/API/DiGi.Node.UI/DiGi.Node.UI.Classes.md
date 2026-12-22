@@ -289,6 +289,8 @@ A task that ends only with the cancellation\.
 
 The heartbeat of a paired machine \(04 §3\): it reports what the machine is doing, long\-polls while there is room for a job and keeps the last answer\. One request is in flight at a time\.
 
+With a [NodeJobManager](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobManager 'DiGi\.Node\.UI\.Classes\.NodeJobManager') it also reports the sandbox check, the runtime and the held jobs, and hands every answer to the manager.
+
 [Signal\(bool\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeHeartbeatLoop.Signal(bool) 'DiGi\.Node\.UI\.Classes\.NodeHeartbeatLoop\.Signal\(bool\)') and the properties are thread-safe. [HeartbeatChanged](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeHeartbeatLoop.HeartbeatChanged 'DiGi\.Node\.UI\.Classes\.NodeHeartbeatLoop\.HeartbeatChanged') is raised on the thread of the loop.
 
 The delay is used for the pause between two requests and for the look at the local activity while a request is held, so a replacement must not end at once for that look ([ActivityWatch](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.Timing.ActivityWatch 'DiGi\.Node\.UI\.Constants\.Timing\.ActivityWatch')).
@@ -300,52 +302,58 @@ public class NodeHeartbeatLoop
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeHeartbeatLoop
 ### Constructors
 
-<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Classes.NodeJobManager)'></a>
 
-## NodeHeartbeatLoop\(INodeMachine, NodeSession, NodeWebAPIClient, Func\<NodeSettingOptions\>, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+## NodeHeartbeatLoop\(INodeMachine, NodeSession, NodeWebAPIClient, Func\<NodeSettingOptions\>, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>, NodeJobManager\) Constructor
 
 Initializes a new instance of the [NodeHeartbeatLoop](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeHeartbeatLoop 'DiGi\.Node\.UI\.Classes\.NodeHeartbeatLoop') class\.
 
 ```csharp
-public NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine nodeMachine, DiGi.Node.UI.Classes.NodeSession nodeSession, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient, System.Func<DiGi.Node.UI.Classes.NodeSettingOptions> func_NodeSettingOptions, System.TimeProvider? timeProvider=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+public NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine nodeMachine, DiGi.Node.UI.Classes.NodeSession nodeSession, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient, System.Func<DiGi.Node.UI.Classes.NodeSettingOptions> func_NodeSettingOptions, System.TimeProvider? timeProvider=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null, DiGi.Node.UI.Classes.NodeJobManager? nodeJobManager=null);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeMachine'></a>
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Classes.NodeJobManager).nodeMachine'></a>
 
 `nodeMachine` [INodeMachine](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine 'DiGi\.Node\.UI\.Interfaces\.INodeMachine')
 
 The computer the heartbeat describes\.
 
-<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeSession'></a>
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Classes.NodeJobManager).nodeSession'></a>
 
 `nodeSession` [NodeSession](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession 'DiGi\.Node\.UI\.Classes\.NodeSession')
 
 The session of the machine\.
 
-<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeWebAPIClient'></a>
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Classes.NodeJobManager).nodeWebAPIClient'></a>
 
 `nodeWebAPIClient` [NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')
 
 The calls to the server\.
 
-<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).func_NodeSettingOptions'></a>
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Classes.NodeJobManager).func_NodeSettingOptions'></a>
 
 `func_NodeSettingOptions` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
 
 Gives the settings in use; it is called on the thread of the loop\.
 
-<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).timeProvider'></a>
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Classes.NodeJobManager).timeProvider'></a>
 
 `timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
 
 The clock, or null for the system clock\.
 
-<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Classes.NodeJobManager).delayAsync'></a>
 
 `delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
 
 How to wait, or null to wait on the clock\.
+
+<a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.NodeHeartbeatLoop(DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_,DiGi.Node.UI.Classes.NodeJobManager).nodeJobManager'></a>
+
+`nodeJobManager` [NodeJobManager](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobManager 'DiGi\.Node\.UI\.Classes\.NodeJobManager')
+
+The jobs of this machine, or null when this version runs none\.
 ### Properties
 
 <a name='DiGi.Node.UI.Classes.NodeHeartbeatLoop.IsDelivered'></a>
@@ -648,6 +656,1998 @@ public string? PendingKeyName { get; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Classes.NodeJobChannel'></a>
+
+## NodeJobChannel Class
+
+Sends the requests of the job routes with the session of the machine\. A 401 drops the refused token and sends once more with a new one\.
+
+```csharp
+public class NodeJobChannel
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeJobChannel
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeJobChannel.NodeJobChannel(DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient)'></a>
+
+## NodeJobChannel\(NodeSession, NodeWebAPIClient\) Constructor
+
+Initializes a new instance of the [NodeJobChannel](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobChannel 'DiGi\.Node\.UI\.Classes\.NodeJobChannel') class\.
+
+```csharp
+public NodeJobChannel(DiGi.Node.UI.Classes.NodeSession nodeSession, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobChannel.NodeJobChannel(DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient).nodeSession'></a>
+
+`nodeSession` [NodeSession](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession 'DiGi\.Node\.UI\.Classes\.NodeSession')
+
+The session of the machine\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobChannel.NodeJobChannel(DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient).nodeWebAPIClient'></a>
+
+`nodeWebAPIClient` [NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')
+
+The calls to the server\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeJobChannel.SendAsync_T_(System.Func_DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Threading.CancellationToken)'></a>
+
+## NodeJobChannel\.SendAsync\<T\>\(Func\<NodeWebAPIClient,string,CancellationToken,Task\<NodeWebAPIResult\<T\>\>\>, CancellationToken\) Method
+
+Sends one request\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<T>> SendAsync<T>(System.Func<DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Threading.CancellationToken,System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<T>>> func, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken))
+    where T : class;
+```
+#### Type parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobChannel.SendAsync_T_(System.Func_DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Threading.CancellationToken).T'></a>
+
+`T`
+
+The answer of the route\.
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobChannel.SendAsync_T_(System.Func_DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Threading.CancellationToken).func'></a>
+
+`func` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-4 'System\.Func\`4')[NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-4 'System\.Func\`4')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-4 'System\.Func\`4')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-4 'System\.Func\`4')[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobChannel.SendAsync_T_(System.Func_DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Threading.CancellationToken).T 'DiGi\.Node\.UI\.Classes\.NodeJobChannel\.SendAsync\<T\>\(System\.Func\<DiGi\.Node\.UI\.Classes\.NodeWebAPIClient,string,System\.Threading\.CancellationToken,System\.Threading\.Tasks\.Task\<DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\>\>, System\.Threading\.CancellationToken\)\.T')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-4 'System\.Func\`4')
+
+Makes the call with the client and the token\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobChannel.SendAsync_T_(System.Func_DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request; only a requested cancellation is thrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobChannel.SendAsync_T_(System.Func_DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Threading.CancellationToken).T 'DiGi\.Node\.UI\.Classes\.NodeJobChannel\.SendAsync\<T\>\(System\.Func\<DiGi\.Node\.UI\.Classes\.NodeWebAPIClient,string,System\.Threading\.CancellationToken,System\.Threading\.Tasks\.Task\<DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\>\>, System\.Threading\.CancellationToken\)\.T')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer; status 0 when there is no session\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo'></a>
+
+## NodeJobInfo Class
+
+One held job as the window and the tray show it at one moment\.
+
+```csharp
+public class NodeJobInfo
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeJobInfo
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.NodeJobInfo(System.Guid,string,System.Nullable_long_,System.Nullable_long_,string,string,bool,bool,bool,bool)'></a>
+
+## NodeJobInfo\(Guid, string, Nullable\<long\>, Nullable\<long\>, string, string, bool, bool, bool, bool\) Constructor
+
+Initializes a new instance of the [NodeJobInfo](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobInfo 'DiGi\.Node\.UI\.Classes\.NodeJobInfo') class\.
+
+```csharp
+public NodeJobInfo(System.Guid jobId, string name, System.Nullable<long> current, System.Nullable<long> total, string? message, string? maskedEmail, bool isShared, bool canHandBack, bool isOffline, bool isStopping);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.NodeJobInfo(System.Guid,string,System.Nullable_long_,System.Nullable_long_,string,string,bool,bool,bool,bool).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.NodeJobInfo(System.Guid,string,System.Nullable_long_,System.Nullable_long_,string,string,bool,bool,bool,bool).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the job\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.NodeJobInfo(System.Guid,string,System.Nullable_long_,System.Nullable_long_,string,string,bool,bool,bool,bool).current'></a>
+
+`current` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+How many items are done, or null when the job does not count them\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.NodeJobInfo(System.Guid,string,System.Nullable_long_,System.Nullable_long_,string,string,bool,bool,bool,bool).total'></a>
+
+`total` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+How many items there are, or null when unknown\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.NodeJobInfo(System.Guid,string,System.Nullable_long_,System.Nullable_long_,string,string,bool,bool,bool,bool).message'></a>
+
+`message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The last message of the job, or null\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.NodeJobInfo(System.Guid,string,System.Nullable_long_,System.Nullable_long_,string,string,bool,bool,bool,bool).maskedEmail'></a>
+
+`maskedEmail` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The account of the job, masked, or null when unknown\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.NodeJobInfo(System.Guid,string,System.Nullable_long_,System.Nullable_long_,string,string,bool,bool,bool,bool).isShared'></a>
+
+`isShared` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the job belongs to an account other than the owner of this machine\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.NodeJobInfo(System.Guid,string,System.Nullable_long_,System.Nullable_long_,string,string,bool,bool,bool,bool).canHandBack'></a>
+
+`canHandBack` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the job can be given back to the queue\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.NodeJobInfo(System.Guid,string,System.Nullable_long_,System.Nullable_long_,string,string,bool,bool,bool,bool).isOffline'></a>
+
+`isOffline` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the last report of the job did not get through\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.NodeJobInfo(System.Guid,string,System.Nullable_long_,System.Nullable_long_,string,string,bool,bool,bool,bool).isStopping'></a>
+
+`isStopping` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the job is being stopped\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.CanHandBack'></a>
+
+## NodeJobInfo\.CanHandBack Property
+
+Gets whether the job can be given back to the queue: its package may be restarted and it is not being stopped\.
+
+```csharp
+public bool CanHandBack { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.Current'></a>
+
+## NodeJobInfo\.Current Property
+
+Gets how many items are done, or null when the job does not count them\.
+
+```csharp
+public System.Nullable<long> Current { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.IsIndeterminate'></a>
+
+## NodeJobInfo\.IsIndeterminate Property
+
+Gets a value indicating whether the share of the work done is unknown\.
+
+```csharp
+public bool IsIndeterminate { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.IsOffline'></a>
+
+## NodeJobInfo\.IsOffline Property
+
+Gets a value indicating whether the last report of the job did not get through\.
+
+```csharp
+public bool IsOffline { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.IsShared'></a>
+
+## NodeJobInfo\.IsShared Property
+
+Gets a value indicating whether the job belongs to an account other than the owner of this machine\.
+
+```csharp
+public bool IsShared { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.IsStopping'></a>
+
+## NodeJobInfo\.IsStopping Property
+
+Gets a value indicating whether the job is being stopped\.
+
+```csharp
+public bool IsStopping { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.JobId'></a>
+
+## NodeJobInfo\.JobId Property
+
+Gets the job\.
+
+```csharp
+public System.Guid JobId { get; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.MaskedEmail'></a>
+
+## NodeJobInfo\.MaskedEmail Property
+
+Gets the account of the job, masked, or null when unknown\.
+
+```csharp
+public string? MaskedEmail { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.Message'></a>
+
+## NodeJobInfo\.Message Property
+
+Gets the last message of the job, or null\.
+
+```csharp
+public string? Message { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.Name'></a>
+
+## NodeJobInfo\.Name Property
+
+Gets the name of the job\.
+
+```csharp
+public string Name { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.OwnerText'></a>
+
+## NodeJobInfo\.OwnerText Property
+
+Gets the account line of a job of another account, or null for a job of the owner\.
+
+```csharp
+public string? OwnerText { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.Percent'></a>
+
+## NodeJobInfo\.Percent Property
+
+Gets the share of the work done from 0 to 100, or null when unknown\.
+
+```csharp
+public System.Nullable<int> Percent { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.PercentValue'></a>
+
+## NodeJobInfo\.PercentValue Property
+
+Gets the share of the work done for a progress bar; 0 when unknown\.
+
+```csharp
+public double PercentValue { get; }
+```
+
+#### Property Value
+[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.ProgressText'></a>
+
+## NodeJobInfo\.ProgressText Property
+
+Gets the counted progress as text, empty when the job does not count\.
+
+```csharp
+public string ProgressText { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.StatusText'></a>
+
+## NodeJobInfo\.StatusText Property
+
+Gets what to say under the progress bar, or null\.
+
+```csharp
+public string? StatusText { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeJobInfo.Total'></a>
+
+## NodeJobInfo\.Total Property
+
+Gets the total number of items, or null when unknown\.
+
+```csharp
+public System.Nullable<long> Total { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager'></a>
+
+## NodeJobManager Class
+
+The jobs of this machine: it claims them, supervises several at once, keeps their journal and outbox, takes them back after a restart and interrupts them when the machine asks for it\.
+
+[RunAsync\(CancellationToken\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobManager.RunAsync(System.Threading.CancellationToken) 'DiGi\.Node\.UI\.Classes\.NodeJobManager\.RunAsync\(System\.Threading\.CancellationToken\)') calls [TickAsync\(CancellationToken\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobManager.TickAsync(System.Threading.CancellationToken) 'DiGi\.Node\.UI\.Classes\.NodeJobManager\.TickAsync\(System\.Threading\.CancellationToken\)') about every second. The methods are thread-safe and the events are raised on any thread. The delay is used between two looks, so a replacement must not end at once.
+
+Without a host of workers it claims nothing and runs nothing.
+
+```csharp
+public class NodeJobManager : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeJobManager
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.NodeJobManager(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeRunTurn,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+
+## NodeJobManager\(INodeWorkerHost, INodeRunTurn, INodeMachine, NodeSession, NodeWebAPIClient, string, Func\<NodeSettingOptions\>, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+
+Initializes a new instance of the [NodeJobManager](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobManager 'DiGi\.Node\.UI\.Classes\.NodeJobManager') class\.
+
+```csharp
+public NodeJobManager(DiGi.Node.UI.Interfaces.INodeWorkerHost? nodeWorkerHost, DiGi.Node.UI.Interfaces.INodeRunTurn nodeRunTurn, DiGi.Node.UI.Interfaces.INodeMachine nodeMachine, DiGi.Node.UI.Classes.NodeSession nodeSession, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient, string dataDirectory, System.Func<DiGi.Node.UI.Classes.NodeSettingOptions> func_NodeSettingOptions, System.TimeProvider? timeProvider=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.NodeJobManager(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeRunTurn,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeWorkerHost'></a>
+
+`nodeWorkerHost` [INodeWorkerHost](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost')
+
+The part that runs packages, or null when this version has none\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.NodeJobManager(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeRunTurn,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeRunTurn'></a>
+
+`nodeRunTurn` [INodeRunTurn](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeRunTurn 'DiGi\.Node\.UI\.Interfaces\.INodeRunTurn')
+
+The turn of the Windows profiles; it is not disposed by the manager\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.NodeJobManager(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeRunTurn,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeMachine'></a>
+
+`nodeMachine` [INodeMachine](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine 'DiGi\.Node\.UI\.Interfaces\.INodeMachine')
+
+The computer\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.NodeJobManager(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeRunTurn,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeSession'></a>
+
+`nodeSession` [NodeSession](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession 'DiGi\.Node\.UI\.Classes\.NodeSession')
+
+The session of the machine\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.NodeJobManager(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeRunTurn,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeWebAPIClient'></a>
+
+`nodeWebAPIClient` [NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')
+
+The calls to the server\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.NodeJobManager(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeRunTurn,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).dataDirectory'></a>
+
+`dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The data folder of the tray\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.NodeJobManager(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeRunTurn,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).func_NodeSettingOptions'></a>
+
+`func_NodeSettingOptions` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
+
+Gives the settings in use; it is called on any thread\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.NodeJobManager(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeRunTurn,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock, or null for the system clock\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.NodeJobManager(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Interfaces.INodeRunTurn,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeSession,DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+How to wait, or null to wait on the clock\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.HasUnrestartableJob'></a>
+
+## NodeJobManager\.HasUnrestartableJob Property
+
+Gets a value indicating whether a running job cannot be started again, so that ending its worker loses it\.
+
+```csharp
+public bool HasUnrestartableJob { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.IsKeepAwakeWanted'></a>
+
+## NodeJobManager\.IsKeepAwakeWanted Property
+
+Gets a value indicating whether idle sleep must be held off: a job runs on mains power and the setting asks for it \(16 §6\.3\)\.
+
+```csharp
+public bool IsKeepAwakeWanted { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.IsRunning'></a>
+
+## NodeJobManager\.IsRunning Property
+
+Gets a value indicating whether a job runs now\.
+
+```csharp
+public bool IsRunning { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.IsSlowed'></a>
+
+## NodeJobManager\.IsSlowed Property
+
+Gets a value indicating whether the running jobs are held to the processor share of a computer in use \(D46\)\.
+
+```csharp
+public bool IsSlowed { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.IsWaitingForTurn'></a>
+
+## NodeJobManager\.IsWaitingForTurn Property
+
+Gets a value indicating whether another Windows profile runs jobs, so this one claims nothing \(15 §10\)\.
+
+```csharp
+public bool IsWaitingForTurn { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.RuntimeApi'></a>
+
+## NodeJobManager\.RuntimeApi Property
+
+Gets the version of the runtime contract of the host, or null\.
+
+```csharp
+public System.Nullable<int> RuntimeApi { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.SandboxOk'></a>
+
+## NodeJobManager\.SandboxOk Property
+
+Gets the result of the sandbox self\-check, or null without a host or before a check\.
+
+```csharp
+public System.Nullable<bool> SandboxOk { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.WorkerVersion'></a>
+
+## NodeJobManager\.WorkerVersion Property
+
+Gets the version of the worker, or null\.
+
+```csharp
+public string? WorkerVersion { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Accept(DiGi.Node.Classes.NodeHeartbeatResult,DiGi.Node.Classes.NodeBudget)'></a>
+
+## NodeJobManager\.Accept\(NodeHeartbeatResult, NodeBudget\) Method
+
+Takes what a heartbeat answered: whether a job waits and which held jobs are canceled\.
+
+```csharp
+public void Accept(DiGi.Node.Classes.NodeHeartbeatResult? nodeHeartbeatResult, DiGi.Node.Classes.NodeBudget? nodeBudget);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Accept(DiGi.Node.Classes.NodeHeartbeatResult,DiGi.Node.Classes.NodeBudget).nodeHeartbeatResult'></a>
+
+`nodeHeartbeatResult` [DiGi\.Node\.Classes\.NodeHeartbeatResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeheartbeatresult 'DiGi\.Node\.Classes\.NodeHeartbeatResult')
+
+The answer of the server, or null\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Accept(DiGi.Node.Classes.NodeHeartbeatResult,DiGi.Node.Classes.NodeBudget).nodeBudget'></a>
+
+`nodeBudget` [DiGi\.Node\.Classes\.NodeBudget](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodebudget 'DiGi\.Node\.Classes\.NodeBudget')
+
+The budget the heartbeat was sent with, or null\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Activity(DiGi.Node.Enums.NodeState,DiGi.Node.Enums.NodeBusyReason)'></a>
+
+## NodeJobManager\.Activity\(NodeState, NodeBusyReason\) Method
+
+Adds what the jobs know to the activity of the machine: an idle machine that waits for its turn or has no room is busy\.
+
+```csharp
+public (DiGi.Node.Enums.NodeState NodeState,DiGi.Node.Enums.NodeBusyReason NodeBusyReason) Activity(DiGi.Node.Enums.NodeState nodeState, DiGi.Node.Enums.NodeBusyReason nodeBusyReason);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Activity(DiGi.Node.Enums.NodeState,DiGi.Node.Enums.NodeBusyReason).nodeState'></a>
+
+`nodeState` [DiGi\.Node\.Enums\.NodeState](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodestate 'DiGi\.Node\.Enums\.NodeState')
+
+The state from the settings and the computer\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Activity(DiGi.Node.Enums.NodeState,DiGi.Node.Enums.NodeBusyReason).nodeBusyReason'></a>
+
+`nodeBusyReason` [DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
+
+The reason from the settings and the computer\.
+
+#### Returns
+[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[DiGi\.Node\.Enums\.NodeState](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodestate 'DiGi\.Node\.Enums\.NodeState')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')  
+The state and the reason to report\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Cancel(System.Guid)'></a>
+
+## NodeJobManager\.Cancel\(Guid\) Method
+
+Cancels a held job at the machine \(04 §5\): the server reads [DiGi\.Node\.Enums\.NodeJobReason\.AtMachine](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason.atmachine 'DiGi\.Node\.Enums\.NodeJobReason\.AtMachine')\.
+
+```csharp
+public bool Cancel(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Cancel(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the job is held\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.CancelAllAsync(System.Threading.CancellationToken)'></a>
+
+## NodeJobManager\.CancelAllAsync\(CancellationToken\) Method
+
+Cancels every held job at the machine, waits for the workers to stop and posts the ends once\. Nothing is claimed afterwards: it is what happens before an exit\.
+
+```csharp
+public System.Threading.Tasks.Task CancelAllAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.CancelAllAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the wait; only a requested cancellation is thrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends when the jobs ended, or the time to wait ran out\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Dispose()'></a>
+
+## NodeJobManager\.Dispose\(\) Method
+
+Releases the lock and ends what still runs\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Drop()'></a>
+
+## NodeJobManager\.Drop\(\) Method
+
+Ends every job without a report, because this machine was removed from the account \(04 §5\)\. The outbox stays\.
+
+```csharp
+public void Drop();
+```
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.HandBack(System.Guid)'></a>
+
+## NodeJobManager\.HandBack\(Guid\) Method
+
+Gives a running job back to the queue at the machine \(D54\)\. The window offers it only for a job that may be restarted\.
+
+```csharp
+public bool HandBack(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.HandBack(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the job runs\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.HeldJobs()'></a>
+
+## NodeJobManager\.HeldJobs\(\) Method
+
+Gets the jobs the heartbeat reports as held: every job of the journal\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.Node.Classes.NodeHeldJob> HeldJobs();
+```
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.Node\.Classes\.NodeHeldJob](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeheldjob 'DiGi\.Node\.Classes\.NodeHeldJob')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The jobs and their claims\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Jobs()'></a>
+
+## NodeJobManager\.Jobs\(\) Method
+
+Gets the held jobs as the window shows them: the running ones in the order they started, then the interrupted ones\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeJobInfo> Jobs();
+```
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeJobInfo](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobInfo 'DiGi\.Node\.UI\.Classes\.NodeJobInfo')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The descriptions\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.RunAsync(System.Threading.CancellationToken)'></a>
+
+## NodeJobManager\.RunAsync\(CancellationToken\) Method
+
+Runs until cancelled\. A failure of one look is logged and the next look follows\.
+
+```csharp
+public System.Threading.Tasks.Task RunAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.RunAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that ends the loop and the workers\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends only with the cancellation\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.ShutdownAsync(DiGi.Node.Enums.NodeJobReason,System.Threading.CancellationToken)'></a>
+
+## NodeJobManager\.ShutdownAsync\(NodeJobReason, CancellationToken\) Method
+
+Gives every running job up before the process or the Windows session ends \(16 §6\.3\): `abandon` with at most 2 seconds, then the worker is killed\. The journal keeps the jobs for the next start; nothing is claimed afterwards\.
+
+```csharp
+public System.Threading.Tasks.Task ShutdownAsync(DiGi.Node.Enums.NodeJobReason nodeJobReason, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.ShutdownAsync(DiGi.Node.Enums.NodeJobReason,System.Threading.CancellationToken).nodeJobReason'></a>
+
+`nodeJobReason` [DiGi\.Node\.Enums\.NodeJobReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason 'DiGi\.Node\.Enums\.NodeJobReason')
+
+Why the jobs are given up, such as [DiGi\.Node\.Enums\.NodeJobReason\.Shutdown](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason.shutdown 'DiGi\.Node\.Enums\.NodeJobReason\.Shutdown')\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.ShutdownAsync(DiGi.Node.Enums.NodeJobReason,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the requests; only a requested cancellation is thrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends when the workers are killed\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.SuspendAsync(System.Threading.CancellationToken)'></a>
+
+## NodeJobManager\.SuspendAsync\(CancellationToken\) Method
+
+Gives every running job up before sleep \(16 §6\.3\): `abandon` with a live worker, waited for at most 2 seconds\.
+
+```csharp
+public System.Threading.Tasks.Task SuspendAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.SuspendAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the requests; only a requested cancellation is thrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends when the answers arrived or the time ran out\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.TickAsync(System.Threading.CancellationToken)'></a>
+
+## NodeJobManager\.TickAsync\(CancellationToken\) Method
+
+Takes one look: the outbox first, then the conditions of the machine, the turn, the interrupted jobs and the claim\.
+
+```csharp
+public System.Threading.Tasks.Task TickAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.TickAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the requests; only a requested cancellation is thrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends with the look\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Wake()'></a>
+
+## NodeJobManager\.Wake\(\) Method
+
+Says that the computer woke up, the connection is back or a setting changed: interrupted jobs are resumed at once\.
+
+```csharp
+public void Wake();
+```
+### Events
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.ActivityChanged'></a>
+
+## NodeJobManager\.ActivityChanged Event
+
+Occurs when what the heartbeat says about this machine changed: the held jobs, or why it claims nothing\.
+
+```csharp
+public event EventHandler? ActivityChanged;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Changed'></a>
+
+## NodeJobManager\.Changed Event
+
+Occurs when what the window and the tray show changed\.
+
+```csharp
+public event EventHandler? Changed;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.Resumed'></a>
+
+## NodeJobManager\.Resumed Event
+
+Occurs when a job was taken up again, with the text that says so\.
+
+```csharp
+public event EventHandler<string>? Resumed;
+```
+
+#### Event Type
+[System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore'></a>
+
+## NodeJobStore Class
+
+What the data folder keeps of the held jobs \(16 §6\.1\): journal\.json, the claim of each job and its job folder\. Every file is written atomically\. Thread\-safe; one instance per data folder\.
+
+The claim is kept without its job token and outside the job folder, which the job can write: a restarted tray starts the worker again from it.
+
+```csharp
+public class NodeJobStore
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeJobStore
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.NodeJobStore(string)'></a>
+
+## NodeJobStore\(string\) Constructor
+
+Initializes a new instance of the [NodeJobStore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobStore 'DiGi\.Node\.UI\.Classes\.NodeJobStore') class\.
+
+```csharp
+public NodeJobStore(string dataDirectory);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.NodeJobStore(string).dataDirectory'></a>
+
+`dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The data folder of the tray\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Claim(System.Guid)'></a>
+
+## NodeJobStore\.Claim\(Guid\) Method
+
+Gets the claim of a held job, without its job token\.
+
+```csharp
+public DiGi.Node.Classes.NodeJobClaimResult? Claim(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Claim(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+#### Returns
+[DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')  
+The claim, or null when it cannot be read\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Clean()'></a>
+
+## NodeJobStore\.Clean\(\) Method
+
+Deletes what an interrupted write or an earlier job left behind \(16 §6\.2\): `*.tmp` and `*.partial` files, and the job folders and claims the journal does not name\. A damaged journal names nothing reliably, so then no job folder is deleted\.
+
+Directly in the data folder only the temporary file of the journal goes: the identity and the settings are written beside this call, and a write replaces its own leftover.
+
+```csharp
+public void Clean();
+```
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Entries()'></a>
+
+## NodeJobStore\.Entries\(\) Method
+
+Gets the held jobs of the journal\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeJournalEntry> Entries();
+```
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeJournalEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJournalEntry 'DiGi\.Node\.UI\.Classes\.NodeJournalEntry')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The entries\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Entry(System.Guid)'></a>
+
+## NodeJobStore\.Entry\(Guid\) Method
+
+Gets the journal entry of a job\.
+
+```csharp
+public DiGi.Node.UI.Classes.NodeJournalEntry? Entry(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Entry(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+#### Returns
+[NodeJournalEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJournalEntry 'DiGi\.Node\.UI\.Classes\.NodeJournalEntry')  
+The entry, or null when the job is not held\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.JobDirectory(System.Guid)'></a>
+
+## NodeJobStore\.JobDirectory\(Guid\) Method
+
+Gets the folder of a job\.
+
+```csharp
+public string JobDirectory(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.JobDirectory(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The path of the folder\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Release(System.Guid,System.Nullable_System.Guid_)'></a>
+
+## NodeJobStore\.Release\(Guid, Nullable\<Guid\>\) Method
+
+Forgets a job: its journal entry, its claim and its job folder\.
+
+```csharp
+public void Release(System.Guid jobId, System.Nullable<System.Guid> claimId=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Release(System.Guid,System.Nullable_System.Guid_).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Release(System.Guid,System.Nullable_System.Guid_).claimId'></a>
+
+`claimId` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The claim that ended, so that a newer claim of the same job stays; null forgets the job whatever its claim\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Write(DiGi.Node.UI.Classes.NodeJournalEntry,DiGi.Node.Classes.NodeJobClaimResult)'></a>
+
+## NodeJobStore\.Write\(NodeJournalEntry, NodeJobClaimResult\) Method
+
+Writes the claim of a job and then its journal entry, and creates the job folder: at a claim and at every resume\.
+
+```csharp
+public bool Write(DiGi.Node.UI.Classes.NodeJournalEntry nodeJournalEntry, DiGi.Node.Classes.NodeJobClaimResult? nodeJobClaimResult=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Write(DiGi.Node.UI.Classes.NodeJournalEntry,DiGi.Node.Classes.NodeJobClaimResult).nodeJournalEntry'></a>
+
+`nodeJournalEntry` [NodeJournalEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJournalEntry 'DiGi\.Node\.UI\.Classes\.NodeJournalEntry')
+
+The entry of the job\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.Write(DiGi.Node.UI.Classes.NodeJournalEntry,DiGi.Node.Classes.NodeJobClaimResult).nodeJobClaimResult'></a>
+
+`nodeJobClaimResult` [DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')
+
+The claim to keep, or null to keep the one on disk\. Its job token is not written\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when both were written\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor'></a>
+
+## NodeJobSupervisor Class
+
+Runs one held job from its claim to its end \(04 §4\): it prepares the package, says the worker starts, starts it, reports its progress, renews its lease, stops it when asked and writes how it ended to the outbox\.
+
+Lease and resume-limit arithmetic is done on the monotonic clock only (16 §7): the worker is kept while the server cannot be reached, until the server can no longer take the job back.
+
+The methods are thread-safe. One request of the job is in flight at a time, apart from an `abandon`, which never waits behind another one.
+
+```csharp
+public class NodeJobSupervisor : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeJobSupervisor
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Classes.NodeJobChannel,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeJobStore,DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.Classes.NodeJobClaimResult,long,bool,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+
+## NodeJobSupervisor\(INodeWorkerHost, NodeJobChannel, INodeMachine, NodeJobStore, NodeOutboxStore, NodeJobClaimResult, long, bool, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+
+Initializes a new instance of the [NodeJobSupervisor](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobSupervisor 'DiGi\.Node\.UI\.Classes\.NodeJobSupervisor') class\.
+
+```csharp
+public NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost nodeWorkerHost, DiGi.Node.UI.Classes.NodeJobChannel nodeJobChannel, DiGi.Node.UI.Interfaces.INodeMachine nodeMachine, DiGi.Node.UI.Classes.NodeJobStore nodeJobStore, DiGi.Node.UI.Classes.NodeOutboxStore nodeOutboxStore, DiGi.Node.Classes.NodeJobClaimResult nodeJobClaimResult, long leaseTimestamp, bool isResumed, System.TimeProvider timeProvider, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task> delayAsync);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Classes.NodeJobChannel,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeJobStore,DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.Classes.NodeJobClaimResult,long,bool,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeWorkerHost'></a>
+
+`nodeWorkerHost` [INodeWorkerHost](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost')
+
+The part that runs packages\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Classes.NodeJobChannel,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeJobStore,DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.Classes.NodeJobClaimResult,long,bool,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeJobChannel'></a>
+
+`nodeJobChannel` [NodeJobChannel](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobChannel 'DiGi\.Node\.UI\.Classes\.NodeJobChannel')
+
+The requests to the server\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Classes.NodeJobChannel,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeJobStore,DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.Classes.NodeJobClaimResult,long,bool,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeMachine'></a>
+
+`nodeMachine` [INodeMachine](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine 'DiGi\.Node\.UI\.Interfaces\.INodeMachine')
+
+The computer, for the live load of the reports\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Classes.NodeJobChannel,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeJobStore,DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.Classes.NodeJobClaimResult,long,bool,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeJobStore'></a>
+
+`nodeJobStore` [NodeJobStore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobStore 'DiGi\.Node\.UI\.Classes\.NodeJobStore')
+
+The journal of the held jobs\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Classes.NodeJobChannel,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeJobStore,DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.Classes.NodeJobClaimResult,long,bool,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeOutboxStore'></a>
+
+`nodeOutboxStore` [NodeOutboxStore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxStore 'DiGi\.Node\.UI\.Classes\.NodeOutboxStore')
+
+The waiting final transitions\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Classes.NodeJobChannel,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeJobStore,DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.Classes.NodeJobClaimResult,long,bool,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeJobClaimResult'></a>
+
+`nodeJobClaimResult` [DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')
+
+The claimed job\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Classes.NodeJobChannel,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeJobStore,DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.Classes.NodeJobClaimResult,long,bool,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).leaseTimestamp'></a>
+
+`leaseTimestamp` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The timestamp of the clock at which the claim or the resume was sent\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Classes.NodeJobChannel,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeJobStore,DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.Classes.NodeJobClaimResult,long,bool,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).isResumed'></a>
+
+`isResumed` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the worker continues a job that was interrupted, which is said at its first report\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Classes.NodeJobChannel,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeJobStore,DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.Classes.NodeJobClaimResult,long,bool,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobSupervisor(DiGi.Node.UI.Interfaces.INodeWorkerHost,DiGi.Node.UI.Classes.NodeJobChannel,DiGi.Node.UI.Interfaces.INodeMachine,DiGi.Node.UI.Classes.NodeJobStore,DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.Classes.NodeJobClaimResult,long,bool,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+How to wait between two looks\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.ClaimId'></a>
+
+## NodeJobSupervisor\.ClaimId Property
+
+Gets the claim that holds the job now\.
+
+```csharp
+public System.Guid ClaimId { get; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.JobId'></a>
+
+## NodeJobSupervisor\.JobId Property
+
+Gets the job\.
+
+```csharp
+public System.Guid JobId { get; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.NodeJobClaimResult'></a>
+
+## NodeJobSupervisor\.NodeJobClaimResult Property
+
+Gets the claimed job\.
+
+```csharp
+public DiGi.Node.Classes.NodeJobClaimResult NodeJobClaimResult { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.UsesGpu'></a>
+
+## NodeJobSupervisor\.UsesGpu Property
+
+Gets a value indicating whether the running worker uses the graphics processor\.
+
+```csharp
+public bool UsesGpu { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.Cancel(DiGi.Node.Enums.NodeJobReason)'></a>
+
+## NodeJobSupervisor\.Cancel\(NodeJobReason\) Method
+
+Stops the job because it was canceled: the worker gets 10 seconds to stop by itself, then it is killed; an operator's stop kills at once\.
+
+```csharp
+public void Cancel(DiGi.Node.Enums.NodeJobReason nodeJobReason);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.Cancel(DiGi.Node.Enums.NodeJobReason).nodeJobReason'></a>
+
+`nodeJobReason` [DiGi\.Node\.Enums\.NodeJobReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason 'DiGi\.Node\.Enums\.NodeJobReason')
+
+Why the job is canceled\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.Dispose()'></a>
+
+## NodeJobSupervisor\.Dispose\(\) Method
+
+Releases what the supervisor holds, after [RunAsync\(CancellationToken\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobSupervisor.RunAsync(System.Threading.CancellationToken) 'DiGi\.Node\.UI\.Classes\.NodeJobSupervisor\.RunAsync\(System\.Threading\.CancellationToken\)') ended\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.Drop()'></a>
+
+## NodeJobSupervisor\.Drop\(\) Method
+
+Ends the job without a report, because this machine was removed: the worker is killed and the job forgotten\.
+
+```csharp
+public void Drop();
+```
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.HandBack()'></a>
+
+## NodeJobSupervisor\.HandBack\(\) Method
+
+Gives the job back to the queue at the machine: the worker is stopped, its newest checkpoint is reported and the job is abandoned with [DiGi\.Node\.Enums\.NodeJobReason\.HandedBack](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason.handedback 'DiGi\.Node\.Enums\.NodeJobReason\.HandedBack')\.
+
+```csharp
+public void HandBack();
+```
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.Info()'></a>
+
+## NodeJobSupervisor\.Info\(\) Method
+
+Gets the job as the window and the tray show it now\.
+
+```csharp
+public DiGi.Node.UI.Classes.NodeJobInfo Info();
+```
+
+#### Returns
+[NodeJobInfo](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobInfo 'DiGi\.Node\.UI\.Classes\.NodeJobInfo')  
+The description\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.InterruptAsync(DiGi.Node.Enums.NodeJobReason,bool,System.Threading.CancellationToken)'></a>
+
+## NodeJobSupervisor\.InterruptAsync\(NodeJobReason, bool, CancellationToken\) Method
+
+Gives the job up for now with `abandon`, which is waited for at most 2 seconds\. Without a live worker the worker is killed, the job stays in the journal and this supervisor ends; with one it stays frozen until [Wake\(\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobSupervisor.Wake() 'DiGi\.Node\.UI\.Classes\.NodeJobSupervisor\.Wake\(\)') or the next renewal\.
+
+```csharp
+public System.Threading.Tasks.Task InterruptAsync(DiGi.Node.Enums.NodeJobReason nodeJobReason, bool workerAlive, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.InterruptAsync(DiGi.Node.Enums.NodeJobReason,bool,System.Threading.CancellationToken).nodeJobReason'></a>
+
+`nodeJobReason` [DiGi\.Node\.Enums\.NodeJobReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason 'DiGi\.Node\.Enums\.NodeJobReason')
+
+Why the job is given up\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.InterruptAsync(DiGi.Node.Enums.NodeJobReason,bool,System.Threading.CancellationToken).workerAlive'></a>
+
+`workerAlive` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the worker is kept, as before sleep\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.InterruptAsync(DiGi.Node.Enums.NodeJobReason,bool,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request; only a requested cancellation is thrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends when the worker is killed or the answer arrived\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.RunAsync(System.Threading.CancellationToken)'></a>
+
+## NodeJobSupervisor\.RunAsync\(CancellationToken\) Method
+
+Runs the job until it ends, is given up or the token is cancelled\. The worker is disposed at the end\.
+
+```csharp
+public System.Threading.Tasks.Task RunAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.RunAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that ends the job with the tray\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends with the job\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.SetCpuPercent(int)'></a>
+
+## NodeJobSupervisor\.SetCpuPercent\(int\) Method
+
+Gives the processor share of the worker, now or when it starts\.
+
+```csharp
+public void SetCpuPercent(int percent);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.SetCpuPercent(int).percent'></a>
+
+`percent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The share of the whole machine, 1 to 100\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.Wake()'></a>
+
+## NodeJobSupervisor\.Wake\(\) Method
+
+Says that the computer woke up or the connection is back: an interrupted job is resumed at once\.
+
+```csharp
+public void Wake();
+```
+### Events
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.Changed'></a>
+
+## NodeJobSupervisor\.Changed Event
+
+Occurs when what the window shows about the job changed\. It is raised on any thread\.
+
+```csharp
+public event EventHandler? Changed;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.Resumed'></a>
+
+## NodeJobSupervisor\.Resumed Event
+
+Occurs when the job was taken up again after a restart, a sleep or a lost connection, with the text that says so\. It is raised on any thread\.
+
+```csharp
+public event EventHandler<string>? Resumed;
+```
+
+#### Event Type
+[System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry'></a>
+
+## NodeJournalEntry Class
+
+The record of one job this computer holds, as kept in journal\.json\.
+
+```csharp
+public class NodeJournalEntry : DiGi.Core.Classes.SerializableObject, DiGi.Node.Interfaces.INodeSerializableObject, DiGi.Node.Interfaces.INodeObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → NodeJournalEntry
+
+Implements [DiGi\.Node\.Interfaces\.INodeSerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeserializableobject 'DiGi\.Node\.Interfaces\.INodeSerializableObject'), [DiGi\.Node\.Interfaces\.INodeObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeobject 'DiGi\.Node\.Interfaces\.INodeObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(DiGi.Node.UI.Classes.NodeJournalEntry)'></a>
+
+## NodeJournalEntry\(NodeJournalEntry\) Constructor
+
+Initializes a new instance of the [NodeJournalEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJournalEntry 'DiGi\.Node\.UI\.Classes\.NodeJournalEntry') class as a copy of another instance\.
+
+```csharp
+public NodeJournalEntry(DiGi.Node.UI.Classes.NodeJournalEntry? nodeJournalEntry);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(DiGi.Node.UI.Classes.NodeJournalEntry).nodeJournalEntry'></a>
+
+`nodeJournalEntry` [NodeJournalEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJournalEntry 'DiGi\.Node\.UI\.Classes\.NodeJournalEntry')
+
+The instance to copy, or null for an empty instance\.
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(System.Guid,System.Guid,string,string,System.Nullable_System.DateTimeOffset_,int,int)'></a>
+
+## NodeJournalEntry\(Guid, Guid, string, string, Nullable\<DateTimeOffset\>, int, int\) Constructor
+
+Initializes a new instance of the [NodeJournalEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJournalEntry 'DiGi\.Node\.UI\.Classes\.NodeJournalEntry') class\.
+
+```csharp
+public NodeJournalEntry(System.Guid jobId, System.Guid claimId, string? packageSha256, string? jobDirectory, System.Nullable<System.DateTimeOffset> renewedAt, int leaseSeconds, int resumeLimitSeconds);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(System.Guid,System.Guid,string,string,System.Nullable_System.DateTimeOffset_,int,int).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The id of the job this computer holds\.
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(System.Guid,System.Guid,string,string,System.Nullable_System.DateTimeOffset_,int,int).claimId'></a>
+
+`claimId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The id of the claim that holds the job\.
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(System.Guid,System.Guid,string,string,System.Nullable_System.DateTimeOffset_,int,int).packageSha256'></a>
+
+`packageSha256` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The SHA\-256 hash of the package of the job, or null when unknown\.
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(System.Guid,System.Guid,string,string,System.Nullable_System.DateTimeOffset_,int,int).jobDirectory'></a>
+
+`jobDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The directory of the job on this computer, or null when unknown\.
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(System.Guid,System.Guid,string,string,System.Nullable_System.DateTimeOffset_,int,int).renewedAt'></a>
+
+`renewedAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+When the lease was last renewed, or null when unknown\.
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(System.Guid,System.Guid,string,string,System.Nullable_System.DateTimeOffset_,int,int).leaseSeconds'></a>
+
+`leaseSeconds` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The length of the lease in seconds\.
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(System.Guid,System.Guid,string,string,System.Nullable_System.DateTimeOffset_,int,int).resumeLimitSeconds'></a>
+
+`resumeLimitSeconds` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The time in seconds after which the job is no longer resumed\.
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(System.Text.Json.Nodes.JsonObject)'></a>
+
+## NodeJournalEntry\(JsonObject\) Constructor
+
+Initializes a new instance of the [NodeJournalEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJournalEntry 'DiGi\.Node\.UI\.Classes\.NodeJournalEntry') class from its JSON representation\.
+
+```csharp
+public NodeJournalEntry(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.NodeJournalEntry(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to read\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.ClaimId'></a>
+
+## NodeJournalEntry\.ClaimId Property
+
+Gets the id of the claim that holds the job\.
+
+```csharp
+public System.Guid ClaimId { get; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.JobDirectory'></a>
+
+## NodeJournalEntry\.JobDirectory Property
+
+Gets the directory of the job on this computer, or null when unknown\.
+
+```csharp
+public string? JobDirectory { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.JobId'></a>
+
+## NodeJournalEntry\.JobId Property
+
+Gets the id of the job this computer holds\.
+
+```csharp
+public System.Guid JobId { get; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.LeaseSeconds'></a>
+
+## NodeJournalEntry\.LeaseSeconds Property
+
+Gets the length of the lease in seconds\.
+
+```csharp
+public int LeaseSeconds { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.PackageSha256'></a>
+
+## NodeJournalEntry\.PackageSha256 Property
+
+Gets the SHA\-256 hash of the package of the job, or null when unknown\.
+
+```csharp
+public string? PackageSha256 { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.RenewedAt'></a>
+
+## NodeJournalEntry\.RenewedAt Property
+
+Gets when the lease was last renewed, or null when unknown\.
+
+```csharp
+public System.Nullable<System.DateTimeOffset> RenewedAt { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeJournalEntry.ResumeLimitSeconds'></a>
+
+## NodeJournalEntry\.ResumeLimitSeconds Property
+
+Gets the time in seconds after which the job is no longer resumed\.
+
+```csharp
+public int ResumeLimitSeconds { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry'></a>
+
+## NodeOutboxEntry Class
+
+The final transition of one job that the server has not confirmed yet; it waits in the outbox of the node\.
+
+```csharp
+public class NodeOutboxEntry : DiGi.Core.Classes.SerializableObject, DiGi.Node.Interfaces.INodeSerializableObject, DiGi.Node.Interfaces.INodeObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → NodeOutboxEntry
+
+Implements [DiGi\.Node\.Interfaces\.INodeSerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeserializableobject 'DiGi\.Node\.Interfaces\.INodeSerializableObject'), [DiGi\.Node\.Interfaces\.INodeObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeobject 'DiGi\.Node\.Interfaces\.INodeObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(DiGi.Node.UI.Classes.NodeOutboxEntry)'></a>
+
+## NodeOutboxEntry\(NodeOutboxEntry\) Constructor
+
+Initializes a new instance of the [NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry') class as a copy of another instance\.
+
+```csharp
+public NodeOutboxEntry(DiGi.Node.UI.Classes.NodeOutboxEntry? nodeOutboxEntry);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(DiGi.Node.UI.Classes.NodeOutboxEntry).nodeOutboxEntry'></a>
+
+`nodeOutboxEntry` [NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry')
+
+The instance to copy, or null for an empty instance\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset)'></a>
+
+## NodeOutboxEntry\(Guid, Guid, NodeOutboxKind, NodeJobReason, string, string, string, NodeJobMeasures, DateTimeOffset\) Constructor
+
+Initializes a new instance of the [NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry') class\.
+
+```csharp
+public NodeOutboxEntry(System.Guid jobId, System.Guid claimId, DiGi.Node.UI.Enums.NodeOutboxKind kind, DiGi.Node.Enums.NodeJobReason reason, string? resultJson, string? errorType, string? message, DiGi.Node.Classes.NodeJobMeasures? measures, System.DateTimeOffset createdAt);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The id of the job this transition belongs to\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).claimId'></a>
+
+`claimId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The id of the claim that owns this transition\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).kind'></a>
+
+`kind` [NodeOutboxKind](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeOutboxKind 'DiGi\.Node\.UI\.Enums\.NodeOutboxKind')
+
+What kind of outbox entry this is\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).reason'></a>
+
+`reason` [DiGi\.Node\.Enums\.NodeJobReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason 'DiGi\.Node\.Enums\.NodeJobReason')
+
+Why the job reached this transition\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).resultJson'></a>
+
+`resultJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The result of the job as JSON, or null when the job carries no result\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).errorType'></a>
+
+`errorType` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The type of the error that stopped the job, or null when no error occurred\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).message'></a>
+
+`message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The message that describes the transition, or null when nothing is reported\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).measures'></a>
+
+`measures` [DiGi\.Node\.Classes\.NodeJobMeasures](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobmeasures 'DiGi\.Node\.Classes\.NodeJobMeasures')
+
+The measures of the job, or null when the job carries no measures\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).createdAt'></a>
+
+`createdAt` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+When this entry was written to the outbox\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Text.Json.Nodes.JsonObject)'></a>
+
+## NodeOutboxEntry\(JsonObject\) Constructor
+
+Initializes a new instance of the [NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry') class from its JSON representation\.
+
+```csharp
+public NodeOutboxEntry(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to read\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.ClaimId'></a>
+
+## NodeOutboxEntry\.ClaimId Property
+
+Gets the id of the claim that owns this transition\.
+
+```csharp
+public System.Guid ClaimId { get; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.CreatedAt'></a>
+
+## NodeOutboxEntry\.CreatedAt Property
+
+Gets when this entry was written to the outbox\.
+
+```csharp
+public System.DateTimeOffset CreatedAt { get; }
+```
+
+#### Property Value
+[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.ErrorType'></a>
+
+## NodeOutboxEntry\.ErrorType Property
+
+Gets the type of the error that stopped the job, or null when no error occurred\.
+
+```csharp
+public string? ErrorType { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.JobId'></a>
+
+## NodeOutboxEntry\.JobId Property
+
+Gets the id of the job this transition belongs to\.
+
+```csharp
+public System.Guid JobId { get; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.Kind'></a>
+
+## NodeOutboxEntry\.Kind Property
+
+Gets what kind of outbox entry this is\.
+
+```csharp
+public DiGi.Node.UI.Enums.NodeOutboxKind Kind { get; }
+```
+
+#### Property Value
+[NodeOutboxKind](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeOutboxKind 'DiGi\.Node\.UI\.Enums\.NodeOutboxKind')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.Measures'></a>
+
+## NodeOutboxEntry\.Measures Property
+
+Gets the measures of the job, or null when the job carries no measures\.
+
+```csharp
+public DiGi.Node.Classes.NodeJobMeasures? Measures { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Classes\.NodeJobMeasures](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobmeasures 'DiGi\.Node\.Classes\.NodeJobMeasures')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.Message'></a>
+
+## NodeOutboxEntry\.Message Property
+
+Gets the message that describes the transition, or null when nothing is reported\.
+
+```csharp
+public string? Message { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.Reason'></a>
+
+## NodeOutboxEntry\.Reason Property
+
+Gets why the job reached this transition\.
+
+```csharp
+public DiGi.Node.Enums.NodeJobReason Reason { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Enums\.NodeJobReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason 'DiGi\.Node\.Enums\.NodeJobReason')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.ResultJson'></a>
+
+## NodeOutboxEntry\.ResultJson Property
+
+Gets the result of the job as JSON, or null when the job carries no result\.
+
+```csharp
+public string? ResultJson { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender'></a>
+
+## NodeOutboxSender Class
+
+Posts the waiting final transitions \(16 §6\.1\): retried with backoff until 200, or until a definitive refusal \(400, 404, 409 or 413\), which moves it aside\. One delivery runs at a time\.
+
+```csharp
+public class NodeOutboxSender : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeOutboxSender
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider)'></a>
+
+## NodeOutboxSender\(NodeOutboxStore, NodeJobChannel, TimeProvider\) Constructor
+
+Initializes a new instance of the [NodeOutboxSender](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxSender 'DiGi\.Node\.UI\.Classes\.NodeOutboxSender') class\.
+
+```csharp
+public NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore nodeOutboxStore, DiGi.Node.UI.Classes.NodeJobChannel nodeJobChannel, System.TimeProvider? timeProvider=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider).nodeOutboxStore'></a>
+
+`nodeOutboxStore` [NodeOutboxStore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxStore 'DiGi\.Node\.UI\.Classes\.NodeOutboxStore')
+
+The waiting transitions\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider).nodeJobChannel'></a>
+
+`nodeJobChannel` [NodeJobChannel](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobChannel 'DiGi\.Node\.UI\.Classes\.NodeJobChannel')
+
+The requests to the server\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock, or null for the system clock\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.DeliverAsync(bool,System.Threading.CancellationToken)'></a>
+
+## NodeOutboxSender\.DeliverAsync\(bool, CancellationToken\) Method
+
+Posts the transitions that are due\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeOutboxEntry>> DeliverAsync(bool all=false, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.DeliverAsync(bool,System.Threading.CancellationToken).all'></a>
+
+`all` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether every transition is posted now, due or not\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.DeliverAsync(bool,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the requests; only a requested cancellation is thrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The transitions that left the outbox, accepted or refused\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.Dispose()'></a>
+
+## NodeOutboxSender\.Dispose\(\) Method
+
+Releases the lock of the deliveries\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore'></a>
+
+## NodeOutboxStore Class
+
+The final transitions the server has not confirmed \(16 §6\.1\): `outbox\<jobId>.json`, written atomically, and the refused ones in `outbox\rejected`\.
+
+```csharp
+public class NodeOutboxStore
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeOutboxStore
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.NodeOutboxStore(string,System.TimeProvider)'></a>
+
+## NodeOutboxStore\(string, TimeProvider\) Constructor
+
+Initializes a new instance of the [NodeOutboxStore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxStore 'DiGi\.Node\.UI\.Classes\.NodeOutboxStore') class\.
+
+```csharp
+public NodeOutboxStore(string dataDirectory, System.TimeProvider? timeProvider=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.NodeOutboxStore(string,System.TimeProvider).dataDirectory'></a>
+
+`dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The data folder of the tray\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.NodeOutboxStore(string,System.TimeProvider).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock, or null for the system clock\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.Contains(System.Guid)'></a>
+
+## NodeOutboxStore\.Contains\(Guid\) Method
+
+Gets whether a transition of a job waits\.
+
+```csharp
+public bool Contains(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.Contains(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when one waits\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.Entries()'></a>
+
+## NodeOutboxStore\.Entries\(\) Method
+
+Gets the waiting transitions, the oldest first\. A file that cannot be read is moved to the refused ones\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeOutboxEntry> Entries();
+```
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The entries\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.Reject(System.Guid)'></a>
+
+## NodeOutboxStore\.Reject\(Guid\) Method
+
+Keeps a refused transition for diagnostics, away from the waiting ones\.
+
+```csharp
+public void Reject(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.Reject(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.Remove(System.Guid)'></a>
+
+## NodeOutboxStore\.Remove\(Guid\) Method
+
+Removes a transition the server accepted\.
+
+```csharp
+public void Remove(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.Remove(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.Sweep()'></a>
+
+## NodeOutboxStore\.Sweep\(\) Method
+
+Deletes the refused transitions older than 7 days\.
+
+```csharp
+public void Sweep();
+```
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.Write(DiGi.Node.UI.Classes.NodeOutboxEntry)'></a>
+
+## NodeOutboxStore\.Write\(NodeOutboxEntry\) Method
+
+Writes a transition, before its first post\.
+
+```csharp
+public bool Write(DiGi.Node.UI.Classes.NodeOutboxEntry nodeOutboxEntry);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.Write(DiGi.Node.UI.Classes.NodeOutboxEntry).nodeOutboxEntry'></a>
+
+`nodeOutboxEntry` [NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry')
+
+The transition\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when it is on disk\.
+
 <a name='DiGi.Node.UI.Classes.NodePairingFlow'></a>
 
 ## NodePairingFlow Class
@@ -823,6 +2823,69 @@ public DiGi.Node.UI.Enums.NodePairingStatus Status { get; }
 
 #### Property Value
 [NodePairingStatus](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodePairingStatus 'DiGi\.Node\.UI\.Enums\.NodePairingStatus')
+
+<a name='DiGi.Node.UI.Classes.NodePowerRequest'></a>
+
+## NodePowerRequest Class
+
+What the tray asks of Windows while a job runs: that idle sleep is held off and that the session does not end without saying why \(16 §6\.3\)\.
+
+Both are requests of the calling thread, so every member is called from the thread that owns the window.
+
+```csharp
+public class NodePowerRequest : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodePowerRequest
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodePowerRequest.BlockShutdown(string)'></a>
+
+## NodePowerRequest\.BlockShutdown\(string\) Method
+
+Says why the session should not end yet, or takes the reason back\.
+
+```csharp
+public void BlockShutdown(string? reason);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePowerRequest.BlockShutdown(string).reason'></a>
+
+`reason` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The text Windows shows, or null\.
+
+<a name='DiGi.Node.UI.Classes.NodePowerRequest.Dispose()'></a>
+
+## NodePowerRequest\.Dispose\(\) Method
+
+Takes both requests back\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodePowerRequest.KeepAwake(bool)'></a>
+
+## NodePowerRequest\.KeepAwake\(bool\) Method
+
+Holds idle sleep off, or lets the computer sleep again\. A closed lid and a chosen sleep are not held off\.
+
+```csharp
+public void KeepAwake(bool value);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePowerRequest.KeepAwake(bool).value'></a>
+
+`value` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether idle sleep is held off\.
 
 <a name='DiGi.Node.UI.Classes.NodeSession'></a>
 
@@ -1037,6 +3100,51 @@ public event EventHandler? StateChanged;
 
 #### Event Type
 [System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
+
+<a name='DiGi.Node.UI.Classes.NodeSessionEndHook'></a>
+
+## NodeSessionEndHook Class
+
+Takes the end of the Windows session over from WPF, which ends the process already at the question, also when another application then keeps Windows running\. The question is answered with yes and nothing else happens; only the confirmed end is passed on\.
+
+```csharp
+public class NodeSessionEndHook : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeSessionEndHook
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeSessionEndHook.NodeSessionEndHook(System.Action)'></a>
+
+## NodeSessionEndHook\(Action\) Constructor
+
+Takes the windows of the calling thread over, so it is created on the thread of the application once it runs\.
+
+```csharp
+public NodeSessionEndHook(System.Action action_Ended);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeSessionEndHook.NodeSessionEndHook(System.Action).action_Ended'></a>
+
+`action_Ended` [System\.Action](https://learn.microsoft.com/en-us/dotnet/api/system.action 'System\.Action')
+
+What to do when the session does end; the process is ended by Windows after it returns\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeSessionEndHook.Dispose()'></a>
+
+## NodeSessionEndHook\.Dispose\(\) Method
+
+Gives the windows their own procedures back\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
 
 <a name='DiGi.Node.UI.Classes.NodeSettingOptions'></a>
 
@@ -1403,6 +3511,8 @@ public bool UpdateWhenIdle { get; set; }
 
 The tray application of DiGi Node: one per Windows user, with its icon, its menu and its window\.
 
+With a host of workers it runs jobs: it shows them, holds idle sleep off, and gives them up when the computer sleeps, the session ends or the user exits (16 §6.3). Without one it never claims a job.
+
 ```csharp
 public class NodeTrayApplicationContext : DiGi.UI.Windows.Classes.TrayApplicationContext<DiGi.Node.UI.Windows.MainWindow>
 ```
@@ -1410,28 +3520,34 @@ public class NodeTrayApplicationContext : DiGi.UI.Windows.Classes.TrayApplicatio
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Forms\.ApplicationContext](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.applicationcontext 'System\.Windows\.Forms\.ApplicationContext') → [DiGi\.UI\.Windows\.Classes\.TrayApplicationContext&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.ui.windows.classes.trayapplicationcontext-1 'DiGi\.UI\.Windows\.Classes\.TrayApplicationContext\`1')[MainWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.MainWindow 'DiGi\.Node\.UI\.Windows\.MainWindow')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.ui.windows.classes.trayapplicationcontext-1 'DiGi\.UI\.Windows\.Classes\.TrayApplicationContext\`1') → NodeTrayApplicationContext
 ### Constructors
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool)'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost)'></a>
 
-## NodeTrayApplicationContext\(string, bool\) Constructor
+## NodeTrayApplicationContext\(string, bool, INodeWorkerHost\) Constructor
 
 Initializes a new instance of the [NodeTrayApplicationContext](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayApplicationContext 'DiGi\.Node\.UI\.Classes\.NodeTrayApplicationContext') class: it reads the data folder, builds the tray, applies Start with Windows and, for a paired machine, starts the connection to the server and the heartbeat\. A second start and a blocked start do none of this\.
 
 ```csharp
-public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup);
+public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, DiGi.Node.UI.Interfaces.INodeWorkerHost? nodeWorkerHost=null);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool).dataDirectory'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost).dataDirectory'></a>
 
 `dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The data folder that holds the settings and the identity\.
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool).showWindowOnStartup'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost).showWindowOnStartup'></a>
 
 `showWindowOnStartup` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the window is shown: true for a start by the user, false for a start by Windows\.
+
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,DiGi.Node.UI.Interfaces.INodeWorkerHost).nodeWorkerHost'></a>
+
+`nodeWorkerHost` [INodeWorkerHost](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost')
+
+The part that runs packages, or null when this version has none\.
 ### Methods
 
 <a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.GetHoverText()'></a>
@@ -1462,11 +3578,21 @@ protected override DiGi.Node.UI.Windows.MainWindow GetWindow();
 [MainWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.MainWindow 'DiGi\.Node\.UI\.Windows\.MainWindow')  
 The window\.
 
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.SessionEnded()'></a>
+
+## NodeTrayApplicationContext\.SessionEnded\(\) Method
+
+Says that the Windows session does end: the jobs are given up as for a shutdown and everything stops before this returns\.
+
+```csharp
+public void SessionEnded();
+```
+
 <a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.Stop()'></a>
 
 ## NodeTrayApplicationContext\.Stop\(\) Method
 
-Ends the connection, the heartbeat and a running pairing and waits a moment for them, so that a cancelled pairing cleans up before the process ends\.
+Gives the running jobs up, ends the connection, the heartbeat and a running pairing and waits a moment for them, so that a cancelled pairing cleans up before the process ends\.
 
 ```csharp
 public void Stop();
@@ -1611,7 +3737,7 @@ The version of the tray, sent with every request\.
 
 `timeout` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
-The longest time one request may take, or null for [Request](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.Timing.Request 'DiGi\.Node\.UI\.Constants\.Timing\.Request')\.
+The longest time one request may take, or null for [Request](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.Timing.Request 'DiGi\.Node\.UI\.Constants\.Timing\.Request'), and for [JobRequest](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.Timing.JobRequest 'DiGi\.Node\.UI\.Constants\.Timing\.JobRequest') on the job routes\.
 ### Properties
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ApplicationVersion'></a>
@@ -1627,6 +3753,150 @@ public string? ApplicationVersion { get; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 ### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.AbandonJobAsync(System.Guid,DiGi.Node.Classes.NodeJobAbandonRequest,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.AbandonJobAsync\(Guid, NodeJobAbandonRequest, string, CancellationToken\) Method
+
+Gives a job back \(`node/jobs/{id}/abandon`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeJobStateResult>> AbandonJobAsync(System.Guid jobId, DiGi.Node.Classes.NodeJobAbandonRequest? nodeJobAbandonRequest, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.AbandonJobAsync(System.Guid,DiGi.Node.Classes.NodeJobAbandonRequest,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.AbandonJobAsync(System.Guid,DiGi.Node.Classes.NodeJobAbandonRequest,string,System.Threading.CancellationToken).nodeJobAbandonRequest'></a>
+
+`nodeJobAbandonRequest` [DiGi\.Node\.Classes\.NodeJobAbandonRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobabandonrequest 'DiGi\.Node\.Classes\.NodeJobAbandonRequest')
+
+The claim, the reason and whether the worker lives\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.AbandonJobAsync(System.Guid,DiGi.Node.Classes.NodeJobAbandonRequest,string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.AbandonJobAsync(System.Guid,DiGi.Node.Classes.NodeJobAbandonRequest,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeJobStateResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobstateresult 'DiGi\.Node\.Classes\.NodeJobStateResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CanceledJobAsync(System.Guid,DiGi.Node.Classes.NodeJobCanceledRequest,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.CanceledJobAsync\(Guid, NodeJobCanceledRequest, string, CancellationToken\) Method
+
+Acknowledges a cancellation or reports one made at the machine \(`node/jobs/{id}/canceled`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeJobStateResult>> CanceledJobAsync(System.Guid jobId, DiGi.Node.Classes.NodeJobCanceledRequest? nodeJobCanceledRequest, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CanceledJobAsync(System.Guid,DiGi.Node.Classes.NodeJobCanceledRequest,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CanceledJobAsync(System.Guid,DiGi.Node.Classes.NodeJobCanceledRequest,string,System.Threading.CancellationToken).nodeJobCanceledRequest'></a>
+
+`nodeJobCanceledRequest` [DiGi\.Node\.Classes\.NodeJobCanceledRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobcanceledrequest 'DiGi\.Node\.Classes\.NodeJobCanceledRequest')
+
+The claim and the reason\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CanceledJobAsync(System.Guid,DiGi.Node.Classes.NodeJobCanceledRequest,string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CanceledJobAsync(System.Guid,DiGi.Node.Classes.NodeJobCanceledRequest,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeJobStateResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobstateresult 'DiGi\.Node\.Classes\.NodeJobStateResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ClaimJobAsync(string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.ClaimJobAsync\(string, CancellationToken\) Method
+
+Claims the next job this machine may run \(`node/jobs/claim`\)\. Status 204 means there is none\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeJobClaimResult>> ClaimJobAsync(string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ClaimJobAsync(string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ClaimJobAsync(string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CompleteJobAsync(System.Guid,DiGi.Node.Classes.NodeJobCompleteRequest,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.CompleteJobAsync\(Guid, NodeJobCompleteRequest, string, CancellationToken\) Method
+
+Delivers the result of a job \(`node/jobs/{id}/complete`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeJobStateResult>> CompleteJobAsync(System.Guid jobId, DiGi.Node.Classes.NodeJobCompleteRequest? nodeJobCompleteRequest, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CompleteJobAsync(System.Guid,DiGi.Node.Classes.NodeJobCompleteRequest,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CompleteJobAsync(System.Guid,DiGi.Node.Classes.NodeJobCompleteRequest,string,System.Threading.CancellationToken).nodeJobCompleteRequest'></a>
+
+`nodeJobCompleteRequest` [DiGi\.Node\.Classes\.NodeJobCompleteRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobcompleterequest 'DiGi\.Node\.Classes\.NodeJobCompleteRequest')
+
+The claim and the result\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CompleteJobAsync(System.Guid,DiGi.Node.Classes.NodeJobCompleteRequest,string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CompleteJobAsync(System.Guid,DiGi.Node.Classes.NodeJobCompleteRequest,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeJobStateResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobstateresult 'DiGi\.Node\.Classes\.NodeJobStateResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ConfirmKeyRotationAsync(string,System.Threading.CancellationToken)'></a>
 
@@ -1653,6 +3923,45 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeIdResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeidresult 'DiGi\.Node\.Classes\.NodeIdResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.FailJobAsync(System.Guid,DiGi.Node.Classes.NodeJobFailRequest,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.FailJobAsync\(Guid, NodeJobFailRequest, string, CancellationToken\) Method
+
+Reports that a job failed \(`node/jobs/{id}/fail`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeJobStateResult>> FailJobAsync(System.Guid jobId, DiGi.Node.Classes.NodeJobFailRequest? nodeJobFailRequest, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.FailJobAsync(System.Guid,DiGi.Node.Classes.NodeJobFailRequest,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.FailJobAsync(System.Guid,DiGi.Node.Classes.NodeJobFailRequest,string,System.Threading.CancellationToken).nodeJobFailRequest'></a>
+
+`nodeJobFailRequest` [DiGi\.Node\.Classes\.NodeJobFailRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobfailrequest 'DiGi\.Node\.Classes\.NodeJobFailRequest')
+
+The claim and the error\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.FailJobAsync(System.Guid,DiGi.Node.Classes.NodeJobFailRequest,string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.FailJobAsync(System.Guid,DiGi.Node.Classes.NodeJobFailRequest,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeJobStateResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobstateresult 'DiGi\.Node\.Classes\.NodeJobStateResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The answer\.
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient.HeartbeatAsync(DiGi.Node.Classes.NodeHeartbeatRequest,string,int,System.Threading.CancellationToken)'></a>
@@ -1719,6 +4028,84 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeIdResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeidresult 'DiGi\.Node\.Classes\.NodeIdResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ProgressJobAsync(System.Guid,DiGi.Node.Classes.NodeJobProgressRequest,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.ProgressJobAsync\(Guid, NodeJobProgressRequest, string, CancellationToken\) Method
+
+Reports the progress of a job and renews its lease \(`node/jobs/{id}/progress`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeJobProgressResult>> ProgressJobAsync(System.Guid jobId, DiGi.Node.Classes.NodeJobProgressRequest? nodeJobProgressRequest, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ProgressJobAsync(System.Guid,DiGi.Node.Classes.NodeJobProgressRequest,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ProgressJobAsync(System.Guid,DiGi.Node.Classes.NodeJobProgressRequest,string,System.Threading.CancellationToken).nodeJobProgressRequest'></a>
+
+`nodeJobProgressRequest` [DiGi\.Node\.Classes\.NodeJobProgressRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobprogressrequest 'DiGi\.Node\.Classes\.NodeJobProgressRequest')
+
+What the job says\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ProgressJobAsync(System.Guid,DiGi.Node.Classes.NodeJobProgressRequest,string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ProgressJobAsync(System.Guid,DiGi.Node.Classes.NodeJobProgressRequest,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeJobProgressResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobprogressresult 'DiGi\.Node\.Classes\.NodeJobProgressResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ResumeJobAsync(System.Guid,DiGi.Node.Classes.NodeJobResumeRequest,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.ResumeJobAsync\(Guid, NodeJobResumeRequest, string, CancellationToken\) Method
+
+Takes an interrupted job back \(`node/jobs/{id}/resume`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeJobResumeResult>> ResumeJobAsync(System.Guid jobId, DiGi.Node.Classes.NodeJobResumeRequest? nodeJobResumeRequest, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ResumeJobAsync(System.Guid,DiGi.Node.Classes.NodeJobResumeRequest,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ResumeJobAsync(System.Guid,DiGi.Node.Classes.NodeJobResumeRequest,string,System.Threading.CancellationToken).nodeJobResumeRequest'></a>
+
+`nodeJobResumeRequest` [DiGi\.Node\.Classes\.NodeJobResumeRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobresumerequest 'DiGi\.Node\.Classes\.NodeJobResumeRequest')
+
+The claim and whether the worker lives\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ResumeJobAsync(System.Guid,DiGi.Node.Classes.NodeJobResumeRequest,string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.ResumeJobAsync(System.Guid,DiGi.Node.Classes.NodeJobResumeRequest,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeJobResumeResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobresumeresult 'DiGi\.Node\.Classes\.NodeJobResumeResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The answer\.
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient.RotateKeyAsync(DiGi.Node.Classes.NodeKeyRotateRequest,string,System.Threading.CancellationToken)'></a>
@@ -1806,6 +4193,45 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeSessionChallengeResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodesessionchallengeresult 'DiGi\.Node\.Classes\.NodeSessionChallengeResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartJobAsync(System.Guid,DiGi.Node.Classes.NodeJobRequest,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.StartJobAsync\(Guid, NodeJobRequest, string, CancellationToken\) Method
+
+Says that the worker of a job starts \(`node/jobs/{id}/start`\)\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeJobStateResult>> StartJobAsync(System.Guid jobId, DiGi.Node.Classes.NodeJobRequest? nodeJobRequest, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartJobAsync(System.Guid,DiGi.Node.Classes.NodeJobRequest,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartJobAsync(System.Guid,DiGi.Node.Classes.NodeJobRequest,string,System.Threading.CancellationToken).nodeJobRequest'></a>
+
+`nodeJobRequest` [DiGi\.Node\.Classes\.NodeJobRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobrequest 'DiGi\.Node\.Classes\.NodeJobRequest')
+
+The claim\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartJobAsync(System.Guid,DiGi.Node.Classes.NodeJobRequest,string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartJobAsync(System.Guid,DiGi.Node.Classes.NodeJobRequest,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeJobStateResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobstateresult 'DiGi\.Node\.Classes\.NodeJobStateResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The answer\.
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartPairingAsync(DiGi.Node.Classes.NodePairingRequest,System.Threading.CancellationToken)'></a>
@@ -2008,6 +4434,337 @@ public T? Value { get; }
 #### Property Value
 [T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_.T 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\.T')
 
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome'></a>
+
+## NodeWorkerOutcome Class
+
+How a job ended on this computer\.
+
+```csharp
+public class NodeWorkerOutcome : DiGi.Core.Classes.SerializableObject, DiGi.Node.Interfaces.INodeSerializableObject, DiGi.Node.Interfaces.INodeObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → NodeWorkerOutcome
+
+Implements [DiGi\.Node\.Interfaces\.INodeSerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeserializableobject 'DiGi\.Node\.Interfaces\.INodeSerializableObject'), [DiGi\.Node\.Interfaces\.INodeObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeobject 'DiGi\.Node\.Interfaces\.INodeObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Classes.NodeWorkerOutcome)'></a>
+
+## NodeWorkerOutcome\(NodeWorkerOutcome\) Constructor
+
+Initializes a new instance of the [NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome') class as a copy of another instance\.
+
+```csharp
+public NodeWorkerOutcome(DiGi.Node.UI.Classes.NodeWorkerOutcome? nodeWorkerOutcome);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Classes.NodeWorkerOutcome).nodeWorkerOutcome'></a>
+
+`nodeWorkerOutcome` [NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')
+
+The instance to copy, or null for an empty instance\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures)'></a>
+
+## NodeWorkerOutcome\(NodeOutboxKind, NodeJobReason, string, string, string, NodeJobMeasures\) Constructor
+
+Initializes a new instance of the [NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome') class\.
+
+```csharp
+public NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind kind, DiGi.Node.Enums.NodeJobReason reason, string? resultJson, string? errorType, string? message, DiGi.Node.Classes.NodeJobMeasures? measures);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).kind'></a>
+
+`kind` [NodeOutboxKind](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeOutboxKind 'DiGi\.Node\.UI\.Enums\.NodeOutboxKind')
+
+Where the outcome of the job was handed to\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).reason'></a>
+
+`reason` [DiGi\.Node\.Enums\.NodeJobReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason 'DiGi\.Node\.Enums\.NodeJobReason')
+
+Why the job ended the way it did\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).resultJson'></a>
+
+`resultJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The serialized result of the job, or null when the job produced none\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).errorType'></a>
+
+`errorType` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The type of the error that ended the job, or null when the job did not fail\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).message'></a>
+
+`message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The message that describes the outcome, or null when none was recorded\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).measures'></a>
+
+`measures` [DiGi\.Node\.Classes\.NodeJobMeasures](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobmeasures 'DiGi\.Node\.Classes\.NodeJobMeasures')
+
+The measures of the job, or null when none were recorded\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(System.Text.Json.Nodes.JsonObject)'></a>
+
+## NodeWorkerOutcome\(JsonObject\) Constructor
+
+Initializes a new instance of the [NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome') class from its JSON representation\.
+
+```csharp
+public NodeWorkerOutcome(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to read\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.ErrorType'></a>
+
+## NodeWorkerOutcome\.ErrorType Property
+
+Gets the type of the error that ended the job, or null when the job did not fail\.
+
+```csharp
+public string? ErrorType { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.Kind'></a>
+
+## NodeWorkerOutcome\.Kind Property
+
+Gets where the outcome of the job was handed to\.
+
+```csharp
+public DiGi.Node.UI.Enums.NodeOutboxKind Kind { get; }
+```
+
+#### Property Value
+[NodeOutboxKind](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeOutboxKind 'DiGi\.Node\.UI\.Enums\.NodeOutboxKind')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.Measures'></a>
+
+## NodeWorkerOutcome\.Measures Property
+
+Gets the measures of the job, or null when none were recorded\.
+
+```csharp
+public DiGi.Node.Classes.NodeJobMeasures? Measures { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Classes\.NodeJobMeasures](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobmeasures 'DiGi\.Node\.Classes\.NodeJobMeasures')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.Message'></a>
+
+## NodeWorkerOutcome\.Message Property
+
+Gets the message that describes the outcome, or null when none was recorded\.
+
+```csharp
+public string? Message { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.Reason'></a>
+
+## NodeWorkerOutcome\.Reason Property
+
+Gets why the job ended the way it did\.
+
+```csharp
+public DiGi.Node.Enums.NodeJobReason Reason { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Enums\.NodeJobReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason 'DiGi\.Node\.Enums\.NodeJobReason')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.ResultJson'></a>
+
+## NodeWorkerOutcome\.ResultJson Property
+
+Gets the serialized result of the job, or null when the job produced none\.
+
+```csharp
+public string? ResultJson { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport'></a>
+
+## NodeWorkerReport Class
+
+What a running job said since its last report\.
+
+```csharp
+public class NodeWorkerReport : DiGi.Core.Classes.SerializableObject, DiGi.Node.Interfaces.INodeSerializableObject, DiGi.Node.Interfaces.INodeObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → NodeWorkerReport
+
+Implements [DiGi\.Node\.Interfaces\.INodeSerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeserializableobject 'DiGi\.Node\.Interfaces\.INodeSerializableObject'), [DiGi\.Node\.Interfaces\.INodeObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeobject 'DiGi\.Node\.Interfaces\.INodeObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.NodeWorkerReport(DiGi.Node.UI.Classes.NodeWorkerReport)'></a>
+
+## NodeWorkerReport\(NodeWorkerReport\) Constructor
+
+Initializes a new instance of the [NodeWorkerReport](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerReport 'DiGi\.Node\.UI\.Classes\.NodeWorkerReport') class as a copy of another instance\.
+
+```csharp
+public NodeWorkerReport(DiGi.Node.UI.Classes.NodeWorkerReport? nodeWorkerReport);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.NodeWorkerReport(DiGi.Node.UI.Classes.NodeWorkerReport).nodeWorkerReport'></a>
+
+`nodeWorkerReport` [NodeWorkerReport](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerReport 'DiGi\.Node\.UI\.Classes\.NodeWorkerReport')
+
+The instance to copy, or null for an empty instance\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.NodeWorkerReport(System.Nullable_long_,System.Nullable_long_,string,System.Collections.Generic.List_string_,string)'></a>
+
+## NodeWorkerReport\(Nullable\<long\>, Nullable\<long\>, string, List\<string\>, string\) Constructor
+
+Initializes a new instance of the [NodeWorkerReport](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerReport 'DiGi\.Node\.UI\.Classes\.NodeWorkerReport') class\.
+
+```csharp
+public NodeWorkerReport(System.Nullable<long> current, System.Nullable<long> total, string? message, System.Collections.Generic.List<string>? logLines, string? checkpointJson);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.NodeWorkerReport(System.Nullable_long_,System.Nullable_long_,string,System.Collections.Generic.List_string_,string).current'></a>
+
+`current` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+How many items are done so far, or null when the worker does not count them\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.NodeWorkerReport(System.Nullable_long_,System.Nullable_long_,string,System.Collections.Generic.List_string_,string).total'></a>
+
+`total` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+How many items are expected in total, or null when the worker does not know the size\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.NodeWorkerReport(System.Nullable_long_,System.Nullable_long_,string,System.Collections.Generic.List_string_,string).message'></a>
+
+`message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The last message the worker reported, or null when it reported none\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.NodeWorkerReport(System.Nullable_long_,System.Nullable_long_,string,System.Collections.Generic.List_string_,string).logLines'></a>
+
+`logLines` [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+The log lines reported since the last report, or null when there are none\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.NodeWorkerReport(System.Nullable_long_,System.Nullable_long_,string,System.Collections.Generic.List_string_,string).checkpointJson'></a>
+
+`checkpointJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The serialized checkpoint of the worker, or null when it has none\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.NodeWorkerReport(System.Text.Json.Nodes.JsonObject)'></a>
+
+## NodeWorkerReport\(JsonObject\) Constructor
+
+Initializes a new instance of the [NodeWorkerReport](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerReport 'DiGi\.Node\.UI\.Classes\.NodeWorkerReport') class from its JSON representation\.
+
+```csharp
+public NodeWorkerReport(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.NodeWorkerReport(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to read\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.CheckpointJson'></a>
+
+## NodeWorkerReport\.CheckpointJson Property
+
+Gets the serialized checkpoint of the worker, or null when it has none\.
+
+```csharp
+public string? CheckpointJson { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.Current'></a>
+
+## NodeWorkerReport\.Current Property
+
+Gets how many items are done so far, or null when the worker does not count them\.
+
+```csharp
+public System.Nullable<long> Current { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.LogLines'></a>
+
+## NodeWorkerReport\.LogLines Property
+
+Gets the log lines reported since the last report, or null when there are none\.
+
+```csharp
+public System.Collections.Generic.List<string>? LogLines { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.Message'></a>
+
+## NodeWorkerReport\.Message Property
+
+Gets the last message the worker reported, or null when it reported none\.
+
+```csharp
+public string? Message { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerReport.Total'></a>
+
+## NodeWorkerReport\.Total Property
+
+Gets how many items are expected in total, or null when the worker does not know the size\.
+
+```csharp
+public System.Nullable<long> Total { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
 <a name='DiGi.Node.UI.Classes.WindowsNodeMachine'></a>
 
 ## WindowsNodeMachine Class
@@ -2056,6 +4813,22 @@ Implements [AvailableMemoryMiB\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Inte
 #### Returns
 [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
 The memory in MiB, or null when Windows does not say\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeMachine.BatteryPercent()'></a>
+
+## WindowsNodeMachine\.BatteryPercent\(\) Method
+
+Gets the charge of the battery\.
+
+```csharp
+public System.Nullable<int> BatteryPercent();
+```
+
+Implements [BatteryPercent\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeMachine.BatteryPercent() 'DiGi\.Node\.UI\.Interfaces\.INodeMachine\.BatteryPercent\(\)')
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The charge from 0 to 100, or null for a computer without a battery or when Windows does not say\.
 
 <a name='DiGi.Node.UI.Classes.WindowsNodeMachine.CpuPercent()'></a>
 
@@ -2152,3 +4925,115 @@ Implements [Specification\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interface
 #### Returns
 [DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')  
 The description, or null when neither the processor, the memory nor the Windows build can be read\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeRunTurn'></a>
+
+## WindowsNodeRunTurn Class
+
+The turn of the Windows profiles of one computer \(15 §10\): a mutex the running profile holds and an event a waiting profile sets, both open to any signed\-in account\.
+
+A mutex belongs to a thread, so one thread of its own holds it. A mutex whose holder ended without releasing it is taken over. While this profile waits, the event is set again every 30 seconds and the turn is taken as soon as it is free.
+
+```csharp
+public class WindowsNodeRunTurn : DiGi.Node.UI.Interfaces.INodeRunTurn, System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → WindowsNodeRunTurn
+
+Implements [INodeRunTurn](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeRunTurn 'DiGi\.Node\.UI\.Interfaces\.INodeRunTurn'), [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeRunTurn.WindowsNodeRunTurn(string,string)'></a>
+
+## WindowsNodeRunTurn\(string, string\) Constructor
+
+Initializes a new instance of the [WindowsNodeRunTurn](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeRunTurn 'DiGi\.Node\.UI\.Classes\.WindowsNodeRunTurn') class\. Nothing is opened before the first [TryTake\(\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeRunTurn.TryTake() 'DiGi\.Node\.UI\.Classes\.WindowsNodeRunTurn\.TryTake\(\)')\.
+
+```csharp
+public WindowsNodeRunTurn(string? mutexName=null, string? eventName=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeRunTurn.WindowsNodeRunTurn(string,string).mutexName'></a>
+
+`mutexName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the mutex, or null for [Run](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.ObjectName.Run 'DiGi\.Node\.UI\.Constants\.ObjectName\.Run')\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeRunTurn.WindowsNodeRunTurn(string,string).eventName'></a>
+
+`eventName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the event, or null for [RunWaiting](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.ObjectName.RunWaiting 'DiGi\.Node\.UI\.Constants\.ObjectName\.RunWaiting')\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeRunTurn.IsHeld'></a>
+
+## WindowsNodeRunTurn\.IsHeld Property
+
+Gets whether this profile has the turn\.
+
+```csharp
+public bool IsHeld { get; }
+```
+
+Implements [IsHeld](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeRunTurn.IsHeld 'DiGi\.Node\.UI\.Interfaces\.INodeRunTurn\.IsHeld')
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeRunTurn.IsRequested'></a>
+
+## WindowsNodeRunTurn\.IsRequested Property
+
+Gets whether another profile waits for the turn\.
+
+```csharp
+public bool IsRequested { get; }
+```
+
+Implements [IsRequested](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeRunTurn.IsRequested 'DiGi\.Node\.UI\.Interfaces\.INodeRunTurn\.IsRequested')
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeRunTurn.Dispose()'></a>
+
+## WindowsNodeRunTurn\.Dispose\(\) Method
+
+Gives the turn up and ends the thread\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeRunTurn.Release()'></a>
+
+## WindowsNodeRunTurn\.Release\(\) Method
+
+Gives the turn up\.
+
+```csharp
+public void Release();
+```
+
+Implements [Release\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeRunTurn.Release() 'DiGi\.Node\.UI\.Interfaces\.INodeRunTurn\.Release\(\)')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeRunTurn.TryTake()'></a>
+
+## WindowsNodeRunTurn\.TryTake\(\) Method
+
+Takes the turn when nobody has it, and says to the holder that this profile waits when somebody has\.
+
+```csharp
+public bool TryTake();
+```
+
+Implements [TryTake\(\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeRunTurn.TryTake() 'DiGi\.Node\.UI\.Interfaces\.INodeRunTurn\.TryTake\(\)')
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when this profile has the turn now\.

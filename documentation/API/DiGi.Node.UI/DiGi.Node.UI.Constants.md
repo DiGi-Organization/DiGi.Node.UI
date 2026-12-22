@@ -81,6 +81,19 @@ public static class DirectoryName
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → DirectoryName
 ### Fields
 
+<a name='DiGi.Node.UI.Constants.DirectoryName.Claims'></a>
+
+## DirectoryName\.Claims Field
+
+The folder of the claims of the held jobs, inside the data folder; a restarted tray starts the worker again from it\. It is not inside a job folder, which the job can write\.
+
+```csharp
+public const string Claims = "claims";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.DirectoryName.Data'></a>
 
 ## DirectoryName\.Data Field
@@ -89,6 +102,45 @@ The data folder under the local application data of the user\. It is separate fr
 
 ```csharp
 public const string Data = "DiGi.Node.Data";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.DirectoryName.Jobs'></a>
+
+## DirectoryName\.Jobs Field
+
+The folder of the job folders, inside the data folder\.
+
+```csharp
+public const string Jobs = "jobs";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.DirectoryName.Outbox'></a>
+
+## DirectoryName\.Outbox Field
+
+The folder of the final transitions the server has not confirmed, inside the data folder\.
+
+```csharp
+public const string Outbox = "outbox";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.DirectoryName.Rejected'></a>
+
+## DirectoryName\.Rejected Field
+
+The folder of the refused final transitions, inside [Outbox](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.DirectoryName.Outbox 'DiGi\.Node\.UI\.Constants\.DirectoryName\.Outbox')\.
+
+```csharp
+public const string Rejected = "rejected";
 ```
 
 #### Field Value
@@ -115,6 +167,19 @@ The node id and the names of the node keys; it holds no secret\.
 
 ```csharp
 public const string Identity = "identity.json";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.FileName.Journal'></a>
+
+## FileName\.Journal Field
+
+The jobs this computer holds \(16 §6\.1\); it holds no secret\.
+
+```csharp
+public const string Journal = "journal.json";
 ```
 
 #### Field Value
@@ -167,6 +232,45 @@ The first characters of every node key name\.
 
 ```csharp
 public const string Prefix = "DiGi.Node-";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.ObjectName'></a>
+
+## ObjectName Class
+
+The names of the objects all Windows profiles of one computer share \(15 §10\)\.
+
+```csharp
+public static class ObjectName
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → ObjectName
+### Fields
+
+<a name='DiGi.Node.UI.Constants.ObjectName.Run'></a>
+
+## ObjectName\.Run Field
+
+The mutex the profile that runs jobs holds\.
+
+```csharp
+public const string Run = "Global\DiGi.Node.Run";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.ObjectName.RunWaiting'></a>
+
+## ObjectName\.RunWaiting Field
+
+The manual\-reset event a waiting profile sets\.
+
+```csharp
+public const string RunWaiting = "Global\DiGi.Node.Run.Waiting";
 ```
 
 #### Field Value
@@ -263,6 +367,110 @@ public const string Heartbeat = "node/heartbeat";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.RouteName.JobAbandon'></a>
+
+## RouteName\.JobAbandon Field
+
+Gives a job back; `{0}` is the id of the job\.
+
+```csharp
+public const string JobAbandon = "node/jobs/{0}/abandon";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.JobCanceled'></a>
+
+## RouteName\.JobCanceled Field
+
+Acknowledges a cancellation or reports one made at the machine; `{0}` is the id of the job\.
+
+```csharp
+public const string JobCanceled = "node/jobs/{0}/canceled";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.JobClaim'></a>
+
+## RouteName\.JobClaim Field
+
+Claims the next job this machine may run \(04 §4\)\.
+
+```csharp
+public const string JobClaim = "node/jobs/claim";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.JobComplete'></a>
+
+## RouteName\.JobComplete Field
+
+Delivers the result of a job; `{0}` is the id of the job\.
+
+```csharp
+public const string JobComplete = "node/jobs/{0}/complete";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.JobFail'></a>
+
+## RouteName\.JobFail Field
+
+Reports that a job failed; `{0}` is the id of the job\.
+
+```csharp
+public const string JobFail = "node/jobs/{0}/fail";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.JobProgress'></a>
+
+## RouteName\.JobProgress Field
+
+Reports the progress of a job and renews its lease; `{0}` is the id of the job\.
+
+```csharp
+public const string JobProgress = "node/jobs/{0}/progress";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.JobResume'></a>
+
+## RouteName\.JobResume Field
+
+Takes an interrupted job back; `{0}` is the id of the job\.
+
+```csharp
+public const string JobResume = "node/jobs/{0}/resume";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.JobStart'></a>
+
+## RouteName\.JobStart Field
+
+Says that the worker of a job starts; `{0}` is the id of the job\.
+
+```csharp
+public const string JobStart = "node/jobs/{0}/start";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.RouteName.KeyRotation'></a>
 
 ## RouteName\.KeyRotation Field
@@ -354,6 +562,19 @@ public static class Timing
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Timing
 ### Fields
 
+<a name='DiGi.Node.UI.Constants.Timing.Abandon'></a>
+
+## Timing\.Abandon Field
+
+The longest time an `abandon` before a shutdown, a sleep or an exit is waited for \(16 §6\.3\)\.
+
+```csharp
+public static readonly TimeSpan Abandon;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.ActivityWatch'></a>
 
 ## Timing\.ActivityWatch Field
@@ -362,6 +583,45 @@ How often the local activity is looked at while a heartbeat is held\.
 
 ```csharp
 public static readonly TimeSpan ActivityWatch;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.AnimationFrame'></a>
+
+## Timing\.AnimationFrame Field
+
+How long one frame of the tray icon shows while a job runs\.
+
+```csharp
+public static readonly TimeSpan AnimationFrame;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.CancelGrace'></a>
+
+## Timing\.CancelGrace Field
+
+The time a canceled job has to stop by itself before it is killed \(04 §5\)\.
+
+```csharp
+public static readonly TimeSpan CancelGrace;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.Checkpoint'></a>
+
+## Timing\.Checkpoint Field
+
+The shortest time between two checkpoints sent for one job \(16 §4\)\.
+
+```csharp
+public static readonly TimeSpan Checkpoint;
 ```
 
 #### Field Value
@@ -406,6 +666,19 @@ public const int FirstMaxWaitSeconds = 10;
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.Node.UI.Constants.Timing.FirstOutboxRetry'></a>
+
+## Timing\.FirstOutboxRetry Field
+
+The first pause after a final transition that was not accepted, doubled with every failure in a row \(16 §8\.2\)\.
+
+```csharp
+public static readonly TimeSpan FirstOutboxRetry;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.FirstRetry'></a>
 
 ## Timing\.FirstRetry Field
@@ -432,6 +705,32 @@ public static readonly TimeSpan FirstRotationRetry;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.JobRequest'></a>
+
+## Timing\.JobRequest Field
+
+The longest time one request of a job route may take \(16 §7, the control channel\)\.
+
+```csharp
+public static readonly TimeSpan JobRequest;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.JobTick'></a>
+
+## Timing\.JobTick Field
+
+The pause between two looks at the jobs and at the conditions of the machine\.
+
+```csharp
+public static readonly TimeSpan JobTick;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.KeyRotationDue'></a>
 
 ## Timing\.KeyRotationDue Field
@@ -440,6 +739,32 @@ The age of a node key from which it is rotated, one day before the server refuse
 
 ```csharp
 public static readonly TimeSpan KeyRotationDue;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.LeaseRenewal'></a>
+
+## Timing\.LeaseRenewal Field
+
+The longest time between two progress reports of one job: the lease renewal \(16 §7\)\.
+
+```csharp
+public static readonly TimeSpan LeaseRenewal;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.LongestOutboxRetry'></a>
+
+## Timing\.LongestOutboxRetry Field
+
+The longest pause between two tries of a final transition or of a resume \(16 §8\.2\)\.
+
+```csharp
+public static readonly TimeSpan LongestOutboxRetry;
 ```
 
 #### Field Value
@@ -510,6 +835,32 @@ public static readonly TimeSpan Loop;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.LowMemoryInterrupt'></a>
+
+## Timing\.LowMemoryInterrupt Field
+
+How long less than half of the free memory the settings ask for must last before the newest job is interrupted \(06 §3\.2\)\.
+
+```csharp
+public static readonly TimeSpan LowMemoryInterrupt;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.Progress'></a>
+
+## Timing\.Progress Field
+
+The shortest time between two progress reports of one job \(04 §4\)\.
+
+```csharp
+public static readonly TimeSpan Progress;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.RefusalsBeforeRefused'></a>
 
 ## Timing\.RefusalsBeforeRefused Field
@@ -536,6 +887,19 @@ public static readonly TimeSpan RefusedRetry;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.RejectedOutbox'></a>
+
+## Timing\.RejectedOutbox Field
+
+How long a refused final transition is kept for diagnostics \(16 §6\.1\)\.
+
+```csharp
+public static readonly TimeSpan RejectedOutbox;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.Request'></a>
 
 ## Timing\.Request Field
@@ -544,6 +908,19 @@ The longest time one request may take, its answer included\.
 
 ```csharp
 public static readonly TimeSpan Request;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.ResumedMessage'></a>
+
+## Timing\.ResumedMessage Field
+
+How long the window says that a job was resumed\.
+
+```csharp
+public static readonly TimeSpan ResumedMessage;
 ```
 
 #### Field Value
@@ -562,6 +939,19 @@ public static readonly TimeSpan SessionRenewal;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.ShutdownWait'></a>
+
+## Timing\.ShutdownWait Field
+
+How long the tray waits for the jobs to be given up when the process or the session ends: the `abandon` and the end of the workers\.
+
+```csharp
+public static readonly TimeSpan ShutdownWait;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.SpecificationAge'></a>
 
 ## Timing\.SpecificationAge Field
@@ -570,6 +960,32 @@ The age from which the machine specification is collected again \(04 §3\.1\)\.
 
 ```csharp
 public static readonly TimeSpan SpecificationAge;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.Turn'></a>
+
+## Timing\.Turn Field
+
+The age of a turn from which a waiting Windows profile is let in \(15 §10\)\.
+
+```csharp
+public static readonly TimeSpan Turn;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.TurnWaiting'></a>
+
+## Timing\.TurnWaiting Field
+
+How often a waiting Windows profile says again that it waits \(15 §10\)\.
+
+```csharp
+public static readonly TimeSpan TurnWaiting;
 ```
 
 #### Field Value

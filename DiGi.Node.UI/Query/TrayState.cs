@@ -41,14 +41,15 @@ namespace DiGi.Node.UI
         }
 
         /// <summary>
-        /// Gets the state of this machine from the state of its connection and what a connected machine says about itself. A machine that would show as available shows an old Windows first, and then that it is busy.
+        /// Gets the state of this machine from the state of its connection and what a connected machine says about itself. A machine that would show as available shows an old Windows first, and then that it is busy or runs a job.
         /// </summary>
         /// <param name="nodeSessionState">The state of the connection.</param>
         /// <param name="paused">Whether the user paused the machine.</param>
         /// <param name="isWindowsTooOld">Whether the Windows build is below the one the server needs.</param>
         /// <param name="nodeBusyReason">The reason the machine is busy, or Undefined when it is not.</param>
+        /// <param name="isRunning">Whether a job runs now.</param>
         /// <returns>The state to show.</returns>
-        public static Enums.NodeTrayState TrayState(Enums.NodeSessionState nodeSessionState, bool paused, bool isWindowsTooOld, DiGi.Node.Enums.NodeBusyReason nodeBusyReason)
+        public static Enums.NodeTrayState TrayState(Enums.NodeSessionState nodeSessionState, bool paused, bool isWindowsTooOld, DiGi.Node.Enums.NodeBusyReason nodeBusyReason, bool isRunning = false)
         {
             Enums.NodeTrayState result = TrayState(nodeSessionState, paused);
             if (result != Enums.NodeTrayState.Available)
@@ -61,7 +62,7 @@ namespace DiGi.Node.UI
                 return Enums.NodeTrayState.WindowsTooOld;
             }
 
-            return nodeBusyReason == DiGi.Node.Enums.NodeBusyReason.Undefined ? result : Enums.NodeTrayState.Busy;
+            return nodeBusyReason == DiGi.Node.Enums.NodeBusyReason.Undefined && !isRunning ? result : Enums.NodeTrayState.Busy;
         }
     }
 }

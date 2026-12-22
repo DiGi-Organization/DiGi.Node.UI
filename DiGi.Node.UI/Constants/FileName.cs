@@ -19,5 +19,10 @@ namespace DiGi.Node.UI.Constants
         /// What the tray remembers between starts and the user does not set; it holds no secret.
         /// </summary>
         public const string State = "state.json";
+
+        /// <summary>
+        /// The jobs this computer holds (16 §6.1); it holds no secret.
+        /// </summary>
+        public const string Journal = "journal.json";
     }
 }

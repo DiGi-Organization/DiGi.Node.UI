@@ -1,6 +1,7 @@
 using DiGi.Node.Classes;
 using DiGi.Node.Enums;
 using DiGi.Node.UI.Classes;
+using DiGi.Node.UI.Constants;
 using DiGi.Node.UI.Enums;
 using System;
 using System.Collections.Generic;
@@ -9,6 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace DiGi.Node.UI.Windows
 {
@@ -17,9 +19,12 @@ namespace DiGi.Node.UI.Windows
     /// </summary>
     public partial class MainWindow : Window
     {
+        private DispatcherTimer? dispatcherTimer_Resumed;
+        private bool hasWorkerHost;
         private bool isBudgetNoticeClosed;
         private bool? isDelivered;
         private bool isPairing;
+        private bool isRunning;
         private bool isUpdateRequired;
         private bool keyUnavailable;
         private int? minimumWindowsBuild;
@@ -31,6 +36,7 @@ namespace DiGi.Node.UI.Windows
         private NodeSpecification? nodeSpecification;
         private string? path;
         private bool reported;
+        private bool? sandboxOk;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MainWindow"/> class with the default settings and no settings file.
@@ -51,6 +57,16 @@ namespace DiGi.Node.UI.Windows
         /// Occurs when the user wants to connect this machine to a DiGi account.
         /// </summary>
         public event EventHandler? ConnectRequested;
+
+        /// <summary>
+        /// Occurs when the user cancels a job in the window.
+        /// </summary>
+        public event EventHandler<Guid>? JobCancelRequested;
+
+        /// <summary>
+        /// Occurs when the user wants a job handed back.
+        /// </summary>
+        public event EventHandler<Guid>? JobHandBackRequested;
 
         /// <summary>
         /// Occurs when changed settings were saved.
@@ -97,7 +113,7 @@ namespace DiGi.Node.UI.Windows
         /// <summary>
         /// Gets the state of this machine as the tray icon shows it.
         /// </summary>
-        public NodeTrayState TrayState => Query.TrayState(NodeSessionState, nodeSettingOptions.Paused, IsWindowsTooOld, nodeBusyReason);
+        public NodeTrayState TrayState => Query.TrayState(NodeSessionState, nodeSettingOptions.Paused, IsWindowsTooOld, nodeBusyReason, isRunning);
 
         /// <summary>
         /// Takes the settings to show and where to save them.
@@ -157,6 +173,82 @@ namespace DiGi.Node.UI.Windows
             this.nodeBusyReason = nodeBusyReason;
 
             RefreshState();
+        }
+
+        /// <summary>
+        /// Says whether this version can run jobs at all, and whether this computer passed the sandbox check.
+        /// </summary>
+        /// <param name="hasWorkerHost">Whether this version has a part that runs packages.</param>
+        /// <param name="sandboxOk">The result of the sandbox check, or null before one.</param>
+        public void SetWorkerHost(bool hasWorkerHost, bool? sandboxOk)
+        {
+            this.hasWorkerHost = hasWorkerHost;
+            this.sandboxOk = sandboxOk;
+
+            RefreshState();
+        }
+
+        /// <summary>
+        /// Shows the held jobs. A job already shown is updated in place.
+        /// </summary>
+        /// <param name="nodeJobInfos">The jobs, or null for none.</param>
+        /// <param name="isRunning">Whether a job runs now, which shows the machine as busy.</param>
+        public void SetJobs(IReadOnlyList<NodeJobInfo>? nodeJobInfos, bool isRunning)
+        {
+            this.isRunning = isRunning;
+
+            Dictionary<Guid, JobControl> jobControls = [];
+            foreach (JobControl jobControl in StackPanel_Jobs.Children)
+            {
+                jobControls[jobControl.JobId] = jobControl;
+            }
+
+            int index = 0;
+            foreach (NodeJobInfo nodeJobInfo in nodeJobInfos ?? [])
+            {
+                if (!jobControls.Remove(nodeJobInfo.JobId, out JobControl? jobControl))
+                {
+                    jobControl = new JobControl();
+                    jobControl.CancelRequested += (s, e) => JobCancelRequested?.Invoke(this, e);
+                    jobControl.HandBackRequested += (s, e) => JobHandBackRequested?.Invoke(this, e);
+                    StackPanel_Jobs.Children.Insert(index, jobControl);
+                }
+
+                jobControl.SetJob(nodeJobInfo);
+                index++;
+            }
+
+            foreach (JobControl jobControl in jobControls.Values)
+            {
+                StackPanel_Jobs.Children.Remove(jobControl);
+            }
+
+            ScrollViewer_Jobs.Visibility = StackPanel_Jobs.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            RefreshState();
+        }
+
+        /// <summary>
+        /// Says for a few seconds that a job was taken up again.
+        /// </summary>
+        /// <param name="text">The sentence to show.</param>
+        public void ShowResumed(string? text)
+        {
+            dispatcherTimer_Resumed?.Stop();
+            Show(TextBlock_Resumed, text);
+
+            if (string.IsNullOrEmpty(text))
+            {
+                return;
+            }
+
+            dispatcherTimer_Resumed = new DispatcherTimer { Interval = Timing.ResumedMessage };
+            dispatcherTimer_Resumed.Tick += (s, e) =>
+            {
+                dispatcherTimer_Resumed?.Stop();
+                Show(TextBlock_Resumed, null);
+            };
+            dispatcherTimer_Resumed.Start();
         }
 
         /// <summary>
@@ -402,8 +494,8 @@ namespace DiGi.Node.UI.Windows
 
             bool paired = nodeSessionState_Shown is not (NodeSessionState.NotPaired or NodeSessionState.Refused);
 
-            ShowChanged(TextBlock_Activity, paired || nodeSettingOptions.Paused ? Query.ActivityText(nodeSettingOptions, nodeBusyReason) : null);
-            TextBlock_Jobs.Visibility = paired && !isPairing ? Visibility.Visible : Visibility.Collapsed;
+            ShowChanged(TextBlock_Activity, paired || nodeSettingOptions.Paused ? Query.ActivityText(nodeSettingOptions, nodeBusyReason, isRunning) : null);
+            ShowChanged(TextBlock_Jobs, paired && !isPairing ? Query.WorkerHostText(hasWorkerHost, sandboxOk) : null);
 
             string? text_WindowsTooOld = paired && IsWindowsTooOld ? string.Format(CultureInfo.CurrentCulture, "This version of Windows is too old for DiGi Node jobs. Windows build {0} or newer is needed; install the updates in Windows Update.", minimumWindowsBuild) : null;
             ShowChanged(TextBlock_WindowsTooOld, text_WindowsTooOld);

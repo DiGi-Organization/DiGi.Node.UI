@@ -33,6 +33,12 @@ namespace DiGi.Node.UI.Interfaces
         bool? IsOnBattery();
 
         /// <summary>
+        /// Gets the charge of the battery.
+        /// </summary>
+        /// <returns>The charge from 0 to 100, or null when there is no battery or Windows does not say.</returns>
+        int? BatteryPercent();
+
+        /// <summary>
         /// Gets the build number of Windows.
         /// </summary>
         /// <returns>The build, or null when it cannot be read.</returns>

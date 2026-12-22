@@ -108,6 +108,21 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Gets the charge of the battery.
+        /// </summary>
+        /// <returns>The charge from 0 to 100, or null for a computer without a battery or when Windows does not say.</returns>
+        public int? BatteryPercent()
+        {
+            // 255 is "unknown"; anything above 100 is no charge.
+            if (!GetSystemPowerStatus(out PowerStatus powerStatus) || HasBattery(powerStatus) != true || powerStatus.BatteryLifePercent > 100)
+            {
+                return null;
+            }
+
+            return powerStatus.BatteryLifePercent;
+        }
+
+        /// <summary>
         /// Gets whether the computer runs on battery.
         /// </summary>
         /// <returns>true on battery, false on mains power and for a computer without a battery, or null when Windows does not say.</returns>

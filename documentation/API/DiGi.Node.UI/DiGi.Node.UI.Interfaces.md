@@ -185,6 +185,20 @@ System.Nullable<int> AvailableMemoryMiB();
 [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
 The memory in MiB, or null when Windows does not say\.
 
+<a name='DiGi.Node.UI.Interfaces.INodeMachine.BatteryPercent()'></a>
+
+## INodeMachine\.BatteryPercent\(\) Method
+
+Gets the charge of the battery\.
+
+```csharp
+System.Nullable<int> BatteryPercent();
+```
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The charge from 0 to 100, or null when there is no battery or Windows does not say\.
+
 <a name='DiGi.Node.UI.Interfaces.INodeMachine.CpuPercent()'></a>
 
 ## INodeMachine\.CpuPercent\(\) Method
@@ -268,3 +282,284 @@ DiGi.Node.Classes.NodeSpecification? Specification();
 #### Returns
 [DiGi\.Node\.Classes\.NodeSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodespecification 'DiGi\.Node\.Classes\.NodeSpecification')  
 The description, or null when nothing can be read\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeRunTurn'></a>
+
+## INodeRunTurn Interface
+
+The turn to run jobs: one Windows profile of a computer at a time\.
+
+```csharp
+public interface INodeRunTurn : System.IDisposable
+```
+
+Derived  
+↳ [WindowsNodeRunTurn](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeRunTurn 'DiGi\.Node\.UI\.Classes\.WindowsNodeRunTurn')
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Properties
+
+<a name='DiGi.Node.UI.Interfaces.INodeRunTurn.IsHeld'></a>
+
+## INodeRunTurn\.IsHeld Property
+
+Gets whether this profile has the turn\.
+
+```csharp
+bool IsHeld { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Interfaces.INodeRunTurn.IsRequested'></a>
+
+## INodeRunTurn\.IsRequested Property
+
+Gets whether another profile waits for the turn\.
+
+```csharp
+bool IsRequested { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+### Methods
+
+<a name='DiGi.Node.UI.Interfaces.INodeRunTurn.Release()'></a>
+
+## INodeRunTurn\.Release\(\) Method
+
+Gives the turn up\.
+
+```csharp
+void Release();
+```
+
+<a name='DiGi.Node.UI.Interfaces.INodeRunTurn.TryTake()'></a>
+
+## INodeRunTurn\.TryTake\(\) Method
+
+Takes the turn when nobody has it, and says to the holder that this profile waits when somebody has\.
+
+```csharp
+bool TryTake();
+```
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when this profile has the turn now\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorker'></a>
+
+## INodeWorker Interface
+
+One running job\. Disposing it ends whatever of it still runs\.
+
+```csharp
+public interface INodeWorker : System.IDisposable
+```
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Properties
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorker.Completion'></a>
+
+## INodeWorker\.Completion Property
+
+Gets the task that ends when the job ends, with how it ended\.
+
+```csharp
+System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWorkerOutcome> Completion { get; }
+```
+
+#### Property Value
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorker.UsesGpu'></a>
+
+## INodeWorker\.UsesGpu Property
+
+Gets whether the job uses the graphics processor\.
+
+```csharp
+bool UsesGpu { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+### Methods
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorker.Cancel()'></a>
+
+## INodeWorker\.Cancel\(\) Method
+
+Asks the job to stop by itself; it may answer with a last checkpoint\.
+
+```csharp
+void Cancel();
+```
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorker.Kill()'></a>
+
+## INodeWorker\.Kill\(\) Method
+
+Ends the job at once, whatever its code does\.
+
+```csharp
+void Kill();
+```
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorker.SetCpuPercent(int)'></a>
+
+## INodeWorker\.SetCpuPercent\(int\) Method
+
+Changes the processor share of the job while it runs\.
+
+```csharp
+void SetCpuPercent(int cpuPercent);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorker.SetCpuPercent(int).cpuPercent'></a>
+
+`cpuPercent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The share of the whole machine, 1 to 100\.
+### Events
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorker.Reported'></a>
+
+## INodeWorker\.Reported Event
+
+Occurs when the job reports progress, log lines or a checkpoint\. It is raised on any thread\.
+
+```csharp
+event EventHandler<NodeWorkerReport>? Reported;
+```
+
+#### Event Type
+[System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[NodeWorkerReport](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerReport 'DiGi\.Node\.UI\.Classes\.NodeWorkerReport')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost'></a>
+
+## INodeWorkerHost Interface
+
+The part that runs packages in the sandbox\. The tray decides which job runs and reports it; the host gets the package, checks it and starts the worker\.
+
+```csharp
+public interface INodeWorkerHost
+```
+### Properties
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.RuntimeApi'></a>
+
+## INodeWorkerHost\.RuntimeApi Property
+
+Gets the version of the runtime contract a package can use, or null when unknown\.
+
+```csharp
+System.Nullable<int> RuntimeApi { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.SandboxOk'></a>
+
+## INodeWorkerHost\.SandboxOk Property
+
+Gets the result of the last sandbox self\-check: null before one ran\. Only true lets the tray claim a job\.
+
+```csharp
+System.Nullable<bool> SandboxOk { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.WorkerVersion'></a>
+
+## INodeWorkerHost\.WorkerVersion Property
+
+Gets the version of the worker, or null when unknown\.
+
+```csharp
+string? WorkerVersion { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+### Methods
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken)'></a>
+
+## INodeWorkerHost\.PrepareAsync\(NodeJobClaimResult, string, CancellationToken\) Method
+
+Gets the package of a claimed job ready to run: downloaded, verified and unpacked\.
+
+```csharp
+System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWorkerOutcome?> PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult nodeJobClaimResult, string jobDirectory, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken).nodeJobClaimResult'></a>
+
+`nodeJobClaimResult` [DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')
+
+The claimed job\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken).jobDirectory'></a>
+
+`jobDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder of the job\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the work\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+null when the job can start, else how the job ends without having run, for example a rejected package\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.StartAsync(DiGi.Node.Classes.NodeJobClaimResult,string,string,System.Threading.CancellationToken)'></a>
+
+## INodeWorkerHost\.StartAsync\(NodeJobClaimResult, string, string, CancellationToken\) Method
+
+Starts a worker for a prepared job inside its limits\.
+
+```csharp
+System.Threading.Tasks.Task<DiGi.Node.UI.Interfaces.INodeWorker?> StartAsync(DiGi.Node.Classes.NodeJobClaimResult nodeJobClaimResult, string jobDirectory, string? checkpointJson, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.StartAsync(DiGi.Node.Classes.NodeJobClaimResult,string,string,System.Threading.CancellationToken).nodeJobClaimResult'></a>
+
+`nodeJobClaimResult` [DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')
+
+The claimed job\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.StartAsync(DiGi.Node.Classes.NodeJobClaimResult,string,string,System.Threading.CancellationToken).jobDirectory'></a>
+
+`jobDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder of the job\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.StartAsync(DiGi.Node.Classes.NodeJobClaimResult,string,string,System.Threading.CancellationToken).checkpointJson'></a>
+
+`checkpointJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The checkpoint to continue from, or null to start from the beginning\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.StartAsync(DiGi.Node.Classes.NodeJobClaimResult,string,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the start\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[INodeWorker](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorker 'DiGi\.Node\.UI\.Interfaces\.INodeWorker')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The running worker, or null when it could not be started\.

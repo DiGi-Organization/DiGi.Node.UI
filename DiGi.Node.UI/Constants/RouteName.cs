@@ -39,5 +39,45 @@ namespace DiGi.Node.UI.Constants
         /// Confirms the pending node key.
         /// </summary>
         public const string KeyRotationConfirm = "node/key/rotate/confirm";
+
+        /// <summary>
+        /// Claims the next job this machine may run (04 §4).
+        /// </summary>
+        public const string JobClaim = "node/jobs/claim";
+
+        /// <summary>
+        /// Says that the worker of a job starts; <c>{0}</c> is the id of the job.
+        /// </summary>
+        public const string JobStart = "node/jobs/{0}/start";
+
+        /// <summary>
+        /// Reports the progress of a job and renews its lease; <c>{0}</c> is the id of the job.
+        /// </summary>
+        public const string JobProgress = "node/jobs/{0}/progress";
+
+        /// <summary>
+        /// Delivers the result of a job; <c>{0}</c> is the id of the job.
+        /// </summary>
+        public const string JobComplete = "node/jobs/{0}/complete";
+
+        /// <summary>
+        /// Reports that a job failed; <c>{0}</c> is the id of the job.
+        /// </summary>
+        public const string JobFail = "node/jobs/{0}/fail";
+
+        /// <summary>
+        /// Acknowledges a cancellation or reports one made at the machine; <c>{0}</c> is the id of the job.
+        /// </summary>
+        public const string JobCanceled = "node/jobs/{0}/canceled";
+
+        /// <summary>
+        /// Gives a job back; <c>{0}</c> is the id of the job.
+        /// </summary>
+        public const string JobAbandon = "node/jobs/{0}/abandon";
+
+        /// <summary>
+        /// Takes an interrupted job back; <c>{0}</c> is the id of the job.
+        /// </summary>
+        public const string JobResume = "node/jobs/{0}/resume";
     }
 }

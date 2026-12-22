@@ -10,6 +10,7 @@ namespace DiGi.Node.UI.Classes
 {
     /// <summary>
     /// The heartbeat of a paired machine (04 §3): it reports what the machine is doing, long-polls while there is room for a job and keeps the last answer. One request is in flight at a time.
+    /// <para>With a <see cref="NodeJobManager"/> it also reports the sandbox check, the runtime and the held jobs, and hands every answer to the manager.</para>
     /// <para><see cref="Signal(bool)"/> and the properties are thread-safe. <see cref="HeartbeatChanged"/> is raised on the thread of the loop.</para>
     /// <para>The delay is used for the pause between two requests and for the look at the local activity while a request is held, so a replacement must not end at once for that look (<see cref="Timing.ActivityWatch"/>).</para>
     /// </summary>
@@ -18,6 +19,8 @@ namespace DiGi.Node.UI.Classes
         private readonly Func<TimeSpan, CancellationToken, Task>? delayAsync;
 
         private readonly Func<NodeSettingOptions> func_NodeSettingOptions;
+
+        private readonly NodeJobManager? nodeJobManager;
 
         private readonly Lock @lock = new();
 
@@ -70,7 +73,8 @@ namespace DiGi.Node.UI.Classes
         /// <param name="func_NodeSettingOptions">Gives the settings in use; it is called on the thread of the loop.</param>
         /// <param name="timeProvider">The clock, or null for the system clock.</param>
         /// <param name="delayAsync">How to wait, or null to wait on the clock.</param>
-        public NodeHeartbeatLoop(INodeMachine nodeMachine, NodeSession nodeSession, NodeWebAPIClient nodeWebAPIClient, Func<NodeSettingOptions> func_NodeSettingOptions, TimeProvider? timeProvider = null, Func<TimeSpan, CancellationToken, Task>? delayAsync = null)
+        /// <param name="nodeJobManager">The jobs of this machine, or null when this version runs none.</param>
+        public NodeHeartbeatLoop(INodeMachine nodeMachine, NodeSession nodeSession, NodeWebAPIClient nodeWebAPIClient, Func<NodeSettingOptions> func_NodeSettingOptions, TimeProvider? timeProvider = null, Func<TimeSpan, CancellationToken, Task>? delayAsync = null, NodeJobManager? nodeJobManager = null)
         {
             this.nodeMachine = nodeMachine;
             this.nodeSession = nodeSession;
@@ -78,6 +82,7 @@ namespace DiGi.Node.UI.Classes
             this.func_NodeSettingOptions = func_NodeSettingOptions;
             this.timeProvider = timeProvider;
             this.delayAsync = delayAsync;
+            this.nodeJobManager = nodeJobManager;
         }
 
         /// <summary>
@@ -304,6 +309,10 @@ namespace DiGi.Node.UI.Classes
         private (NodeState NodeState, NodeBusyReason NodeBusyReason) Look(NodeSettingOptions nodeSettingOptions, int? availableMemoryMiB)
         {
             (NodeState NodeState, NodeBusyReason NodeBusyReason) result = Query.NodeActivity(nodeSettingOptions, nodeMachine.IsOnBattery(), nodeMachine.IdleTime(), availableMemoryMiB, Query.NodeBudget(nodeSettingOptions, NodeSpecification));
+            if (nodeJobManager is not null)
+            {
+                result = nodeJobManager.Activity(result.NodeState, result.NodeBusyReason);
+            }
 
             bool changed;
             lock (@lock)
@@ -368,18 +377,18 @@ namespace DiGi.Node.UI.Classes
             string runtimeVersion = System.Environment.Version.ToString();
             NodeHeartbeatSettings nodeHeartbeatSettings = new(nodeSettingOptions.MaxCpuPercent, nodeSettingOptions.MaxMemoryPercent, nodeSettingOptions.OnlyWhenIdle, nodeSettingOptions.RunOnBattery, nodeSettingOptions.AcceptSharedJobs, nodeSettingOptions.OwnerJobsFirst);
 
-            // No worker and no sandbox yet: the tray never claims that the sandbox check passed, and it holds no job.
+            // Without a host of workers the tray never claims that the sandbox check passed, and it holds no job.
             return new NodeHeartbeatRequest(
                 nodeWebAPIClient.ApplicationVersion,
-                null,
+                nodeJobManager?.WorkerVersion,
                 runtimeVersion,
-                null,
+                nodeJobManager?.RuntimeApi,
                 System.Environment.MachineName,
                 nodeSettingOptions.DisplayName,
                 activity.NodeState,
                 activity.NodeBusyReason,
-                null,
-                [],
+                nodeJobManager?.SandboxOk,
+                nodeJobManager?.HeldJobs() ?? [],
                 Query.NodeBudget(nodeSettingOptions, NodeSpecification),
                 availableMemoryMiB,
                 nodeMachine.CpuPercent(),
@@ -449,6 +458,17 @@ namespace DiGi.Node.UI.Classes
                     nodeHeartbeatResult = nodeHeartbeatResult_Answer;
                     isUpdateRequired = nodeHeartbeatResult_Answer.Code == DiGi.Node.Constants.NodeErrorCode.UpdateRequired;
                     minimumVersion = isUpdateRequired ? nodeHeartbeatResult_Answer.MinimumVersion : null;
+                }
+
+                if (nodeJobManager is not null)
+                {
+                    // A connection that is back resumes the interrupted jobs at once.
+                    if (IsDelivered == false)
+                    {
+                        nodeJobManager.Wake();
+                    }
+
+                    nodeJobManager.Accept(nodeHeartbeatResult_Answer, Query.NodeBudget(nodeSettingOptions, NodeSpecification));
                 }
 
                 Deliver(true);

@@ -1,0 +1,17 @@
+<UserControl x:Class="DiGi.Node.UI.Windows.JobControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Margin="0,8,0,0" Padding="8" BorderThickness="1" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}">
+        <StackPanel>
+            <TextBlock x:Name="TextBlock_Name" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="TextBlock_Owner" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextTrimming="CharacterEllipsis" />
+            <ProgressBar x:Name="ProgressBar_Job" Height="8" Margin="0,6,0,0" Maximum="100" />
+            <TextBlock x:Name="TextBlock_Progress" Margin="0,4,0,0" TextWrapping="Wrap" />
+            <TextBlock x:Name="TextBlock_Status" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" />
+            <WrapPanel Margin="0,6,0,0" HorizontalAlignment="Right">
+                <Button x:Name="Button_HandBack" Margin="0,0,8,0" Padding="12,2" Content="Hand back" ToolTipService.ShowOnDisabled="True" Click="Button_HandBack_Click" />
+                <Button x:Name="Button_Cancel" Padding="12,2" Content="Cancel job" Click="Button_Cancel_Click" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,47 @@
+using DiGi.Node.Classes;
+using DiGi.Node.UI.Classes;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace DiGi.Node.UI.Interfaces
+{
+    /// <summary>
+    /// The part that runs packages in the sandbox. The tray decides which job runs and reports it; the host gets the package, checks it and starts the worker.
+    /// </summary>
+    public interface INodeWorkerHost
+    {
+        /// <summary>
+        /// Gets the version of the runtime contract a package can use, or null when unknown.
+        /// </summary>
+        int? RuntimeApi { get; }
+
+        /// <summary>
+        /// Gets the result of the last sandbox self-check: null before one ran. Only true lets the tray claim a job.
+        /// </summary>
+        bool? SandboxOk { get; }
+
+        /// <summary>
+        /// Gets the version of the worker, or null when unknown.
+        /// </summary>
+        string? WorkerVersion { get; }
+
+        /// <summary>
+        /// Gets the package of a claimed job ready to run: downloaded, verified and unpacked.
+        /// </summary>
+        /// <param name="nodeJobClaimResult">The claimed job.</param>
+        /// <param name="jobDirectory">The folder of the job.</param>
+        /// <param name="cancellationToken">The token that cancels the work.</param>
+        /// <returns>null when the job can start, else how the job ends without having run, for example a rejected package.</returns>
+        Task<NodeWorkerOutcome?> PrepareAsync(NodeJobClaimResult nodeJobClaimResult, string jobDirectory, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Starts a worker for a prepared job inside its limits.
+        /// </summary>
+        /// <param name="nodeJobClaimResult">The claimed job.</param>
+        /// <param name="jobDirectory">The folder of the job.</param>
+        /// <param name="checkpointJson">The checkpoint to continue from, or null to start from the beginning.</param>
+        /// <param name="cancellationToken">The token that cancels the start.</param>
+        /// <returns>The running worker, or null when it could not be started.</returns>
+        Task<INodeWorker?> StartAsync(NodeJobClaimResult nodeJobClaimResult, string jobDirectory, string? checkpointJson, CancellationToken cancellationToken = default);
+    }
+}

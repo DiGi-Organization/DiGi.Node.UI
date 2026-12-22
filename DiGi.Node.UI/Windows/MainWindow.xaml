@@ -37,8 +37,14 @@
         <TextBlock x:Name="TextBlock_WindowsTooOld" Margin="0,8,0,0" Foreground="#B45309" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
         <TextBlock x:Name="TextBlock_WindowsUpdate" Margin="0,8,0,0" Foreground="#B45309" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
 
-        <!-- This version has no sandbox, so it runs nothing -->
+        <!-- Jobs run only on a computer that passed the sandbox check -->
         <TextBlock x:Name="TextBlock_Jobs" Margin="0,8,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Visibility="Collapsed" Text="Jobs do not run on this machine yet: this version of DiGi Node has no sandbox check." />
+
+        <!-- The held jobs (08 §3) -->
+        <TextBlock x:Name="TextBlock_Resumed" Margin="0,8,0,0" Foreground="#15803D" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+        <ScrollViewer x:Name="ScrollViewer_Jobs" MaxHeight="320" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed">
+            <StackPanel x:Name="StackPanel_Jobs" />
+        </ScrollViewer>
 
         <!-- Not paired, or removed from the account -->
         <StackPanel x:Name="StackPanel_Connect" Margin="0,16,0,0">

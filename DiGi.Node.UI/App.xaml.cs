@@ -10,6 +10,8 @@ namespace DiGi.Node.UI
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The tray context lives as long as the process, and its Exit disposes the icon.")]
     public partial class App : System.Windows.Application
     {
+        private NodeSessionEndHook? nodeSessionEndHook;
+
         private NodeTrayApplicationContext? nodeTrayApplicationContext;
 
         /// <summary>
@@ -38,7 +40,10 @@ namespace DiGi.Node.UI
             if (nodeTrayApplicationContext.IsSecondaryInstance || nodeTrayApplicationContext.IsBlockedByAnotherAccount)
             {
                 Shutdown();
+                return;
             }
+
+            nodeSessionEndHook = new NodeSessionEndHook(OnSessionEnded);
         }
 
         /// <summary>
@@ -48,8 +53,16 @@ namespace DiGi.Node.UI
         protected override void OnExit(ExitEventArgs e)
         {
             nodeTrayApplicationContext?.Stop();
+            nodeSessionEndHook?.Dispose();
 
             base.OnExit(e);
+        }
+
+        private void OnSessionEnded()
+        {
+            // Everything happens here: Windows ends the process once this returns.
+            nodeTrayApplicationContext?.SessionEnded();
+            Shutdown();
         }
 
         private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

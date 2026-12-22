@@ -9,5 +9,25 @@ namespace DiGi.Node.UI.Constants
         /// The data folder under the local application data of the user. It is separate from the install folder, which a repair or an uninstall deletes (D6).
         /// </summary>
         public const string Data = "DiGi.Node.Data";
+
+        /// <summary>
+        /// The folder of the job folders, inside the data folder.
+        /// </summary>
+        public const string Jobs = "jobs";
+
+        /// <summary>
+        /// The folder of the claims of the held jobs, inside the data folder; a restarted tray starts the worker again from it. It is not inside a job folder, which the job can write.
+        /// </summary>
+        public const string Claims = "claims";
+
+        /// <summary>
+        /// The folder of the final transitions the server has not confirmed, inside the data folder.
+        /// </summary>
+        public const string Outbox = "outbox";
+
+        /// <summary>
+        /// The folder of the refused final transitions, inside <see cref="Outbox"/>.
+        /// </summary>
+        public const string Rejected = "rejected";
     }
 }
