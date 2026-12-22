@@ -1,0 +1,18 @@
+namespace DiGi.Node.UI.Constants
+{
+    /// <summary>
+    /// The names of the files in the data folder.
+    /// </summary>
+    public static class FileName
+    {
+        /// <summary>
+        /// The node id and the names of the node keys; it holds no secret.
+        /// </summary>
+        public const string Identity = "identity.json";
+
+        /// <summary>
+        /// The settings of the tray application; it holds no secret.
+        /// </summary>
+        public const string Settings = "settings.json";
+    }
+}

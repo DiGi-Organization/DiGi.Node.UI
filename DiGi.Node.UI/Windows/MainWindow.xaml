@@ -1,0 +1,54 @@
+<Window x:Class="DiGi.Node.UI.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DiGi Node"
+        Width="520"
+        SizeToContent="Height"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="16">
+        <!-- State line -->
+        <StackPanel Orientation="Horizontal">
+            <Ellipse x:Name="Ellipse_State" Width="12" Height="12" Margin="0,0,8,0" VerticalAlignment="Center" />
+            <TextBlock x:Name="TextBlock_State" FontSize="16" FontWeight="SemiBold" />
+        </StackPanel>
+
+        <!-- Machine name -->
+        <DockPanel x:Name="DockPanel_MachineName" Margin="0,12,0,0">
+            <Button x:Name="Button_Rename" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,2" Content="_Rename" Click="Button_Rename_Click" />
+            <TextBlock x:Name="TextBlock_MachineName" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <StackPanel x:Name="StackPanel_Rename" Margin="0,12,0,0" Visibility="Collapsed">
+            <Label x:Name="Label_DisplayName" Padding="0,0,0,4" Target="{Binding ElementName=TextBox_DisplayName}" Content="Machine _name (leave empty to use the Windows name)" />
+            <DockPanel>
+                <Button x:Name="Button_RenameCancel" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,2" Content="Cancel" Click="Button_RenameCancel_Click" />
+                <Button x:Name="Button_RenameSave" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,2" Content="_Save" Click="Button_RenameSave_Click" />
+                <TextBox x:Name="TextBox_DisplayName" Padding="2" VerticalContentAlignment="Center" KeyDown="TextBox_DisplayName_KeyDown" />
+            </DockPanel>
+        </StackPanel>
+
+        <!-- Not paired -->
+        <StackPanel x:Name="StackPanel_Connect" Margin="0,16,0,0">
+            <Button x:Name="Button_Connect" Padding="12,6" IsEnabled="False" Content="Connect this machine to your DiGi account" />
+            <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" Text="Pairing comes in a later version of DiGi Node." />
+        </StackPanel>
+
+        <!-- Settings -->
+        <GroupBox Margin="0,16,0,0" Padding="8" Header="Settings">
+            <StackPanel>
+                <CheckBox x:Name="CheckBox_StartWithWindows" Content="Start _with Windows" Click="CheckBox_StartWithWindows_Click" />
+                <CheckBox x:Name="CheckBox_OnlyWhenIdle" Margin="0,6,0,0" Content="Only when _idle" Click="CheckBox_OnlyWhenIdle_Click" />
+                <DockPanel Margin="0,10,0,0">
+                    <Button x:Name="Button_Pause" DockPanel.Dock="Right" MinWidth="90" Padding="12,2" Click="Button_Pause_Click" />
+                    <Label Padding="0,0,8,0" VerticalAlignment="Center" Target="{Binding ElementName=TextBox_MaxCpuPercent}" Content="Max _CPU" />
+                    <TextBox x:Name="TextBox_MaxCpuPercent" Width="48" Padding="2" MaxLength="3" VerticalContentAlignment="Center" KeyDown="TextBox_MaxCpuPercent_KeyDown" LostKeyboardFocus="TextBox_MaxCpuPercent_LostKeyboardFocus" />
+                    <TextBlock Margin="4,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Text="%" />
+                </DockPanel>
+                <!-- Its own message: a click on another control saves that control and must not remove this one -->
+                <TextBlock x:Name="TextBlock_MaxCpuPercentError" Margin="0,6,0,0" Foreground="#B91C1C" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+            </StackPanel>
+        </GroupBox>
+
+        <TextBlock x:Name="TextBlock_Error" Margin="0,12,0,0" Foreground="#B91C1C" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+    </StackPanel>
+</Window>
