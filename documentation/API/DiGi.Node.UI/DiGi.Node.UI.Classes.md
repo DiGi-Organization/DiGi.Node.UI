@@ -3843,6 +3843,169 @@ public int ResumeLimitSeconds { get; }
 #### Property Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater'></a>
+
+## NodeKeyListUpdater Class
+
+Keeps the newest list of server keys \(07 §5\): fetched at the start and when the server names a higher serial, checked against the release keys, and stored outside the program folder\.
+
+A list with a lower serial than the stored one is refused, whatever the server says, so that a revoked key does not come back.
+
+```csharp
+public sealed class NodeKeyListUpdater : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeKeyListUpdater
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.NodeKeyListUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,string,System.TimeProvider,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+
+## NodeKeyListUpdater\(HttpClient, IEnumerable\<PackageKey\>, string, TimeProvider, Nullable\<TimeSpan\>, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+
+Initializes a new instance of the [NodeKeyListUpdater](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeKeyListUpdater 'DiGi\.Node\.UI\.Classes\.NodeKeyListUpdater') class\.
+
+```csharp
+public NodeKeyListUpdater(System.Net.Http.HttpClient httpClient, System.Collections.Generic.IEnumerable<DiGi.Node.Classes.PackageKey> packageKeys, string path, System.TimeProvider? timeProvider=null, System.Nullable<System.TimeSpan> stall=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.NodeKeyListUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,string,System.TimeProvider,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).httpClient'></a>
+
+`httpClient` [System\.Net\.Http\.HttpClient](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient 'System\.Net\.Http\.HttpClient')
+
+The client of the release files, whose base address is the folder with them\. It must not follow redirects and is disposed with this object\.
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.NodeKeyListUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,string,System.TimeProvider,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).packageKeys'></a>
+
+`packageKeys` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.Node\.Classes\.PackageKey](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagekey 'DiGi\.Node\.Classes\.PackageKey')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The release keys compiled into the application\.
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.NodeKeyListUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,string,System.TimeProvider,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).path'></a>
+
+`path` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The file the list is kept in\.
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.NodeKeyListUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,string,System.TimeProvider,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock, or null for the one of the system\.
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.NodeKeyListUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,string,System.TimeProvider,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).stall'></a>
+
+`stall` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+How long an answer may take, or null for the usual time\.
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.NodeKeyListUpdater(System.Net.Http.HttpClient,System.Collections.Generic.IEnumerable_DiGi.Node.Classes.PackageKey_,string,System.TimeProvider,System.Nullable_System.TimeSpan_,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+How to wait, or null for the real wait\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.PackageKeyList'></a>
+
+## NodeKeyListUpdater\.PackageKeyList Property
+
+Gets the list to check user packages with, or null when there is none or its time is over\. It is looked at anew for every use, because a list expires while the tray runs\.
+
+```csharp
+public DiGi.Node.Classes.PackageKeyList? PackageKeyList { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Classes\.PackageKeyList](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagekeylist 'DiGi\.Node\.Classes\.PackageKeyList')
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.Serial'></a>
+
+## NodeKeyListUpdater\.Serial Property
+
+Gets the serial of the stored list, or 0 without one\. An expired list keeps its serial: no older one is taken after it\.
+
+```csharp
+public int Serial { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.CheckAsync(System.Threading.CancellationToken)'></a>
+
+## NodeKeyListUpdater\.CheckAsync\(CancellationToken\) Method
+
+Reads the stored list at its first call, then fetches the one of the server once\.
+
+```csharp
+public System.Threading.Tasks.Task<bool> CheckAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.CheckAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the work\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when there is nothing more to do now; false when it should be tried again soon\.
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.Dispose()'></a>
+
+## NodeKeyListUpdater\.Dispose\(\) Method
+
+Performs application\-defined tasks associated with freeing, releasing, or resetting unmanaged resources\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.Request(int)'></a>
+
+## NodeKeyListUpdater\.Request\(int\) Method
+
+Fetches the list soon, because the heartbeat names a higher serial\. Each serial is asked for once; the pause after a failure stays as it is\.
+
+```csharp
+public void Request(int serial);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.Request(int).serial'></a>
+
+`serial` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The serial\. One that is not higher than the stored one is ignored\.
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.RunAsync(System.Threading.CancellationToken)'></a>
+
+## NodeKeyListUpdater\.RunAsync\(CancellationToken\) Method
+
+Keeps the list until it is cancelled: it is fetched now and when [Request\(int\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeKeyListUpdater.Request(int) 'DiGi\.Node\.UI\.Classes\.NodeKeyListUpdater\.Request\(int\)') asks for it\.
+
+```csharp
+public System.Threading.Tasks.Task RunAsync(System.Threading.CancellationToken cancellationToken);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeKeyListUpdater.RunAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that ends it\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends with the cancellation, or at once in a version without a release key\.
+
 <a name='DiGi.Node.UI.Classes.NodeOutboxEntry'></a>
 
 ## NodeOutboxEntry Class
@@ -5001,18 +5164,24 @@ The token that cancels the download\.
 [System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
 The file could not be downloaded\.
 
-<a name='DiGi.Node.UI.Classes.NodeReleaseClient.IndexAsync(System.Threading.CancellationToken)'></a>
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.TextAsync(string,System.Threading.CancellationToken)'></a>
 
-## NodeReleaseClient\.IndexAsync\(CancellationToken\) Method
+## NodeReleaseClient\.TextAsync\(string, CancellationToken\) Method
 
-Reads the signed index of the newest release\.
+Reads a signed document: the index of the newest release or the list of server keys\.
 
 ```csharp
-public System.Threading.Tasks.Task<string?> IndexAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+public System.Threading.Tasks.Task<string?> TextAsync(string name, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeReleaseClient.IndexAsync(System.Threading.CancellationToken).cancellationToken'></a>
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.TextAsync(string,System.Threading.CancellationToken).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the document in the folder with the release files\.
+
+<a name='DiGi.Node.UI.Classes.NodeReleaseClient.TextAsync(string,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
@@ -5020,7 +5189,7 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-The text of the index, or null when the server has none yet\.
+The text of the document, or null when the server has none yet\.
 
 #### Exceptions
 
@@ -6123,46 +6292,52 @@ public class NodeTrayApplicationContext : DiGi.UI.Windows.Classes.TrayApplicatio
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Windows\.Forms\.ApplicationContext](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.applicationcontext 'System\.Windows\.Forms\.ApplicationContext') → [DiGi\.UI\.Windows\.Classes\.TrayApplicationContext&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.ui.windows.classes.trayapplicationcontext-1 'DiGi\.UI\.Windows\.Classes\.TrayApplicationContext\`1')[MainWindow](DiGi.Node.UI.Windows.md#DiGi.Node.UI.Windows.MainWindow 'DiGi\.Node\.UI\.Windows\.MainWindow')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.ui.windows.classes.trayapplicationcontext-1 'DiGi\.UI\.Windows\.Classes\.TrayApplicationContext\`1') → NodeTrayApplicationContext
 ### Constructors
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_)'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_,System.Func_DiGi.Node.UI.Classes.NodeKeyListUpdater_)'></a>
 
-## NodeTrayApplicationContext\(string, bool, Func\<NodeSession,Func\<NodeSettingOptions\>,INodeWorkerHost\>, INodeToaster, Func\<NodeUpdater\>\) Constructor
+## NodeTrayApplicationContext\(string, bool, Func\<NodeSession,Func\<NodeSettingOptions\>,INodeWorkerHost\>, INodeToaster, Func\<NodeUpdater\>, Func\<NodeKeyListUpdater\>\) Constructor
 
 Initializes a new instance of the [NodeTrayApplicationContext](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTrayApplicationContext 'DiGi\.Node\.UI\.Classes\.NodeTrayApplicationContext') class: it reads the data folder, builds the tray, applies Start with Windows and, for a paired machine, starts the connection to the server and the heartbeat\. A second start and a blocked start do none of this\.
 
 ```csharp
-public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, System.Func<DiGi.Node.UI.Classes.NodeSession,System.Func<DiGi.Node.UI.Classes.NodeSettingOptions>,DiGi.Node.UI.Interfaces.INodeWorkerHost?>? func_NodeWorkerHost=null, DiGi.Node.UI.Interfaces.INodeToaster? nodeToaster=null, System.Func<DiGi.Node.UI.Classes.NodeUpdater?>? func_NodeUpdater=null);
+public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, System.Func<DiGi.Node.UI.Classes.NodeSession,System.Func<DiGi.Node.UI.Classes.NodeSettingOptions>,DiGi.Node.UI.Interfaces.INodeWorkerHost?>? func_NodeWorkerHost=null, DiGi.Node.UI.Interfaces.INodeToaster? nodeToaster=null, System.Func<DiGi.Node.UI.Classes.NodeUpdater?>? func_NodeUpdater=null, System.Func<DiGi.Node.UI.Classes.NodeKeyListUpdater?>? func_NodeKeyListUpdater=null);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_).dataDirectory'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_,System.Func_DiGi.Node.UI.Classes.NodeKeyListUpdater_).dataDirectory'></a>
 
 `dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The data folder that holds the settings and the identity\.
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_).showWindowOnStartup'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_,System.Func_DiGi.Node.UI.Classes.NodeKeyListUpdater_).showWindowOnStartup'></a>
 
 `showWindowOnStartup` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether the window is shown: true for a start by the user, false for a start by Windows\.
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_).func_NodeWorkerHost'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_,System.Func_DiGi.Node.UI.Classes.NodeKeyListUpdater_).func_NodeWorkerHost'></a>
 
 `func_NodeWorkerHost` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[NodeSession](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSession 'DiGi\.Node\.UI\.Classes\.NodeSession')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[INodeWorkerHost](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
 
 Creates the part that runs packages, from the session and the current settings, or null when this version has none\. It is called once, not for a second or blocked start, and the host ends with this context\.
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_).nodeToaster'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_,System.Func_DiGi.Node.UI.Classes.NodeKeyListUpdater_).nodeToaster'></a>
 
 `nodeToaster` [INodeToaster](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeToaster 'DiGi\.Node\.UI\.Interfaces\.INodeToaster')
 
 Shows the toasts of the events, or null for none\. The application disposes it through this context\.
 
-<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_).func_NodeUpdater'></a>
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_,System.Func_DiGi.Node.UI.Classes.NodeKeyListUpdater_).func_NodeUpdater'></a>
 
 `func_NodeUpdater` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[NodeUpdater](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeUpdater 'DiGi\.Node\.UI\.Classes\.NodeUpdater')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
 
 Creates what looks for updates, or null when nothing does\. It is called once, not for a second or blocked start, and the updater ends with this context\.
+
+<a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.NodeTrayApplicationContext(string,bool,System.Func_DiGi.Node.UI.Classes.NodeSession,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,DiGi.Node.UI.Interfaces.INodeWorkerHost_,DiGi.Node.UI.Interfaces.INodeToaster,System.Func_DiGi.Node.UI.Classes.NodeUpdater_,System.Func_DiGi.Node.UI.Classes.NodeKeyListUpdater_).func_NodeKeyListUpdater'></a>
+
+`func_NodeKeyListUpdater` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[NodeKeyListUpdater](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeKeyListUpdater 'DiGi\.Node\.UI\.Classes\.NodeKeyListUpdater')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
+
+Creates what keeps the list of server keys, or null when nothing does\. It is called once, not for a second or blocked start, and ends with this context\.
 ### Methods
 
 <a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext.GetHoverText()'></a>

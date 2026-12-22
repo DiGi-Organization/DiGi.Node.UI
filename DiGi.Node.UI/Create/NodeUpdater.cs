@@ -1,6 +1,4 @@
 using DiGi.Node.UI.Classes;
-using System.Net;
-using System.Net.Http;
 using Velopack.Locators;
 
 namespace DiGi.Node.UI
@@ -18,9 +16,7 @@ namespace DiGi.Node.UI
                 return null;
             }
 
-            // Apart from the control requests, so that a download never holds up a lease (16 §8.1). A redirect could lead anywhere, and a size counts the bytes as they were sent.
-            HttpClient httpClient = new(new HttpClientHandler() { AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = DecompressionMethods.None }) { BaseAddress = Query.ReleaseFeedUri() };
-            return new NodeUpdater(httpClient, Query.ReleasePackageKeys(), velopackLocator);
+            return new NodeUpdater(ReleaseHttpClient(), Query.ReleasePackageKeys(), velopackLocator);
         }
     }
 }

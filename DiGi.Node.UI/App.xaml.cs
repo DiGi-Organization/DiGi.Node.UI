@@ -37,7 +37,7 @@ namespace DiGi.Node.UI
             }
 
             // The toaster registers the application with Windows at its first toast; only the running application creates it.
-            nodeTrayApplicationContext = new NodeTrayApplicationContext(dataDirectory, !Query.IsAutostart(e.Args), (nodeSession, func_NodeSettingOptions) => Create.WindowsNodeWorkerHost(dataDirectory, System.AppContext.BaseDirectory, nodeSession, func_NodeSettingOptions), new WindowsNodeToaster(), Create.NodeUpdater);
+            nodeTrayApplicationContext = new NodeTrayApplicationContext(dataDirectory, !Query.IsAutostart(e.Args), (nodeSession, func_NodeSettingOptions) => Create.WindowsNodeWorkerHost(dataDirectory, System.AppContext.BaseDirectory, nodeSession, func_NodeSettingOptions), new WindowsNodeToaster(), Create.NodeUpdater, () => Create.NodeKeyListUpdater(dataDirectory));
             if (nodeTrayApplicationContext.IsSecondaryInstance || nodeTrayApplicationContext.IsBlockedByAnotherAccount)
             {
                 Shutdown();

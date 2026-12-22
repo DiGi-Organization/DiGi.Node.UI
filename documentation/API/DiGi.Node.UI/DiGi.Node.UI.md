@@ -281,6 +281,27 @@ The logical processors of the job\.
 [NodeJobObject](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobObject 'DiGi\.Node\.UI\.Classes\.NodeJobObject')  
 The job, or null when Windows refuses a limit\.
 
+<a name='DiGi.Node.UI.Create.NodeKeyListUpdater(string)'></a>
+
+## Create\.NodeKeyListUpdater\(string\) Method
+
+Creates what keeps the list of server keys \(07 §5\)\.
+
+```csharp
+internal static DiGi.Node.UI.Classes.NodeKeyListUpdater NodeKeyListUpdater(string dataDirectory);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeKeyListUpdater(string).dataDirectory'></a>
+
+`dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The data folder of the tray\.
+
+#### Returns
+[NodeKeyListUpdater](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeKeyListUpdater 'DiGi\.Node\.UI\.Classes\.NodeKeyListUpdater')  
+The updater\. The caller disposes it\.
+
 <a name='DiGi.Node.UI.Create.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.DateTimeOffset)'></a>
 
 ## Create\.NodeOutboxEntry\(Guid, Guid, NodeWorkerOutcome, DateTimeOffset\) Method
@@ -527,6 +548,20 @@ The folder the job may write to\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The line without its end, or null when the package has no entry point or the place of a file is missing\.
+
+<a name='DiGi.Node.UI.Create.ReleaseHttpClient()'></a>
+
+## Create\.ReleaseHttpClient\(\) Method
+
+Creates a client of the release files \(09 §4\), whose base address is the folder with them\.
+
+```csharp
+internal static System.Net.Http.HttpClient ReleaseHttpClient();
+```
+
+#### Returns
+[System\.Net\.Http\.HttpClient](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient 'System\.Net\.Http\.HttpClient')  
+The client\. The caller disposes it\.
 
 <a name='DiGi.Node.UI.Create.SandboxDirectory(string,string,bool)'></a>
 

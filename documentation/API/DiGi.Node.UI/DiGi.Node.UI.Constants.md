@@ -354,6 +354,19 @@ public const string Journal = "journal.json";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.FileName.KeyList'></a>
+
+## FileName\.KeyList Field
+
+The newest list of server keys, as a release key signed it \(07 §5\); it holds no secret\. Outside the program folder, so that an update or a repair brings no older one back\.
+
+```csharp
+public const string KeyList = "keylist.json";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.FileName.Settings'></a>
 
 ## FileName\.Settings Field

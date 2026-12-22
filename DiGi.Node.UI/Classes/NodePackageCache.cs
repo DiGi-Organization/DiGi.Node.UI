@@ -431,7 +431,7 @@ namespace DiGi.Node.UI.Classes
                         return Rejected("The manifest is not the one the job names");
                     }
 
-                    // TODO [NodeUserPackages]: pass the list of server keys once a route serves it. Until then every user package is refused.
+                    // TODO [NodeUserPackages]: pass NodeKeyListUpdater.PackageKeyList, and look for its keys in NamedSignature, once the first-run confirmation exists (D141). Until then every user package is refused.
                     PackageVerificationResult packageVerificationResult = DiGi.Node.Query.PackageVerificationResult(bytes, NamedSignature(bytes, nodeSignedManifestResult?.Signature), fileStream, packageKeys, null, RuntimeApi, timeProvider.GetUtcNow());
                     if (!packageVerificationResult.Verified || packageVerificationResult.PackageManifest is not PackageManifest packageManifest)
                     {

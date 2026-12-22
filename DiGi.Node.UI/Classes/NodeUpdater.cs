@@ -169,7 +169,7 @@ namespace DiGi.Node.UI.Classes
         {
             try
             {
-                string? text = await nodeReleaseClient.IndexAsync(cancellationToken).ConfigureAwait(false);
+                string? text = await nodeReleaseClient.TextAsync(ReleaseFileName.Index, cancellationToken).ConfigureAwait(false);
                 if (text is null)
                 {
                     SetUpToDate();

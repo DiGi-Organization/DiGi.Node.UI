@@ -50,6 +50,8 @@ namespace DiGi.Node.UI.Classes
 
         private readonly INodeToaster? nodeToaster;
 
+        private readonly NodeKeyListUpdater? nodeKeyListUpdater;
+
         private readonly NodeUpdater? nodeUpdater;
 
         private readonly DispatcherTimer? dispatcherTimer_Logs;
@@ -123,6 +125,8 @@ namespace DiGi.Node.UI.Classes
 
         private Task? task_Pairing;
 
+        private readonly Task? task_KeyList;
+
         private readonly Task? task_Updates;
 
         private Uri? uri_Pairing;
@@ -135,7 +139,8 @@ namespace DiGi.Node.UI.Classes
         /// <param name="func_NodeWorkerHost">Creates the part that runs packages, from the session and the current settings, or null when this version has none. It is called once, not for a second or blocked start, and the host ends with this context.</param>
         /// <param name="nodeToaster">Shows the toasts of the events, or null for none. The application disposes it through this context.</param>
         /// <param name="func_NodeUpdater">Creates what looks for updates, or null when nothing does. It is called once, not for a second or blocked start, and the updater ends with this context.</param>
-        public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, Func<NodeSession, Func<NodeSettingOptions>, INodeWorkerHost?>? func_NodeWorkerHost = null, INodeToaster? nodeToaster = null, Func<NodeUpdater?>? func_NodeUpdater = null)
+        /// <param name="func_NodeKeyListUpdater">Creates what keeps the list of server keys, or null when nothing does. It is called once, not for a second or blocked start, and ends with this context.</param>
+        public NodeTrayApplicationContext(string dataDirectory, bool showWindowOnStartup, Func<NodeSession, Func<NodeSettingOptions>, INodeWorkerHost?>? func_NodeWorkerHost = null, INodeToaster? nodeToaster = null, Func<NodeUpdater?>? func_NodeUpdater = null, Func<NodeKeyListUpdater?>? func_NodeKeyListUpdater = null)
             : base("DiGi Node", new DiGi.UI.Windows.Classes.TrayApplicationContextOptions() { SingleInstanceName = ProductName.Id + ".UI", ShowWindowOnStartup = showWindowOnStartup, HideOnMinimize = true, HideOnDeactivate = false })
         {
             MainWindow? mainWindow = Window;
@@ -146,6 +151,7 @@ namespace DiGi.Node.UI.Classes
 
             this.nodeToaster = nodeToaster;
             nodeUpdater = func_NodeUpdater?.Invoke();
+            nodeKeyListUpdater = func_NodeKeyListUpdater?.Invoke();
             directory_Data = dataDirectory;
 
             Icon? icon = SmallIcon();
@@ -233,6 +239,12 @@ namespace DiGi.Node.UI.Classes
             ApplyStartWithWindows();
             StartConnection();
             ReadSpecification();
+
+            if (nodeKeyListUpdater is not null)
+            {
+                CancellationToken cancellationToken_KeyList = cancellationTokenSource.Token;
+                task_KeyList = Task.Run(() => nodeKeyListUpdater.RunAsync(cancellationToken_KeyList), cancellationToken_KeyList);
+            }
 
             if (nodeUpdater is not null)
             {
@@ -327,6 +339,11 @@ namespace DiGi.Node.UI.Classes
                 tasks.Add(task_Events);
             }
 
+            if (task_KeyList is not null)
+            {
+                tasks.Add(task_KeyList);
+            }
+
             if (task_Updates is not null)
             {
                 tasks.Add(task_Updates);
@@ -345,6 +362,7 @@ namespace DiGi.Node.UI.Classes
             (nodeWorkerHost as IDisposable)?.Dispose();
             nodeEventFeed?.Dispose();
             nodeUpdater?.Dispose();
+            nodeKeyListUpdater?.Dispose();
             nodeRunTurn?.Dispose();
             nodePowerRequest?.Dispose();
             httpClient?.Dispose();
@@ -446,6 +464,7 @@ namespace DiGi.Node.UI.Classes
 
                 mainWindow.SetHeartbeat(nodeHeartbeatLoop_Sender.IsDelivered, nodeHeartbeatLoop_Sender.IsUpdateRequired, nodeHeartbeatLoop_Sender.MinimumVersion, nodeHeartbeatResult?.MinimumWindowsBuild, nodeHeartbeatLoop_Sender.NodeBusyReason);
                 mainWindow.SetNextMinimumVersion(nodeHeartbeatResult?.NextMinimumVersion, nodeHeartbeatResult?.NextMinimumVersionAt);
+                nodeKeyListUpdater?.Request(nodeHeartbeatResult?.KeyListSerial ?? 0);
                 nodeUpdater?.Request(nodeHeartbeatResult?.LatestVersion);
                 nodeUpdater?.Request(nodeHeartbeatLoop_Sender.MinimumVersion);
 

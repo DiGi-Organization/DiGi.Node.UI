@@ -49,5 +49,10 @@ namespace DiGi.Node.UI.Constants
         /// The events about this machine of the last 30 days, the list the window shows; it holds no secret.
         /// </summary>
         public const string Events = "events.json";
+
+        /// <summary>
+        /// The newest list of server keys, as a release key signed it (07 §5); it holds no secret. Outside the program folder, so that an update or a repair brings no older one back.
+        /// </summary>
+        public const string KeyList = "keylist.json";
     }
 }

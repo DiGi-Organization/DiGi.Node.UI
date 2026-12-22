@@ -15,7 +15,7 @@ namespace DiGi.Node.UI.Classes
     internal sealed class NodeReleaseClient
     {
         // The index of today is about 60 KB; this leaves room and still keeps a wrong answer from filling the memory.
-        private const int IndexBytes = 4 * 1024 * 1024;
+        private const int TextBytes = 4 * 1024 * 1024;
 
         // How often in a row a download may break without a single new byte.
         private const int Failures = 5;
@@ -74,18 +74,19 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Reads the signed index of the newest release.
+        /// Reads a signed document: the index of the newest release or the list of server keys.
         /// </summary>
+        /// <param name="name">The name of the document in the folder with the release files.</param>
         /// <param name="cancellationToken">The token that cancels the request.</param>
-        /// <returns>The text of the index, or null when the server has none yet.</returns>
+        /// <returns>The text of the document, or null when the server has none yet.</returns>
         /// <exception cref="IOException">The server gave no usable answer.</exception>
-        public async Task<string?> IndexAsync(CancellationToken cancellationToken = default)
+        public async Task<string?> TextAsync(string name, CancellationToken cancellationToken = default)
         {
             using CancellationTokenSource cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             cancellationTokenSource.CancelAfter(stall);
             try
             {
-                using HttpResponseMessage httpResponseMessage = await httpClient.GetAsync(DiGi.Node.Constants.ReleaseFileName.Index, HttpCompletionOption.ResponseHeadersRead, cancellationTokenSource.Token).ConfigureAwait(false);
+                using HttpResponseMessage httpResponseMessage = await httpClient.GetAsync(name, HttpCompletionOption.ResponseHeadersRead, cancellationTokenSource.Token).ConfigureAwait(false);
                 if (httpResponseMessage.StatusCode == HttpStatusCode.NotFound)
                 {
                     return null;
@@ -93,15 +94,15 @@ namespace DiGi.Node.UI.Classes
 
                 if (httpResponseMessage.StatusCode != HttpStatusCode.OK)
                 {
-                    throw new IOException(string.Concat("The index could not be read: status ", ((int)httpResponseMessage.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                    throw new IOException(string.Concat(name, " could not be read: status ", ((int)httpResponseMessage.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture)));
                 }
 
-                await httpResponseMessage.Content.LoadIntoBufferAsync(IndexBytes, cancellationTokenSource.Token).ConfigureAwait(false);
+                await httpResponseMessage.Content.LoadIntoBufferAsync(TextBytes, cancellationTokenSource.Token).ConfigureAwait(false);
                 return await httpResponseMessage.Content.ReadAsStringAsync(cancellationTokenSource.Token).ConfigureAwait(false);
             }
             catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
             {
-                throw new IOException(string.Concat("The index could not be read: ", exception.GetType().Name), exception);
+                throw new IOException(string.Concat(name, " could not be read: ", exception.GetType().Name), exception);
             }
         }
 
