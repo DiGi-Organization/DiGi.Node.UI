@@ -1,0 +1,22 @@
+{
+  "Name": "digi.canary",
+  "Kind": "Task",
+  "EntryPoint": {
+    "Assembly": "DiGi.Node.Canary.dll",
+    "Type": "DiGi.Node.Canary.Classes.NodeCanaryTask"
+  },
+  "Sandbox": "Lpac",
+  "Parameters": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "values": { "type": "array", "items": { "type": "integer" } },
+      "steps": { "type": "integer", "minimum": 0 },
+      "stepMilliseconds": { "type": "integer", "minimum": 0 },
+      "benchmarkThreads": { "type": "integer", "minimum": 1 }
+    }
+  },
+  "Execution": { "Idempotent": true, "Deterministic": false, "MaxAttempts": 5, "Checkpoints": true },
+  "Resources": { "MinThreads": 1, "PreferredThreads": 1, "Processes": 1 },
+  "Limits": { "WallClockMinutes": 720, "MemoryMiB": 2048 }
+}
