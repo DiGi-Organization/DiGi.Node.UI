@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 
 namespace DiGi.Node.UI
 {
@@ -24,7 +25,8 @@ namespace DiGi.Node.UI
             string? workerVersion = File.Exists(path_Worker) ? FileVersionInfo.GetVersionInfo(path_Worker).FileVersion : null;
 
             // Apart from the control requests, so that a download never holds up a lease (16 §8.1). A package is hashed as it was sent, so nothing is unpacked on the way.
-            HttpClient httpClient = new(new HttpClientHandler() { AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = DecompressionMethods.None }) { BaseAddress = uri };
+            // The time limit of the client would cover the sending of a whole part; the calls have limits of their own.
+            HttpClient httpClient = new(new HttpClientHandler() { AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = DecompressionMethods.None }) { BaseAddress = uri, Timeout = Timeout.InfiniteTimeSpan };
             NodeWebAPIClient nodeWebAPIClient = new(httpClient, typeof(WindowsNodeWorkerHost).Assembly.GetName().Version?.ToString(3));
 
             NodeWorkerLauncher nodeWorkerLauncher = new(path_Worker, NodeProcessorCores());

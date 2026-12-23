@@ -1260,6 +1260,92 @@ public string? WorkerVersion { get; init; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Classes.NodeDownloader'></a>
+
+## NodeDownloader Class
+
+Repeats downloads until the server gives what was asked for or refuses it for good, a few at once \(16 §8\.2\)\. Without an answer it waits on: the lease of the job decides then\.
+
+```csharp
+internal sealed class NodeDownloader : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeDownloader
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeDownloader.NodeDownloader(System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+
+## NodeDownloader\(Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+
+Initializes a new instance of the [NodeDownloader](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeDownloader 'DiGi\.Node\.UI\.Classes\.NodeDownloader') class\.
+
+```csharp
+public NodeDownloader(System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeDownloader.NodeDownloader(System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+How to wait between two tries, or null for the real wait\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeDownloader.Dispose()'></a>
+
+## NodeDownloader\.Dispose\(\) Method
+
+Performs application\-defined tasks associated with freeing, releasing, or resetting unmanaged resources\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken)'></a>
+
+## NodeDownloader\.SendAsync\<T\>\(Func\<CancellationToken,Task\<NodeWebAPIResult\<T\>\>\>, Func\<long\>, CancellationToken\) Method
+
+Sends until the answer is a success or a refusal that stays\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<T>> SendAsync<T>(System.Func<System.Threading.CancellationToken,System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<T>>> func, System.Func<long>? func_Length=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken))
+    where T : class;
+```
+#### Type parameters
+
+<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).T'></a>
+
+`T`
+
+The answer of the route\.
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).func'></a>
+
+`func` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).T 'DiGi\.Node\.UI\.Classes\.NodeDownloader\.SendAsync\<T\>\(System\.Func\<System\.Threading\.CancellationToken,System\.Threading\.Tasks\.Task\<DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\>\>, System\.Func\<long\>, System\.Threading\.CancellationToken\)\.T')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')
+
+Sends once\.
+
+<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).func_Length'></a>
+
+`func_Length` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
+
+Tells how much arrived so far, or null; a try that got further starts the count again\.
+
+<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the work; only a requested cancellation is thrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).T 'DiGi\.Node\.UI\.Classes\.NodeDownloader\.SendAsync\<T\>\(System\.Func\<System\.Threading\.CancellationToken,System\.Threading\.Tasks\.Task\<DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\>\>, System\.Func\<long\>, System\.Threading\.CancellationToken\)\.T')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The success, or the refusal the download ended with\.
+
 <a name='DiGi.Node.UI.Classes.NodeEventData'></a>
 
 ## NodeEventData Class
@@ -4633,50 +4719,6 @@ public void Sweep(long bytes_Needed=0L);
 
 The space a package is about to need\.
 
-<a name='DiGi.Node.UI.Classes.NodePackageDownload'></a>
-
-## NodePackageDownload Class
-
-The end of a download that received everything the server announced\. Whether the bytes are the right ones is not known yet\.
-
-```csharp
-public class NodePackageDownload
-```
-
-Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodePackageDownload
-### Constructors
-
-<a name='DiGi.Node.UI.Classes.NodePackageDownload.NodePackageDownload(long)'></a>
-
-## NodePackageDownload\(long\) Constructor
-
-Initializes a new instance of the [NodePackageDownload](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePackageDownload 'DiGi\.Node\.UI\.Classes\.NodePackageDownload') class\.
-
-```csharp
-public NodePackageDownload(long length);
-```
-#### Parameters
-
-<a name='DiGi.Node.UI.Classes.NodePackageDownload.NodePackageDownload(long).length'></a>
-
-`length` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
-
-The length of the package in bytes\.
-### Properties
-
-<a name='DiGi.Node.UI.Classes.NodePackageDownload.Length'></a>
-
-## NodePackageDownload\.Length Property
-
-Gets the length of the package in bytes\.
-
-```csharp
-public long Length { get; }
-```
-
-#### Property Value
-[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
-
 <a name='DiGi.Node.UI.Classes.NodePackageResult'></a>
 
 ## NodePackageResult Class
@@ -4945,6 +4987,118 @@ public DiGi.Node.UI.Enums.NodePairingStatus Status { get; }
 
 #### Property Value
 [NodePairingStatus](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodePairingStatus 'DiGi\.Node\.UI\.Enums\.NodePairingStatus')
+
+<a name='DiGi.Node.UI.Classes.NodePartContent'></a>
+
+## NodePartContent Class
+
+The body of an upload that tells when bytes went out, so that an upload may take any time as long as it moves\. The stream stays open and belongs to the caller\.
+
+```csharp
+internal sealed class NodePartContent : System.Net.Http.HttpContent
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Net\.Http\.HttpContent](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpcontent 'System\.Net\.Http\.HttpContent') → NodePartContent
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodePartContent.NodePartContent(System.IO.Stream,System.Action)'></a>
+
+## NodePartContent\(Stream, Action\) Constructor
+
+Initializes a new instance of the [NodePartContent](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartContent 'DiGi\.Node\.UI\.Classes\.NodePartContent') class\.
+
+```csharp
+public NodePartContent(System.IO.Stream stream, System.Action action);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePartContent.NodePartContent(System.IO.Stream,System.Action).stream'></a>
+
+`stream` [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream')
+
+The seekable stream; all of it is sent\.
+
+<a name='DiGi.Node.UI.Classes.NodePartContent.NodePartContent(System.IO.Stream,System.Action).action'></a>
+
+`action` [System\.Action](https://learn.microsoft.com/en-us/dotnet/api/system.action 'System\.Action')
+
+Called whenever bytes went out\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodePartContent.ExceptionDispatchInfo'></a>
+
+## NodePartContent\.ExceptionDispatchInfo Property
+
+Gets the error of the stream itself, or null\. An error of the connection is not kept here\.
+
+```csharp
+public System.Runtime.ExceptionServices.ExceptionDispatchInfo? ExceptionDispatchInfo { get; private set; }
+```
+
+#### Property Value
+[System\.Runtime\.ExceptionServices\.ExceptionDispatchInfo](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.exceptionservices.exceptiondispatchinfo 'System\.Runtime\.ExceptionServices\.ExceptionDispatchInfo')
+
+<a name='DiGi.Node.UI.Classes.NodePartContent.Length'></a>
+
+## NodePartContent\.Length Property
+
+Gets the length of the body in bytes\.
+
+```csharp
+public long Length { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodePartContent.SerializeToStreamAsync(System.IO.Stream,System.Net.TransportContext)'></a>
+
+## NodePartContent\.SerializeToStreamAsync\(Stream, TransportContext\) Method
+
+Serialize the HTTP content to a stream as an asynchronous operation\.
+
+```csharp
+protected override System.Threading.Tasks.Task SerializeToStreamAsync(System.IO.Stream stream, System.Net.TransportContext? context);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePartContent.SerializeToStreamAsync(System.IO.Stream,System.Net.TransportContext).stream'></a>
+
+`stream` [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream')
+
+The target stream\.
+
+<a name='DiGi.Node.UI.Classes.NodePartContent.SerializeToStreamAsync(System.IO.Stream,System.Net.TransportContext).context'></a>
+
+`context` [System\.Net\.TransportContext](https://learn.microsoft.com/en-us/dotnet/api/system.net.transportcontext 'System\.Net\.TransportContext')
+
+Information about the transport \(channel binding token, for example\)\. This parameter may be [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null')\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+The task object representing the asynchronous operation\.
+
+<a name='DiGi.Node.UI.Classes.NodePartContent.TryComputeLength(long)'></a>
+
+## NodePartContent\.TryComputeLength\(long\) Method
+
+Determines whether the HTTP content has a valid length in bytes\.
+
+```csharp
+protected override bool TryComputeLength(out long length);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePartContent.TryComputeLength(long).length'></a>
+
+`length` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The length in bytes of the HTTP content\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+[true](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/builtin\-types/bool') if [length](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartContent.TryComputeLength(long).length 'DiGi\.Node\.UI\.Classes\.NodePartContent\.TryComputeLength\(long\)\.length') is a valid length; otherwise, [false](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/builtin\-types/bool')\.
 
 <a name='DiGi.Node.UI.Classes.NodePowerRequest'></a>
 
@@ -6277,6 +6431,50 @@ public bool UpdateWhenIdle { get; set; }
 #### Property Value
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
+<a name='DiGi.Node.UI.Classes.NodeTransfer'></a>
+
+## NodeTransfer Class
+
+The end of a download that received everything the server announced, or of an upload the server took in full\. Whether downloaded bytes are the right ones is not known yet\.
+
+```csharp
+public class NodeTransfer
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeTransfer
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeTransfer.NodeTransfer(long)'></a>
+
+## NodeTransfer\(long\) Constructor
+
+Initializes a new instance of the [NodeTransfer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTransfer 'DiGi\.Node\.UI\.Classes\.NodeTransfer') class\.
+
+```csharp
+public NodeTransfer(long length);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeTransfer.NodeTransfer(long).length'></a>
+
+`length` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The length of what was transferred, in bytes\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeTransfer.Length'></a>
+
+## NodeTransfer\.Length Property
+
+Gets the length of what was transferred, in bytes\.
+
+```csharp
+public long Length { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
 <a name='DiGi.Node.UI.Classes.NodeTrayApplicationContext'></a>
 
 ## NodeTrayApplicationContext Class
@@ -7218,6 +7416,45 @@ The token that cancels the request\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The answer\.
 
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CommitArtifactUploadAsync(System.Guid,System.Guid,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.CommitArtifactUploadAsync\(Guid, Guid, string, CancellationToken\) Method
+
+Ends the upload of an output \(`node/jobs/{id}/artifacts/uploads/{uploadId}/commit`\)\. The server checks the whole content before it answers, so this takes longer than other requests\. It may be asked again\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeArtifactResult>> CommitArtifactUploadAsync(System.Guid jobId, System.Guid uploadId, string? deliveryToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CommitArtifactUploadAsync(System.Guid,System.Guid,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CommitArtifactUploadAsync(System.Guid,System.Guid,string,System.Threading.CancellationToken).uploadId'></a>
+
+`uploadId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The upload\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CommitArtifactUploadAsync(System.Guid,System.Guid,string,System.Threading.CancellationToken).deliveryToken'></a>
+
+`deliveryToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The delivery token of the job, or its job token\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CommitArtifactUploadAsync(System.Guid,System.Guid,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeArtifactResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeartifactresult 'DiGi\.Node\.Classes\.NodeArtifactResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer with the stored artifact; status 400 means the content was refused and the upload is gone\.
+
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient.CompleteJobAsync(System.Guid,DiGi.Node.Classes.NodeJobCompleteRequest,string,System.Threading.CancellationToken)'></a>
 
 ## NodeWebAPIClient\.CompleteJobAsync\(Guid, NodeJobCompleteRequest, string, CancellationToken\) Method
@@ -7284,6 +7521,104 @@ The token that cancels the request\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeIdResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeidresult 'DiGi\.Node\.Classes\.NodeIdResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The answer\.
 
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DeliverJobAsync(System.Guid,DiGi.Node.Classes.NodeJobRequest,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.DeliverJobAsync\(Guid, NodeJobRequest, string, CancellationToken\) Method
+
+Asks for a token to upload the outputs of a job with \(`node/jobs/{id}/deliver`\)\. It is given as long as the server would take the result of this claim, also after the lease ended\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeJobDeliveryResult>> DeliverJobAsync(System.Guid jobId, DiGi.Node.Classes.NodeJobRequest? nodeJobRequest, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DeliverJobAsync(System.Guid,DiGi.Node.Classes.NodeJobRequest,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DeliverJobAsync(System.Guid,DiGi.Node.Classes.NodeJobRequest,string,System.Threading.CancellationToken).nodeJobRequest'></a>
+
+`nodeJobRequest` [DiGi\.Node\.Classes\.NodeJobRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobrequest 'DiGi\.Node\.Classes\.NodeJobRequest')
+
+The claim\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DeliverJobAsync(System.Guid,DiGi.Node.Classes.NodeJobRequest,string,System.Threading.CancellationToken).sessionToken'></a>
+
+`sessionToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the session\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DeliverJobAsync(System.Guid,DiGi.Node.Classes.NodeJobRequest,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeJobDeliveryResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobdeliveryresult 'DiGi\.Node\.Classes\.NodeJobDeliveryResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer with the token\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DownloadArtifactAsync(System.Guid,string,System.IO.Stream,string,System.Action_string_,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.DownloadArtifactAsync\(Guid, string, Stream, string, Action\<string\>, string, CancellationToken\) Method
+
+Downloads an input of a job, as a gzip file, into a stream and goes on where the stream ends \(16 §8\.4\)\. There is no limit for the whole time, only for the time without a byte\.
+
+The caller checks the content. What arrived before an error stays in the stream. An error of the stream itself is thrown.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.UI.Classes.NodeTransfer>> DownloadArtifactAsync(System.Guid jobId, string sha256, System.IO.Stream stream, string? eTag, System.Action<string?>? action_ETag, string? jobToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DownloadArtifactAsync(System.Guid,string,System.IO.Stream,string,System.Action_string_,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DownloadArtifactAsync(System.Guid,string,System.IO.Stream,string,System.Action_string_,string,System.Threading.CancellationToken).sha256'></a>
+
+`sha256` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The id of the artifact, which is the hash of its content and not of the file that is sent\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DownloadArtifactAsync(System.Guid,string,System.IO.Stream,string,System.Action_string_,string,System.Threading.CancellationToken).stream'></a>
+
+`stream` [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream')
+
+The seekable stream with what was downloaded so far\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DownloadArtifactAsync(System.Guid,string,System.IO.Stream,string,System.Action_string_,string,System.Threading.CancellationToken).eTag'></a>
+
+`eTag` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The tag [action\_ETag](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient.DownloadArtifactAsync(System.Guid,string,System.IO.Stream,string,System.Action_string_,string,System.Threading.CancellationToken).action_ETag 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient\.DownloadArtifactAsync\(System\.Guid, string, System\.IO\.Stream, string, System\.Action\<string\>, string, System\.Threading\.CancellationToken\)\.action\_ETag') got when the download began, or null; without it the download begins again\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DownloadArtifactAsync(System.Guid,string,System.IO.Stream,string,System.Action_string_,string,System.Threading.CancellationToken).action_ETag'></a>
+
+`action_ETag` [System\.Action&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')
+
+Keeps the tag of a download that begins, before its first byte; null when it cannot go on later\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DownloadArtifactAsync(System.Guid,string,System.IO.Stream,string,System.Action_string_,string,System.Threading.CancellationToken).jobToken'></a>
+
+`jobToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The current token of the job; a delivery token is not taken here\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DownloadArtifactAsync(System.Guid,string,System.IO.Stream,string,System.Action_string_,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the download\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[NodeTransfer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTransfer 'DiGi\.Node\.UI\.Classes\.NodeTransfer')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer of the server; a success only when everything it announced has arrived\.
+
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient.DownloadPackageAsync(string,System.IO.Stream,string,System.Threading.CancellationToken)'></a>
 
 ## NodeWebAPIClient\.DownloadPackageAsync\(string, Stream, string, CancellationToken\) Method
@@ -7293,7 +7628,7 @@ Downloads a package into a stream and goes on where the stream ends \(16 §8\.4\
 The caller checks the hash. What arrived before an error stays in the stream. An error of the stream itself is thrown.
 
 ```csharp
-public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.UI.Classes.NodePackageDownload>> DownloadPackageAsync(string sha256, System.IO.Stream stream, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.UI.Classes.NodeTransfer>> DownloadPackageAsync(string sha256, System.IO.Stream stream, string? sessionToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
@@ -7322,7 +7657,7 @@ The session token of the machine\.
 The token that cancels the download\.
 
 #### Returns
-[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[NodePackageDownload](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePackageDownload 'DiGi\.Node\.UI\.Classes\.NodePackageDownload')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[NodeTransfer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTransfer 'DiGi\.Node\.UI\.Classes\.NodeTransfer')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The answer of the server; a success only when everything it announced has arrived\.
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient.EventsAsync(System.Nullable_long_,int,string,System.Threading.CancellationToken)'></a>
@@ -7694,6 +8029,45 @@ The token that cancels the request\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeSessionChallengeResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodesessionchallengeresult 'DiGi\.Node\.Classes\.NodeSessionChallengeResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The answer\.
 
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartArtifactUploadAsync(System.Guid,DiGi.Node.Classes.NodeArtifactUploadRequest,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.StartArtifactUploadAsync\(Guid, NodeArtifactUploadRequest, string, CancellationToken\) Method
+
+Starts the upload of an output of a job \(`node/jobs/{id}/artifacts/uploads`\)\. Asked again, it starts another upload\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.Classes.NodeArtifactUploadResult>> StartArtifactUploadAsync(System.Guid jobId, DiGi.Node.Classes.NodeArtifactUploadRequest? nodeArtifactUploadRequest, string? deliveryToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartArtifactUploadAsync(System.Guid,DiGi.Node.Classes.NodeArtifactUploadRequest,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartArtifactUploadAsync(System.Guid,DiGi.Node.Classes.NodeArtifactUploadRequest,string,System.Threading.CancellationToken).nodeArtifactUploadRequest'></a>
+
+`nodeArtifactUploadRequest` [DiGi\.Node\.Classes\.NodeArtifactUploadRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeartifactuploadrequest 'DiGi\.Node\.Classes\.NodeArtifactUploadRequest')
+
+What the output is and which one of the package\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartArtifactUploadAsync(System.Guid,DiGi.Node.Classes.NodeArtifactUploadRequest,string,System.Threading.CancellationToken).deliveryToken'></a>
+
+`deliveryToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The delivery token of the job, or its job token\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartArtifactUploadAsync(System.Guid,DiGi.Node.Classes.NodeArtifactUploadRequest,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodeArtifactUploadResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeartifactuploadresult 'DiGi\.Node\.Classes\.NodeArtifactUploadResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer with the id of the upload\.
+
 <a name='DiGi.Node.UI.Classes.NodeWebAPIClient.StartJobAsync(System.Guid,DiGi.Node.Classes.NodeJobRequest,string,System.Threading.CancellationToken)'></a>
 
 ## NodeWebAPIClient\.StartJobAsync\(Guid, NodeJobRequest, string, CancellationToken\) Method
@@ -7759,6 +8133,59 @@ The token that cancels the request\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[DiGi\.Node\.Classes\.NodePairingResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodepairingresult 'DiGi\.Node\.Classes\.NodePairingResult')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The answer\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.UploadArtifactPartAsync(System.Guid,System.Guid,int,System.IO.Stream,string,System.Threading.CancellationToken)'></a>
+
+## NodeWebAPIClient\.UploadArtifactPartAsync\(Guid, Guid, int, Stream, string, CancellationToken\) Method
+
+Uploads one part of an output \(`node/jobs/{id}/artifacts/uploads/{uploadId}/parts/{number}`\)\. A part sent again replaces the first\. There is no limit for the whole time, only for the time without a byte\.
+
+An error of the stream itself is thrown.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<DiGi.Node.UI.Classes.NodeTransfer>> UploadArtifactPartAsync(System.Guid jobId, System.Guid uploadId, int number, System.IO.Stream stream, string? deliveryToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.UploadArtifactPartAsync(System.Guid,System.Guid,int,System.IO.Stream,string,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.UploadArtifactPartAsync(System.Guid,System.Guid,int,System.IO.Stream,string,System.Threading.CancellationToken).uploadId'></a>
+
+`uploadId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The upload\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.UploadArtifactPartAsync(System.Guid,System.Guid,int,System.IO.Stream,string,System.Threading.CancellationToken).number'></a>
+
+`number` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of the part, from 1\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.UploadArtifactPartAsync(System.Guid,System.Guid,int,System.IO.Stream,string,System.Threading.CancellationToken).stream'></a>
+
+`stream` [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream')
+
+The seekable stream with one complete gzip stream; all of it is sent, and it stays open\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.UploadArtifactPartAsync(System.Guid,System.Guid,int,System.IO.Stream,string,System.Threading.CancellationToken).deliveryToken'></a>
+
+`deliveryToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The delivery token of the job, or its job token\.
+
+<a name='DiGi.Node.UI.Classes.NodeWebAPIClient.UploadArtifactPartAsync(System.Guid,System.Guid,int,System.IO.Stream,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the upload\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[NodeTransfer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeTransfer 'DiGi\.Node\.UI\.Classes\.NodeTransfer')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer of the server; a success when the part is kept\.
 
 <a name='DiGi.Node.UI.Classes.NodeWebAPIResult_T_'></a>
 

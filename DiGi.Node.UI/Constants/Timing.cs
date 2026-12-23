@@ -218,9 +218,14 @@ namespace DiGi.Node.UI.Constants
         public static readonly TimeSpan BenchmarkTurnRetry = TimeSpan.FromMinutes(1);
 
         /// <summary>
-        /// How long a download may go without a byte before it counts as broken (16 §8.2). There is no limit for the whole download.
+        /// How long a download or an upload may go without a byte before it counts as broken (16 §8.2). There is no limit for the whole transfer.
         /// </summary>
         public static readonly TimeSpan DownloadStall = TimeSpan.FromSeconds(60);
+
+        /// <summary>
+        /// The longest time the end of an upload may take: the server checks the whole content before it answers. Longer than the 100 seconds after which the proxy before the server gives up.
+        /// </summary>
+        public static readonly TimeSpan ArtifactCommit = TimeSpan.FromMinutes(2);
 
         /// <summary>
         /// The longest first pause before a broken download goes on.

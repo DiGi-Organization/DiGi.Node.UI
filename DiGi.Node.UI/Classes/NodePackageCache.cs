@@ -31,19 +31,14 @@ namespace DiGi.Node.UI.Classes
         // A file used this recently can belong to a running job, which takes 12 hours at most.
         private static readonly TimeSpan inUse = TimeSpan.FromDays(1);
 
-        private const int Downloads = 2;
-
-        // How often the server may answer with an error, or send a wrong package, before the job fails. Without an answer the download waits: the lease decides then.
-        private const int Refusals = 10;
-
+        // How often the server may send a wrong package before the job fails.
         private const int WrongPackages = 3;
 
         private readonly string dataDirectory;
-        private readonly Func<TimeSpan, CancellationToken, Task> delayAsync;
         private readonly Func<NodeSettingOptions?> func_NodeSettingOptions;
+        private readonly NodeDownloader nodeDownloader;
         private readonly NodeJobChannel nodeJobChannel;
         private readonly List<PackageKey> packageKeys;
-        private readonly SemaphoreSlim semaphoreSlim_Downloads = new(Downloads);
         private readonly ConcurrentDictionary<string, SemaphoreSlim> semaphoreSlims = new(StringComparer.Ordinal);
         private readonly Lock @lock = new();
         private readonly TimeProvider timeProvider;
@@ -64,7 +59,7 @@ namespace DiGi.Node.UI.Classes
             this.packageKeys = [.. packageKeys];
             this.func_NodeSettingOptions = func_NodeSettingOptions;
             this.timeProvider = timeProvider ?? TimeProvider.System;
-            this.delayAsync = delayAsync ?? Task.Delay;
+            nodeDownloader = new NodeDownloader(delayAsync);
         }
 
         private string FilesDirectory => Path.Combine(dataDirectory, DirectoryName.Files);
@@ -74,7 +69,7 @@ namespace DiGi.Node.UI.Classes
         /// <inheritdoc/>
         public void Dispose()
         {
-            semaphoreSlim_Downloads.Dispose();
+            nodeDownloader.Dispose();
         }
 
         /// <summary>
@@ -322,58 +317,14 @@ namespace DiGi.Node.UI.Classes
                 : Failed("PackageCache", "The package could not be stored.").NodeWorkerOutcome;
         }
 
-        // Sends until the server gives what was asked for. func_Length tells how much arrived so far: a try that got further starts the count again.
         private async Task<(T? Value, NodeWorkerOutcome? NodeWorkerOutcome)> SendAsync<T>(Func<NodeWebAPIClient, string, CancellationToken, Task<NodeWebAPIResult<T>>> func, Func<long>? func_Length, CancellationToken cancellationToken)
             where T : class
         {
-            int failures = 0;
-            int refusals = 0;
-            while (true)
-            {
-                long length = func_Length?.Invoke() ?? 0;
+            NodeWebAPIResult<T> nodeWebAPIResult = await nodeDownloader.SendAsync(x => nodeJobChannel.SendAsync(func, x), func_Length, cancellationToken).ConfigureAwait(false);
 
-                NodeWebAPIResult<T> nodeWebAPIResult;
-                await semaphoreSlim_Downloads.WaitAsync(cancellationToken).ConfigureAwait(false);
-                try
-                {
-                    nodeWebAPIResult = await nodeJobChannel.SendAsync(func, cancellationToken).ConfigureAwait(false);
-                }
-                finally
-                {
-                    semaphoreSlim_Downloads.Release();
-                }
-
-                if (nodeWebAPIResult.IsSuccess)
-                {
-                    return (nodeWebAPIResult.Value, null);
-                }
-
-                if (func_Length?.Invoke() > length)
-                {
-                    failures = 0;
-                    refusals = 0;
-                }
-
-                failures++;
-                if (!nodeWebAPIResult.IsNetworkFailure)
-                {
-                    refusals++;
-                }
-
-                if (nodeWebAPIResult.StatusCode is 403 or 404 or 413 or 426 || refusals >= Refusals)
-                {
-                    return (null, Failed("PackageDownload", string.Format(CultureInfo.InvariantCulture, "The package could not be downloaded (status {0}).", nodeWebAPIResult.StatusCode)).NodeWorkerOutcome);
-                }
-
-                // Full jitter, so that machines that lost the server together do not come back together (16 §8.2).
-                TimeSpan delay = Random.Shared.NextDouble() * Query.RetryDelay(failures, Timing.FirstDownloadRetry, Timing.LongestDownloadRetry);
-                if (nodeWebAPIResult.RetryAfter is TimeSpan retryAfter && retryAfter > delay)
-                {
-                    delay = retryAfter < Timing.LongestRetryAfter ? retryAfter : Timing.LongestRetryAfter;
-                }
-
-                await delayAsync(delay, cancellationToken).ConfigureAwait(false);
-            }
+            return nodeWebAPIResult.IsSuccess
+                ? (nodeWebAPIResult.Value, null)
+                : (null, Failed("PackageDownload", string.Format(CultureInfo.InvariantCulture, "The package could not be downloaded (status {0}).", nodeWebAPIResult.StatusCode)).NodeWorkerOutcome);
         }
 
         private long FreeBytes()

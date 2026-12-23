@@ -81,6 +81,31 @@ namespace DiGi.Node.UI.Constants
         public const string JobResume = "node/jobs/{0}/resume";
 
         /// <summary>
+        /// Asks for a token to upload the outputs of a job with; <c>{0}</c> is the id of the job.
+        /// </summary>
+        public const string JobDeliver = "node/jobs/{0}/deliver";
+
+        /// <summary>
+        /// Downloads an input of a job; <c>{0}</c> is the id of the job, <c>{1}</c> the id of the artifact.
+        /// </summary>
+        public const string JobArtifact = "node/jobs/{0}/artifacts/{1}";
+
+        /// <summary>
+        /// Starts the upload of an output; <c>{0}</c> is the id of the job.
+        /// </summary>
+        public const string JobArtifactUploads = "node/jobs/{0}/artifacts/uploads";
+
+        /// <summary>
+        /// Takes one part of an upload with PUT; <c>{0}</c> is the id of the job, <c>{1}</c> of the upload, <c>{2}</c> the number of the part.
+        /// </summary>
+        public const string JobArtifactPart = "node/jobs/{0}/artifacts/uploads/{1}/parts/{2}";
+
+        /// <summary>
+        /// Ends an upload; <c>{0}</c> is the id of the job, <c>{1}</c> of the upload.
+        /// </summary>
+        public const string JobArtifactCommit = "node/jobs/{0}/artifacts/uploads/{1}/commit";
+
+        /// <summary>
         /// Lists the events about this machine after a serial, oldest first; asked with GET (04 §3).
         /// </summary>
         public const string Events = "node/events";

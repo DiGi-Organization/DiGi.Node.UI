@@ -666,6 +666,58 @@ public const string JobAbandon = "node/jobs/{0}/abandon";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.RouteName.JobArtifact'></a>
+
+## RouteName\.JobArtifact Field
+
+Downloads an input of a job; `{0}` is the id of the job, `{1}` the id of the artifact\.
+
+```csharp
+public const string JobArtifact = "node/jobs/{0}/artifacts/{1}";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.JobArtifactCommit'></a>
+
+## RouteName\.JobArtifactCommit Field
+
+Ends an upload; `{0}` is the id of the job, `{1}` of the upload\.
+
+```csharp
+public const string JobArtifactCommit = "node/jobs/{0}/artifacts/uploads/{1}/commit";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.JobArtifactPart'></a>
+
+## RouteName\.JobArtifactPart Field
+
+Takes one part of an upload with PUT; `{0}` is the id of the job, `{1}` of the upload, `{2}` the number of the part\.
+
+```csharp
+public const string JobArtifactPart = "node/jobs/{0}/artifacts/uploads/{1}/parts/{2}";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.JobArtifactUploads'></a>
+
+## RouteName\.JobArtifactUploads Field
+
+Starts the upload of an output; `{0}` is the id of the job\.
+
+```csharp
+public const string JobArtifactUploads = "node/jobs/{0}/artifacts/uploads";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.RouteName.JobCanceled'></a>
 
 ## RouteName\.JobCanceled Field
@@ -700,6 +752,19 @@ Delivers the result of a job; `{0}` is the id of the job\.
 
 ```csharp
 public const string JobComplete = "node/jobs/{0}/complete";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.RouteName.JobDeliver'></a>
+
+## RouteName\.JobDeliver Field
+
+Asks for a token to upload the outputs of a job with; `{0}` is the id of the job\.
+
+```csharp
+public const string JobDeliver = "node/jobs/{0}/deliver";
 ```
 
 #### Field Value
@@ -926,6 +991,19 @@ public static readonly TimeSpan AnimationFrame;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.ArtifactCommit'></a>
+
+## Timing\.ArtifactCommit Field
+
+The longest time the end of an upload may take: the server checks the whole content before it answers\. Longer than the 100 seconds after which the proxy before the server gives up\.
+
+```csharp
+public static readonly TimeSpan ArtifactCommit;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.BenchmarkAge'></a>
 
 ## Timing\.BenchmarkAge Field
@@ -1008,7 +1086,7 @@ public static readonly TimeSpan Checkpoint;
 
 ## Timing\.DownloadStall Field
 
-How long a download may go without a byte before it counts as broken \(16 §8\.2\)\. There is no limit for the whole download\.
+How long a download or an upload may go without a byte before it counts as broken \(16 §8\.2\)\. There is no limit for the whole transfer\.
 
 ```csharp
 public static readonly TimeSpan DownloadStall;
