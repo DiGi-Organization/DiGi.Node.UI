@@ -211,7 +211,7 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Makes room on the disk, at the cost of cached files.
+        /// Makes room on the disk, at the cost of cached files and then of the refused outputs, which are kept only for a look into them.
         /// </summary>
         /// <param name="bytes_Needed">The space that is about to be needed.</param>
         /// <returns>True when that much can be written within the settings of the user.</returns>
@@ -224,6 +224,18 @@ namespace DiGi.Node.UI.Classes
             }
 
             Sweep(bytes_Needed);
+
+            DirectoryInfo directoryInfo = new(Path.Combine(dataDirectory, DirectoryName.Outbox, DirectoryName.Rejected));
+            foreach (DirectoryInfo directoryInfo_Job in (directoryInfo.Exists ? directoryInfo.GetDirectories() : []).OrderBy(x => x.LastWriteTimeUtc))
+            {
+                if (SpareBytes(nodeSettingOptions, bytes_Needed) >= 0)
+                {
+                    return true;
+                }
+
+                Modify.TryDeleteDirectory(directoryInfo_Job.FullName);
+            }
+
             return SpareBytes(nodeSettingOptions, bytes_Needed) >= 0;
         }
 

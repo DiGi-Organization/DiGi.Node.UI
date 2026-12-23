@@ -471,6 +471,19 @@ public const string State = "state.json";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.FileName.Upload'></a>
+
+## FileName\.Upload Field
+
+How far the uploads of a waiting job have come, in its folder in the outbox\.
+
+```csharp
+public const string Upload = "upload.json";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.FileName.Worker'></a>
 
 ## FileName\.Worker Field
@@ -1519,6 +1532,45 @@ How often the time an offline job has left is shown anew\.
 
 ```csharp
 public static readonly TimeSpan OfflineRefresh;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.OutputAge'></a>
+
+## Timing\.OutputAge Field
+
+The age from which the server is asked whether it still has the outputs of a job\. It deletes those of an ended job after a day\.
+
+```csharp
+public static readonly TimeSpan OutputAge;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.OutputRecheck'></a>
+
+## Timing\.OutputRecheck Field
+
+How long outputs count as delivered while the end of their job is not accepted; then they are looked at again\.
+
+```csharp
+public static readonly TimeSpan OutputRecheck;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Node.UI.Constants.Timing.OutputStall'></a>
+
+## Timing\.OutputStall Field
+
+How long uploads that do not come further still keep the computer awake\.
+
+```csharp
+public static readonly TimeSpan OutputStall;
 ```
 
 #### Field Value

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -112,6 +113,38 @@ namespace DiGi.Node.UI.Classes
             }
 
             result.Sort((x, y) => x.CreatedAt.CompareTo(y.CreatedAt));
+
+            return result;
+        }
+
+        /// <summary>
+        /// Gets the size of the outputs that wait for their upload. Refused ones and those without an entry are not counted: they only wait to be deleted.
+        /// </summary>
+        /// <returns>The bytes on the disk.</returns>
+        public long OutputBytes()
+        {
+            long result = 0;
+            try
+            {
+                DirectoryInfo directoryInfo = new(Path.Combine(dataDirectory, DirectoryName.Outbox));
+                if (!directoryInfo.Exists)
+                {
+                    return result;
+                }
+
+                foreach (DirectoryInfo directoryInfo_Job in directoryInfo.EnumerateDirectories())
+                {
+                    if (Guid.TryParseExact(directoryInfo_Job.Name, "D", out Guid jobId) && Contains(jobId))
+                    {
+                        result += directoryInfo_Job.EnumerateFiles().Sum(x => x.Length);
+                    }
+                }
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // A folder that is deleted meanwhile; the next look counts again.
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Debug, "{Type}: the waiting outputs could not be counted ({Error})", nameof(NodeOutboxStore), exception.GetType().Name);
+            }
 
             return result;
         }

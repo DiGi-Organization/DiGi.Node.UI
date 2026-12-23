@@ -46,6 +46,11 @@ namespace DiGi.Node.UI.Constants
         public const string Journal = "journal.json";
 
         /// <summary>
+        /// How far the uploads of a waiting job have come, in its folder in the outbox.
+        /// </summary>
+        public const string Upload = "upload.json";
+
+        /// <summary>
         /// The events about this machine of the last 30 days, the list the window shows; it holds no secret.
         /// </summary>
         public const string Events = "events.json";

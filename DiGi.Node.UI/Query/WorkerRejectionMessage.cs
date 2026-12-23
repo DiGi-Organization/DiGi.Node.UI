@@ -24,13 +24,7 @@ namespace DiGi.Node.UI
                 return "This version has no tools for steps yet";
             }
 
-            // TODO [NodeStepWorker]: remove once the worker runs steps (DiGi-Organization/DiGi.Node#11).
-            if (packageManifest.Kind == PackageKind.Step)
-            {
-                return "This version does not run steps yet";
-            }
-
-            if (packageManifest.Kind != PackageKind.Task)
+            if (packageManifest.Kind is not (PackageKind.Task or PackageKind.Step))
             {
                 return "The package has nothing to run";
             }

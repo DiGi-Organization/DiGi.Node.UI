@@ -63,6 +63,9 @@ namespace DiGi.Node.UI.Classes
 
         private bool isJobAvailable;
 
+        // The results that wait fill the disk space of the settings.
+        private bool isOutboxFull;
+
         // Cancelled at the machine while no worker ran: a claim or resume still on its way must not start one.
         private readonly HashSet<Guid> canceled = [];
         private bool isRecovered;
@@ -145,7 +148,8 @@ namespace DiGi.Node.UI.Classes
             nodeJobChannel = new NodeJobChannel(nodeSession, nodeWebAPIClient);
             nodeJobStore = new NodeJobStore(dataDirectory);
             nodeOutboxStore = new NodeOutboxStore(dataDirectory, this.timeProvider);
-            nodeOutboxSender = new NodeOutboxSender(nodeOutboxStore, nodeJobChannel, this.timeProvider);
+            nodeOutboxSender = new NodeOutboxSender(nodeOutboxStore, nodeJobChannel, this.timeProvider, this.delayAsync);
+            nodeOutboxSender.Changed += (s, e) => Signal();
         }
 
         /// <summary>
@@ -171,7 +175,7 @@ namespace DiGi.Node.UI.Classes
         /// <summary>
         /// Gets a value indicating whether idle sleep must be held off: a job runs on mains power and the setting asks for it (16 §6.3).
         /// </summary>
-        public bool IsKeepAwakeWanted => IsRunning && func_NodeSettingOptions().KeepAwakeWhileRunning && nodeMachine.IsOnBattery() != true;
+        public bool IsKeepAwakeWanted => (IsRunning || nodeOutboxSender.IsAdvancing) && func_NodeSettingOptions().KeepAwakeWhileRunning && nodeMachine.IsOnBattery() != true;
 
         /// <summary>
         /// Gets a value indicating whether a job runs now.
@@ -254,9 +258,14 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Gets a value indicating whether the end of a job still waits to be delivered.
+        /// Gets a value indicating whether outputs of finished jobs are on their way to the server.
         /// </summary>
-        public bool IsResultWaiting => nodeOutboxStore.Entries().Count > 0;
+        public bool IsSending => nodeOutboxSender.IsSending;
+
+        /// <summary>
+        /// Gets a value indicating whether the end of a job still waits to be delivered. One with outputs does not count: its upload goes on after a restart.
+        /// </summary>
+        public bool IsResultWaiting => nodeOutboxStore.Entries().Exists(x => !(x.Outputs?.Count > 0));
 
         /// <summary>
         /// Gets a value indicating whether another Windows profile runs jobs, so this one claims nothing (15 §10).
@@ -360,7 +369,7 @@ namespace DiGi.Node.UI.Classes
                     return (NodeState.Busy, NodeBusyReason.OtherWindowsUser);
                 }
 
-                return IsFull(nodeSettingOptions) ? (NodeState.Busy, NodeBusyReason.BudgetFull) : (nodeState, nodeBusyReason);
+                return isOutboxFull || IsFull(nodeSettingOptions) ? (NodeState.Busy, NodeBusyReason.BudgetFull) : (nodeState, nodeBusyReason);
             }
         }
 
@@ -674,6 +683,14 @@ namespace DiGi.Node.UI.Classes
                 CheckSandbox(cancellationToken);
 
                 NodeSettingOptions nodeSettingOptions = func_NodeSettingOptions();
+
+                // Nothing makes room for a new job but the delivery of what waits (06 §3.2).
+                bool isOutboxFull_New = nodeOutboxStore.OutputBytes() >= nodeSettingOptions.MaxDataDiskGiB * 1024L * 1024L * 1024L;
+                lock (@lock)
+                {
+                    isOutboxFull = isOutboxFull_New;
+                }
+
                 bool? onBattery = nodeMachine.IsOnBattery();
                 TimeSpan? idleTime = nodeMachine.IdleTime();
                 int? availableMemoryMiB = nodeMachine.AvailableMemoryMiB();
@@ -978,7 +995,7 @@ namespace DiGi.Node.UI.Classes
 
             lock (@lock)
             {
-                activity += "|" + isWaitingForTurn + "|" + isTurnOver + "|" + isSlowed + "|" + supervisors.Count + "|" + SandboxOk + "|" + nodeBenchmarkState?.BenchmarkSpecification?.MeasuredAt?.ToString("O", CultureInfo.InvariantCulture);
+                activity += "|" + isWaitingForTurn + "|" + isTurnOver + "|" + isSlowed + "|" + isOutboxFull + "|" + nodeOutboxSender.IsSending + "|" + nodeOutboxSender.IsAdvancing + "|" + supervisors.Count + "|" + SandboxOk + "|" + nodeBenchmarkState?.BenchmarkSpecification?.MeasuredAt?.ToString("O", CultureInfo.InvariantCulture);
                 if (activity == activity_Raised)
                 {
                     return;
@@ -1128,10 +1145,10 @@ namespace DiGi.Node.UI.Classes
                 }
 
                 (NodeState nodeState, _) = Query.NodeActivity(nodeSettingOptions, onBattery, idleTime, availableMemoryMiB, nodeBudget);
-                wantsClaim = isJobAvailable && !isDraining && sandboxOk && nodeState == NodeState.Idle && !IsFull(nodeSettingOptions);
+                wantsClaim = isJobAvailable && !isDraining && !isOutboxFull && sandboxOk && nodeState == NodeState.Idle && !IsFull(nodeSettingOptions);
                 canMeasure = !isDraining && sandboxOk && nodeState == NodeState.Idle;
                 needsTurn = supervisors.Count > 0 || nodeJournalEntries_Resumable.Count > 0 || wantsClaim;
-                nodeJobChannel.IsJobHeld = supervisors.Count > 0 || nodeJournalEntries_Resumable.Count > 0;
+                nodeJobChannel.IsJobHeld = supervisors.Count > 0 || nodeJournalEntries_Resumable.Count > 0 || nodeOutboxSender.IsSending;
             }
 
             // A job goes first: the benchmark ends, and its processors are free before the job is claimed.

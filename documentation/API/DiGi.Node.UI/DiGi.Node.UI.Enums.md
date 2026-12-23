@@ -73,6 +73,47 @@ The job was canceled\.
 
 The job was handed back at the machine \(`abandon` with `HandedBack`\)\.
 
+<a name='DiGi.Node.UI.Enums.NodeOutputDeliveryState'></a>
+
+## NodeOutputDeliveryState Enum
+
+How the upload of the outputs of a job stands\.
+
+```csharp
+public enum NodeOutputDeliveryState
+```
+### Fields
+
+<a name='DiGi.Node.UI.Enums.NodeOutputDeliveryState.Undefined'></a>
+
+`Undefined` 0
+
+Not known\.
+
+<a name='DiGi.Node.UI.Enums.NodeOutputDeliveryState.Sending'></a>
+
+`Sending` 1
+
+The outputs are on their way\.
+
+<a name='DiGi.Node.UI.Enums.NodeOutputDeliveryState.Delivered'></a>
+
+`Delivered` 2
+
+The server has every output: the end of the job can be posted\.
+
+<a name='DiGi.Node.UI.Enums.NodeOutputDeliveryState.Refused'></a>
+
+`Refused` 3
+
+The server takes nothing for this claim anymore\.
+
+<a name='DiGi.Node.UI.Enums.NodeOutputDeliveryState.Failed'></a>
+
+`Failed` 4
+
+The server cannot take the outputs, so the job fails\.
+
 <a name='DiGi.Node.UI.Enums.NodePairingStatus'></a>
 
 ## NodePairingStatus Enum

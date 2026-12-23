@@ -1216,38 +1216,44 @@ public static class Query
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Query
 ### Methods
 
-<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool)'></a>
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool,bool)'></a>
 
-## Query\.ActivityText\(NodeSettingOptions, NodeBusyReason, bool\) Method
+## Query\.ActivityText\(NodeSettingOptions, NodeBusyReason, bool, bool\) Method
 
 Gets the sentence that says in plain words why this machine takes no jobs for the moment\. A pause comes first\.
 
 ```csharp
-public static string? ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions? nodeSettingOptions, DiGi.Node.Enums.NodeBusyReason nodeBusyReason, bool isRunning=false);
+public static string? ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions? nodeSettingOptions, DiGi.Node.Enums.NodeBusyReason nodeBusyReason, bool isRunning=false, bool isSending=false);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool).nodeSettingOptions'></a>
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool,bool).nodeSettingOptions'></a>
 
 `nodeSettingOptions` [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')
 
 The settings in use\.
 
-<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool).nodeBusyReason'></a>
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool,bool).nodeBusyReason'></a>
 
 `nodeBusyReason` [DiGi\.Node\.Enums\.NodeBusyReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodebusyreason 'DiGi\.Node\.Enums\.NodeBusyReason')
 
 The reason the machine is busy, or Undefined when it is not\.
 
-<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool).isRunning'></a>
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool,bool).isRunning'></a>
 
 `isRunning` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether a job runs now, which changes what some reasons mean\.
 
+<a name='DiGi.Node.UI.Query.ActivityText(DiGi.Node.UI.Classes.NodeSettingOptions,DiGi.Node.Enums.NodeBusyReason,bool,bool).isSending'></a>
+
+`isSending` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether outputs of finished jobs are on their way to the server\.
+
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
-The sentence, or null when the machine is neither paused nor busy\.
+The sentence, or null when the machine is neither paused nor busy and sends nothing\.
 
 <a name='DiGi.Node.UI.Query.ArtifactExtension(string)'></a>
 

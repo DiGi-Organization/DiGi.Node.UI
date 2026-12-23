@@ -25,6 +25,11 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Gets the client itself, for the requests that carry a token of a job.
+        /// </summary>
+        public NodeWebAPIClient NodeWebAPIClient => nodeWebAPIClient;
+
+        /// <summary>
         /// Sets whether this machine holds a job, so that its session retries quickly (<see cref="NodeSession.IsJobHeld"/>).
         /// </summary>
         public bool IsJobHeld

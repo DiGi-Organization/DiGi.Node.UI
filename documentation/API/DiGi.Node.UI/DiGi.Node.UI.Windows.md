@@ -460,28 +460,34 @@ The lowest Windows build the server gives jobs to, or null before it said one\.
 
 The reason the machine claims nothing, or Undefined\.
 
-<a name='DiGi.Node.UI.Windows.MainWindow.SetJobs(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_,bool)'></a>
+<a name='DiGi.Node.UI.Windows.MainWindow.SetJobs(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_,bool,bool)'></a>
 
-## MainWindow\.SetJobs\(IReadOnlyList\<NodeJobInfo\>, bool\) Method
+## MainWindow\.SetJobs\(IReadOnlyList\<NodeJobInfo\>, bool, bool\) Method
 
 Shows the held jobs\. A job already shown is updated in place\.
 
 ```csharp
-public void SetJobs(System.Collections.Generic.IReadOnlyList<DiGi.Node.UI.Classes.NodeJobInfo>? nodeJobInfos, bool isRunning);
+public void SetJobs(System.Collections.Generic.IReadOnlyList<DiGi.Node.UI.Classes.NodeJobInfo>? nodeJobInfos, bool isRunning, bool isSending=false);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Windows.MainWindow.SetJobs(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_,bool).nodeJobInfos'></a>
+<a name='DiGi.Node.UI.Windows.MainWindow.SetJobs(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_,bool,bool).nodeJobInfos'></a>
 
 `nodeJobInfos` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[NodeJobInfo](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobInfo 'DiGi\.Node\.UI\.Classes\.NodeJobInfo')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
 
 The jobs, or null for none\.
 
-<a name='DiGi.Node.UI.Windows.MainWindow.SetJobs(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_,bool).isRunning'></a>
+<a name='DiGi.Node.UI.Windows.MainWindow.SetJobs(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_,bool,bool).isRunning'></a>
 
 `isRunning` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether a job runs now, which shows the machine as busy\.
+
+<a name='DiGi.Node.UI.Windows.MainWindow.SetJobs(System.Collections.Generic.IReadOnlyList_DiGi.Node.UI.Classes.NodeJobInfo_,bool,bool).isSending'></a>
+
+`isSending` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether outputs of finished jobs are on their way to the server\.
 
 <a name='DiGi.Node.UI.Windows.MainWindow.SetMeasuring(bool,bool)'></a>
 

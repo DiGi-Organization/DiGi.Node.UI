@@ -176,10 +176,11 @@ namespace DiGi.Node.UI.Classes
             path_Identity = Path.Combine(dataDirectory, FileName.Identity);
             path_State = Path.Combine(dataDirectory, FileName.State);
 
-            // A redirect is not an answer of the node web API, and a token must not follow one.
+            // A redirect is not an answer of the node web API, and a token must not follow one. The client sets a limit for each request, and a part of an output may take longer than any fixed one.
             httpClient = new HttpClient(new HttpClientHandler() { AllowAutoRedirect = false, UseCookies = false })
             {
-                BaseAddress = new Uri(DiGi.Node.Constants.Default.NodeWebAPIUri)
+                BaseAddress = new Uri(DiGi.Node.Constants.Default.NodeWebAPIUri),
+                Timeout = System.Threading.Timeout.InfiniteTimeSpan
             };
 
             CngNodeKeyStore cngNodeKeyStore = new();
@@ -825,7 +826,7 @@ namespace DiGi.Node.UI.Classes
 
             mainWindow.SetWorkerHost(nodeWorkerHost is not null, nodeWorkerHost?.SandboxOk);
             mainWindow.SetMeasuring(nodeJobManager_Temp?.IsMeasuring == true, nodeJobManager_Temp?.IsBenchmarkRequested == true);
-            mainWindow.SetJobs(nodeJobInfos, isRunning);
+            mainWindow.SetJobs(nodeJobInfos, isRunning, nodeJobManager_Temp?.IsSending == true);
 
             if (dispatcherTimer_Offline is not null)
             {

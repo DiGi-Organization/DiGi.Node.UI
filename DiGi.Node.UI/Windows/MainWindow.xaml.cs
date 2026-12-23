@@ -43,6 +43,8 @@ namespace DiGi.Node.UI.Windows
         private bool isMeasuring;
         private bool isMeasurementRequested;
         private bool isRunning;
+
+        private bool isSending;
         private bool isUpdateRequired;
         private bool keyUnavailable;
         private int? minimumWindowsBuild;
@@ -319,9 +321,11 @@ namespace DiGi.Node.UI.Windows
         /// </summary>
         /// <param name="nodeJobInfos">The jobs, or null for none.</param>
         /// <param name="isRunning">Whether a job runs now, which shows the machine as busy.</param>
-        public void SetJobs(IReadOnlyList<NodeJobInfo>? nodeJobInfos, bool isRunning)
+        /// <param name="isSending">Whether outputs of finished jobs are on their way to the server.</param>
+        public void SetJobs(IReadOnlyList<NodeJobInfo>? nodeJobInfos, bool isRunning, bool isSending = false)
         {
             this.isRunning = isRunning;
+            this.isSending = isSending;
             isJobOfflineShown = nodeJobInfos?.Any(x => x.IsOffline) == true;
 
             Dictionary<Guid, JobControl> jobControls = [];
@@ -897,7 +901,7 @@ namespace DiGi.Node.UI.Windows
 
             bool paired = nodeSessionState_Shown is not (NodeSessionState.NotPaired or NodeSessionState.Refused);
 
-            ShowChanged(TextBlock_Activity, paired || nodeSettingOptions.Paused ? Query.ActivityText(nodeSettingOptions, nodeBusyReason, isRunning) : null);
+            ShowChanged(TextBlock_Activity, paired || nodeSettingOptions.Paused ? Query.ActivityText(nodeSettingOptions, nodeBusyReason, isRunning, isSending) : null);
             // A failed check has its own red banner.
             Border_Sandbox.Visibility = IsSandboxFailed ? Visibility.Visible : Visibility.Collapsed;
             ShowChanged(TextBlock_Jobs, paired && !isPairing && !IsSandboxFailed ? Query.WorkerHostText(hasWorkerHost, sandboxOk) : null);

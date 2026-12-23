@@ -148,6 +148,21 @@ namespace DiGi.Node.UI.Constants
         public static readonly TimeSpan Collect = TimeSpan.FromMinutes(10);
 
         /// <summary>
+        /// The age from which the server is asked whether it still has the outputs of a job. It deletes those of an ended job after a day.
+        /// </summary>
+        public static readonly TimeSpan OutputAge = TimeSpan.FromHours(12);
+
+        /// <summary>
+        /// How long uploads that do not come further still keep the computer awake.
+        /// </summary>
+        public static readonly TimeSpan OutputStall = TimeSpan.FromMinutes(10);
+
+        /// <summary>
+        /// How long outputs count as delivered while the end of their job is not accepted; then they are looked at again.
+        /// </summary>
+        public static readonly TimeSpan OutputRecheck = TimeSpan.FromHours(1);
+
+        /// <summary>
         /// How long less than half of the free memory the settings ask for must last before the newest job is interrupted (06 §3.2).
         /// </summary>
         public static readonly TimeSpan LowMemoryInterrupt = TimeSpan.FromSeconds(60);

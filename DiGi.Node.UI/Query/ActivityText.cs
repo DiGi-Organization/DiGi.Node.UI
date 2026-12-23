@@ -12,8 +12,9 @@ namespace DiGi.Node.UI
         /// <param name="nodeSettingOptions">The settings in use.</param>
         /// <param name="nodeBusyReason">The reason the machine is busy, or Undefined when it is not.</param>
         /// <param name="isRunning">Whether a job runs now, which changes what some reasons mean.</param>
-        /// <returns>The sentence, or null when the machine is neither paused nor busy.</returns>
-        public static string? ActivityText(NodeSettingOptions? nodeSettingOptions, NodeBusyReason nodeBusyReason, bool isRunning = false)
+        /// <param name="isSending">Whether outputs of finished jobs are on their way to the server.</param>
+        /// <returns>The sentence, or null when the machine is neither paused nor busy and sends nothing.</returns>
+        public static string? ActivityText(NodeSettingOptions? nodeSettingOptions, NodeBusyReason nodeBusyReason, bool isRunning = false, bool isSending = false)
         {
             if (nodeSettingOptions is null)
             {
@@ -33,7 +34,7 @@ namespace DiGi.Node.UI
                 NodeBusyReason.BudgetFull => "The limits of this computer leave no room for a job.",
                 NodeBusyReason.OtherWindowsUser when isRunning => "Another Windows user on this computer is waiting, so DiGi Node takes no new job until the running one ends.",
                 NodeBusyReason.OtherWindowsUser => "Another Windows user on this computer is running a DiGi job. Yours starts when theirs finishes.",
-                _ => null
+                _ => isSending ? "Sending results to DiGi." : null
             };
         }
     }

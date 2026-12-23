@@ -413,7 +413,7 @@ The space that is about to be needed\.
 
 ## NodeArtifactCache\.TryMakeSpace\(long\) Method
 
-Makes room on the disk, at the cost of cached files\.
+Makes room on the disk, at the cost of cached files and then of the refused outputs, which are kept only for a look into them\.
 
 ```csharp
 public bool TryMakeSpace(long bytes_Needed=0L);
@@ -2322,6 +2322,19 @@ public bool IsJobHeld { set; }
 
 #### Property Value
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobChannel.NodeWebAPIClient'></a>
+
+## NodeJobChannel\.NodeWebAPIClient Property
+
+Gets the client itself, for the requests that carry a token of a job\.
+
+```csharp
+public DiGi.Node.UI.Classes.NodeWebAPIClient NodeWebAPIClient { get; }
+```
+
+#### Property Value
+[NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')
 ### Methods
 
 <a name='DiGi.Node.UI.Classes.NodeJobChannel.SendAsync_T_(System.Func_DiGi.Node.UI.Classes.NodeWebAPIClient,string,System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Threading.CancellationToken)'></a>
@@ -2845,7 +2858,7 @@ public bool IsMeasuring { get; }
 
 ## NodeJobManager\.IsResultWaiting Property
 
-Gets a value indicating whether the end of a job still waits to be delivered\.
+Gets a value indicating whether the end of a job still waits to be delivered\. One with outputs does not count: its upload goes on after a restart\.
 
 ```csharp
 public bool IsResultWaiting { get; }
@@ -2862,6 +2875,19 @@ Gets a value indicating whether a job runs now\.
 
 ```csharp
 public bool IsRunning { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeJobManager.IsSending'></a>
+
+## NodeJobManager\.IsSending Property
+
+Gets a value indicating whether outputs of finished jobs are on their way to the server\.
+
+```csharp
+public bool IsSending { get; }
 ```
 
 #### Property Value
@@ -4853,7 +4879,7 @@ public string? Sha256 { get; }
 
 ## NodeOutboxSender Class
 
-Posts the waiting final transitions \(16 §6\.1\): retried with backoff until 200, or until a definitive refusal \(400, 404, 409 or 413\), which moves it aside\. One delivery runs at a time\.
+Posts the waiting final transitions \(16 §6\.1\): retried with backoff until 200, or until a definitive refusal \(400, 404, 409 or 413\), which moves it aside\. The outputs of a step go first, beside the loop, so a long upload holds nothing up\. One delivery runs at a time\.
 
 ```csharp
 public class NodeOutboxSender : System.IDisposable
@@ -4864,34 +4890,67 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
 ### Constructors
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider)'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
 
-## NodeOutboxSender\(NodeOutboxStore, NodeJobChannel, TimeProvider\) Constructor
+## NodeOutboxSender\(NodeOutboxStore, NodeJobChannel, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
 
 Initializes a new instance of the [NodeOutboxSender](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxSender 'DiGi\.Node\.UI\.Classes\.NodeOutboxSender') class\.
 
 ```csharp
-public NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore nodeOutboxStore, DiGi.Node.UI.Classes.NodeJobChannel nodeJobChannel, System.TimeProvider? timeProvider=null);
+public NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore nodeOutboxStore, DiGi.Node.UI.Classes.NodeJobChannel nodeJobChannel, System.TimeProvider? timeProvider=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider).nodeOutboxStore'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeOutboxStore'></a>
 
 `nodeOutboxStore` [NodeOutboxStore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxStore 'DiGi\.Node\.UI\.Classes\.NodeOutboxStore')
 
 The waiting transitions\.
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider).nodeJobChannel'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeJobChannel'></a>
 
 `nodeJobChannel` [NodeJobChannel](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobChannel 'DiGi\.Node\.UI\.Classes\.NodeJobChannel')
 
 The requests to the server\.
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider).timeProvider'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).timeProvider'></a>
 
 `timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
 
 The clock, or null for the system clock\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.NodeOutboxSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+The wait between two tries of an upload, or null for one on the clock\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.IsAdvancing'></a>
+
+## NodeOutboxSender\.IsAdvancing Property
+
+Gets whether outputs are on their way and came further lately\.
+
+```csharp
+public bool IsAdvancing { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.IsSending'></a>
+
+## NodeOutboxSender\.IsSending Property
+
+Gets whether outputs are on their way\.
+
+```csharp
+public bool IsSending { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 ### Methods
 
 <a name='DiGi.Node.UI.Classes.NodeOutboxSender.DeliverAsync(bool,System.Threading.CancellationToken)'></a>
@@ -4925,13 +4984,27 @@ The transitions that left the outbox, accepted or refused\.
 
 ## NodeOutboxSender\.Dispose\(\) Method
 
-Releases the lock of the deliveries\.
+Ends the uploads and releases the lock of the deliveries\.
 
 ```csharp
 public void Dispose();
 ```
 
 Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+### Events
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxSender.Changed'></a>
+
+## NodeOutboxSender\.Changed Event
+
+Occurs when the uploads of a job have ended, so that its end can be posted\. It is raised on any thread\.
+
+```csharp
+public event EventHandler? Changed;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
 
 <a name='DiGi.Node.UI.Classes.NodeOutboxStore'></a>
 
@@ -5032,6 +5105,20 @@ public System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeOutboxEntry> Ent
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The entries\.
 
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.OutputBytes()'></a>
+
+## NodeOutboxStore\.OutputBytes\(\) Method
+
+Gets the size of the outputs that wait for their upload\. Refused ones and those without an entry are not counted: they only wait to be deleted\.
+
+```csharp
+public long OutputBytes();
+```
+
+#### Returns
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')  
+The bytes on the disk\.
+
 <a name='DiGi.Node.UI.Classes.NodeOutboxStore.OutputDirectory(System.Guid)'></a>
 
 ## NodeOutboxStore\.OutputDirectory\(Guid\) Method
@@ -5117,6 +5204,223 @@ The transition\.
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when it is on disk\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer'></a>
+
+## NodeOutboxTransfer Class
+
+How far the upload of one waiting output has come\.
+
+```csharp
+public class NodeOutboxTransfer : DiGi.Core.Classes.SerializableObject, DiGi.Node.Interfaces.INodeSerializableObject, DiGi.Node.Interfaces.INodeObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → NodeOutboxTransfer
+
+Implements [DiGi\.Node\.Interfaces\.INodeSerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeserializableobject 'DiGi\.Node\.Interfaces\.INodeSerializableObject'), [DiGi\.Node\.Interfaces\.INodeObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeobject 'DiGi\.Node\.Interfaces\.INodeObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer.NodeOutboxTransfer(DiGi.Node.UI.Classes.NodeOutboxTransfer)'></a>
+
+## NodeOutboxTransfer\(NodeOutboxTransfer\) Constructor
+
+Initializes a new instance of the [NodeOutboxTransfer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxTransfer 'DiGi\.Node\.UI\.Classes\.NodeOutboxTransfer') class as a copy of another instance\.
+
+```csharp
+public NodeOutboxTransfer(DiGi.Node.UI.Classes.NodeOutboxTransfer? nodeOutboxTransfer);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer.NodeOutboxTransfer(DiGi.Node.UI.Classes.NodeOutboxTransfer).nodeOutboxTransfer'></a>
+
+`nodeOutboxTransfer` [NodeOutboxTransfer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxTransfer 'DiGi\.Node\.UI\.Classes\.NodeOutboxTransfer')
+
+The instance to copy, or null for an empty instance\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer.NodeOutboxTransfer(System.Guid,int,bool)'></a>
+
+## NodeOutboxTransfer\(Guid, int, bool\) Constructor
+
+Initializes a new instance of the [NodeOutboxTransfer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxTransfer 'DiGi\.Node\.UI\.Classes\.NodeOutboxTransfer') class\.
+
+```csharp
+public NodeOutboxTransfer(System.Guid uploadId, int partCount, bool isCommitted);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer.NodeOutboxTransfer(System.Guid,int,bool).uploadId'></a>
+
+`uploadId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The upload on the server, or an empty id when none was started\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer.NodeOutboxTransfer(System.Guid,int,bool).partCount'></a>
+
+`partCount` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of parts the server has, counted from the first\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer.NodeOutboxTransfer(System.Guid,int,bool).isCommitted'></a>
+
+`isCommitted` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the server took the whole output\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer.NodeOutboxTransfer(System.Text.Json.Nodes.JsonObject)'></a>
+
+## NodeOutboxTransfer\(JsonObject\) Constructor
+
+Initializes a new instance of the [NodeOutboxTransfer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxTransfer 'DiGi\.Node\.UI\.Classes\.NodeOutboxTransfer') class from its JSON representation\.
+
+```csharp
+public NodeOutboxTransfer(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer.NodeOutboxTransfer(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to read\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer.IsCommitted'></a>
+
+## NodeOutboxTransfer\.IsCommitted Property
+
+Gets whether the server took the whole output\.
+
+```csharp
+public bool IsCommitted { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer.PartCount'></a>
+
+## NodeOutboxTransfer\.PartCount Property
+
+Gets the number of parts the server has, counted from the first\.
+
+```csharp
+public int PartCount { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxTransfer.UploadId'></a>
+
+## NodeOutboxTransfer\.UploadId Property
+
+Gets the upload on the server, or an empty id when none was started\.
+
+```csharp
+public System.Guid UploadId { get; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxUpload'></a>
+
+## NodeOutboxUpload Class
+
+How far the uploads of one waiting job have come\. It lies beside the parts, so that a tray that starts again goes on where it was\.
+
+```csharp
+public class NodeOutboxUpload : DiGi.Core.Classes.SerializableObject, DiGi.Node.Interfaces.INodeSerializableObject, DiGi.Node.Interfaces.INodeObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → NodeOutboxUpload
+
+Implements [DiGi\.Node\.Interfaces\.INodeSerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeserializableobject 'DiGi\.Node\.Interfaces\.INodeSerializableObject'), [DiGi\.Node\.Interfaces\.INodeObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeobject 'DiGi\.Node\.Interfaces\.INodeObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxUpload.NodeOutboxUpload(DiGi.Node.UI.Classes.NodeOutboxUpload)'></a>
+
+## NodeOutboxUpload\(NodeOutboxUpload\) Constructor
+
+Initializes a new instance of the [NodeOutboxUpload](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxUpload 'DiGi\.Node\.UI\.Classes\.NodeOutboxUpload') class as a copy of another instance\.
+
+```csharp
+public NodeOutboxUpload(DiGi.Node.UI.Classes.NodeOutboxUpload? nodeOutboxUpload);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxUpload.NodeOutboxUpload(DiGi.Node.UI.Classes.NodeOutboxUpload).nodeOutboxUpload'></a>
+
+`nodeOutboxUpload` [NodeOutboxUpload](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxUpload 'DiGi\.Node\.UI\.Classes\.NodeOutboxUpload')
+
+The instance to copy, or null for an empty instance\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxUpload.NodeOutboxUpload(System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxTransfer_,System.Nullable_System.DateTimeOffset_)'></a>
+
+## NodeOutboxUpload\(IEnumerable\<NodeOutboxTransfer\>, Nullable\<DateTimeOffset\>\) Constructor
+
+Initializes a new instance of the [NodeOutboxUpload](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxUpload 'DiGi\.Node\.UI\.Classes\.NodeOutboxUpload') class\.
+
+```csharp
+public NodeOutboxUpload(System.Collections.Generic.IEnumerable<DiGi.Node.UI.Classes.NodeOutboxTransfer>? nodeOutboxTransfers, System.Nullable<System.DateTimeOffset> committedAt);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxUpload.NodeOutboxUpload(System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxTransfer_,System.Nullable_System.DateTimeOffset_).nodeOutboxTransfers'></a>
+
+`nodeOutboxTransfers` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[NodeOutboxTransfer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxTransfer 'DiGi\.Node\.UI\.Classes\.NodeOutboxTransfer')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The outputs, in the order of the outbox entry\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxUpload.NodeOutboxUpload(System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxTransfer_,System.Nullable_System.DateTimeOffset_).committedAt'></a>
+
+`committedAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+When the server took the first output, or null\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxUpload.NodeOutboxUpload(System.Text.Json.Nodes.JsonObject)'></a>
+
+## NodeOutboxUpload\(JsonObject\) Constructor
+
+Initializes a new instance of the [NodeOutboxUpload](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxUpload 'DiGi\.Node\.UI\.Classes\.NodeOutboxUpload') class from its JSON representation\.
+
+```csharp
+public NodeOutboxUpload(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxUpload.NodeOutboxUpload(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to read\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxUpload.CommittedAt'></a>
+
+## NodeOutboxUpload\.CommittedAt Property
+
+Gets when the server took the first output, or null\.
+
+```csharp
+public System.Nullable<System.DateTimeOffset> CommittedAt { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxUpload.NodeOutboxTransfers'></a>
+
+## NodeOutboxUpload\.NodeOutboxTransfers Property
+
+Gets the outputs, in the order of the outbox entry\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeOutboxTransfer>? NodeOutboxTransfers { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeOutboxTransfer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxTransfer 'DiGi\.Node\.UI\.Classes\.NodeOutboxTransfer')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
 
 <a name='DiGi.Node.UI.Classes.NodeOutputCollector'></a>
 
@@ -5279,6 +5583,230 @@ The token that ends the collecting; the job then counts as canceled\.
 #### Returns
 [NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')  
 The same end with its outputs, or the end that takes its place\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputDelivery'></a>
+
+## NodeOutputDelivery Class
+
+How the upload of the outputs of a job stands\.
+
+```csharp
+public class NodeOutputDelivery
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeOutputDelivery
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeOutputDelivery.NodeOutputDelivery(DiGi.Node.UI.Enums.NodeOutputDeliveryState,DiGi.Node.Enums.NodeJobReason,string)'></a>
+
+## NodeOutputDelivery\(NodeOutputDeliveryState, NodeJobReason, string\) Constructor
+
+Initializes a new instance of the [NodeOutputDelivery](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutputDelivery 'DiGi\.Node\.UI\.Classes\.NodeOutputDelivery') class\.
+
+```csharp
+public NodeOutputDelivery(DiGi.Node.UI.Enums.NodeOutputDeliveryState nodeOutputDeliveryState, DiGi.Node.Enums.NodeJobReason nodeJobReason=DiGi.Node.Enums.NodeJobReason.Undefined, string? message=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutputDelivery.NodeOutputDelivery(DiGi.Node.UI.Enums.NodeOutputDeliveryState,DiGi.Node.Enums.NodeJobReason,string).nodeOutputDeliveryState'></a>
+
+`nodeOutputDeliveryState` [NodeOutputDeliveryState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeOutputDeliveryState 'DiGi\.Node\.UI\.Enums\.NodeOutputDeliveryState')
+
+How it stands\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputDelivery.NodeOutputDelivery(DiGi.Node.UI.Enums.NodeOutputDeliveryState,DiGi.Node.Enums.NodeJobReason,string).nodeJobReason'></a>
+
+`nodeJobReason` [DiGi\.Node\.Enums\.NodeJobReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason 'DiGi\.Node\.Enums\.NodeJobReason')
+
+Why the job fails, when it does\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputDelivery.NodeOutputDelivery(DiGi.Node.UI.Enums.NodeOutputDeliveryState,DiGi.Node.Enums.NodeJobReason,string).message'></a>
+
+`message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+What the server said, or null\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeOutputDelivery.Message'></a>
+
+## NodeOutputDelivery\.Message Property
+
+Gets what the server said, or null\.
+
+```csharp
+public string? Message { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeOutputDelivery.Reason'></a>
+
+## NodeOutputDelivery\.Reason Property
+
+Gets why the job fails, when it does\.
+
+```csharp
+public DiGi.Node.Enums.NodeJobReason Reason { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Enums\.NodeJobReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason 'DiGi\.Node\.Enums\.NodeJobReason')
+
+<a name='DiGi.Node.UI.Classes.NodeOutputDelivery.State'></a>
+
+## NodeOutputDelivery\.State Property
+
+Gets how it stands\.
+
+```csharp
+public DiGi.Node.UI.Enums.NodeOutputDeliveryState State { get; }
+```
+
+#### Property Value
+[NodeOutputDeliveryState](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeOutputDeliveryState 'DiGi\.Node\.UI\.Enums\.NodeOutputDeliveryState')
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender'></a>
+
+## NodeOutputSender Class
+
+Uploads the outputs of finished steps beside the loop of the tray, one task for each job, and keeps the claim of the job alive meanwhile, so that finished work is not given to another machine \(16 §6\.1\)\. It changes no outbox entry: [NodeOutboxSender](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxSender 'DiGi\.Node\.UI\.Classes\.NodeOutboxSender') asks how it stands and does that\.
+
+```csharp
+public class NodeOutputSender : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeOutputSender
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.NodeOutputSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+
+## NodeOutputSender\(NodeOutboxStore, NodeJobChannel, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+
+Initializes a new instance of the [NodeOutputSender](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutputSender 'DiGi\.Node\.UI\.Classes\.NodeOutputSender') class\.
+
+```csharp
+public NodeOutputSender(DiGi.Node.UI.Classes.NodeOutboxStore nodeOutboxStore, DiGi.Node.UI.Classes.NodeJobChannel nodeJobChannel, System.TimeProvider? timeProvider=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.NodeOutputSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeOutboxStore'></a>
+
+`nodeOutboxStore` [NodeOutboxStore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxStore 'DiGi\.Node\.UI\.Classes\.NodeOutboxStore')
+
+The waiting transitions with their outputs\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.NodeOutputSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeJobChannel'></a>
+
+`nodeJobChannel` [NodeJobChannel](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobChannel 'DiGi\.Node\.UI\.Classes\.NodeJobChannel')
+
+The requests to the server\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.NodeOutputSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock, or null for the system clock\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.NodeOutputSender(DiGi.Node.UI.Classes.NodeOutboxStore,DiGi.Node.UI.Classes.NodeJobChannel,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+The wait, or null for one on the clock\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.IsAdvancing'></a>
+
+## NodeOutputSender\.IsAdvancing Property
+
+Gets whether outputs are on their way and came further lately\. A server without space can let them wait for days, and nothing should keep the computer awake for that\.
+
+```csharp
+public bool IsAdvancing { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.IsSending'></a>
+
+## NodeOutputSender\.IsSending Property
+
+Gets whether outputs are on their way\.
+
+```csharp
+public bool IsSending { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.Deliver(DiGi.Node.UI.Classes.NodeOutboxEntry)'></a>
+
+## NodeOutputSender\.Deliver\(NodeOutboxEntry\) Method
+
+Says how the outputs of an entry stand, and starts their upload when nobody works on it\.
+
+```csharp
+public DiGi.Node.UI.Classes.NodeOutputDelivery Deliver(DiGi.Node.UI.Classes.NodeOutboxEntry nodeOutboxEntry);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.Deliver(DiGi.Node.UI.Classes.NodeOutboxEntry).nodeOutboxEntry'></a>
+
+`nodeOutboxEntry` [NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry')
+
+The entry with outputs\.
+
+#### Returns
+[NodeOutputDelivery](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutputDelivery 'DiGi\.Node\.UI\.Classes\.NodeOutputDelivery')  
+How they stand now\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.Dispose()'></a>
+
+## NodeOutputSender\.Dispose\(\) Method
+
+Ends the uploads\. They go on where they were when the tray starts again\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.Forget(System.Guid)'></a>
+
+## NodeOutputSender\.Forget\(Guid\) Method
+
+Forgets a job whose entry left the outbox or was replaced\.
+
+```csharp
+public void Forget(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.Forget(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+### Events
+
+<a name='DiGi.Node.UI.Classes.NodeOutputSender.Changed'></a>
+
+## NodeOutputSender\.Changed Event
+
+Occurs when the uploads of a job have ended, well or not\. It is raised on any thread\.
+
+```csharp
+public event EventHandler? Changed;
+```
+
+#### Event Type
+[System\.EventHandler](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler 'System\.EventHandler')
 
 <a name='DiGi.Node.UI.Classes.NodePackageCache'></a>
 
