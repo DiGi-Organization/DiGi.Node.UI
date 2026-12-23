@@ -20,8 +20,12 @@ namespace DiGi.Node.UI
             string[] texts = [.. typeof(Query).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().First(x => x.Key == "NodeTrialKey").Value!.Split('|')];
             return [new PackageKey(texts[0], texts[1])];
 #else
-            // TODO [NodeReleaseKey]: put the public halves of the current and the next release key here once the owner made them with NewNodeReleaseKey.ps1 (07 §5); until then no package and no update is accepted (DiGi-Organization/DiGi.Node#9).
-            return [];
+            // The current and the next release key (07 §5).
+            return
+            [
+                new PackageKey("key-1", "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEL53Mxs2WR0etSheT69hsdMCkgSClDxIJIaw3sbVqjF5etJj3UTihhRpLq35Nk1avXIwUMVSYwCykc+c0AIRbCA=="),
+                new PackageKey("key-2", "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEk2QO9OPSmBmHijw0F4FlHuqSAZbgPUZukaF4kU24U7KN7DmIKP/RcIHDzAqhjZByf8PZRz/CWhykc0rH+lEdGA=="),
+            ];
 #endif
         }
     }
