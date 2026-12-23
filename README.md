@@ -26,7 +26,7 @@ Starting the program adds it to the programs that start with Windows (`HKCU\...\
 
 Design: [08 - Tray Application](https://github.com/DiGi-Organization/DiGi.Node/blob/0.1.0/documentation/08%20-%20Tray%20Application.md) in DiGi.Node.
 
-Build `DiGi.Core`, `DiGi.Serilog`, `DiGi.UI.Windows` and `DiGi.Node` first: they are referenced from the sibling folders. The build uses the installed .NET 10; `DiGi.Maintenance/Scripts/PublishNode.ps1` writes the self-contained program into `publish`, and `PackNode.ps1` makes the installer and the update packages from it.
+Build `DiGi.Core`, `DiGi.Serilog`, `DiGi.UI.Windows` and `DiGi.Node` first: they are referenced from the sibling folders. The build uses the installed .NET 10; `DiGi.Node/Scripts/PublishNode.ps1` writes the self-contained program into `publish`, and `PackNode.ps1` makes the installer and the update packages from it.
 
 ## 💻 Coding Guidelines for Developers & AI Agents
 
