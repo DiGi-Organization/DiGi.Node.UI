@@ -18,7 +18,7 @@ namespace DiGi.Node.UI
             // A trial build looks for its updates on this computer and never on the real server.
             return new Uri(typeof(Query).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().First(x => x.Key == "NodeTrialFeed").Value!);
 #else
-            return new Uri(new Uri(DiGi.Node.Constants.Default.NodeWebAPIUri), "node/releases/");
+            return new Uri(NodeServerUri(), "node/releases/");
 #endif
         }
     }

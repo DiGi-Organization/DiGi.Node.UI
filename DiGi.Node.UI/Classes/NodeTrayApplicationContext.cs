@@ -179,7 +179,7 @@ namespace DiGi.Node.UI.Classes
             // A redirect is not an answer of the node web API, and a token must not follow one. The client sets a limit for each request, and a part of an output may take longer than any fixed one.
             httpClient = new HttpClient(new HttpClientHandler() { AllowAutoRedirect = false, UseCookies = false })
             {
-                BaseAddress = new Uri(DiGi.Node.Constants.Default.NodeWebAPIUri),
+                BaseAddress = Query.NodeServerUri(),
                 Timeout = System.Threading.Timeout.InfiniteTimeSpan
             };
 

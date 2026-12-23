@@ -2159,6 +2159,20 @@ The machine the budget is taken from, or null when the machine is unknown\.
 [DiGi\.Node\.Classes\.NodeBudget](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodebudget 'DiGi\.Node\.Classes\.NodeBudget')  
 The budget; every value the machine or the settings do not determine is null\.
 
+<a name='DiGi.Node.UI.Query.NodeServerUri()'></a>
+
+## Query\.NodeServerUri\(\) Method
+
+Gets the server this program talks to\. It is part of the program on purpose: no file, registry value or argument can change it\.
+
+```csharp
+public static System.Uri NodeServerUri();
+```
+
+#### Returns
+[System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')  
+The address\.
+
 <a name='DiGi.Node.UI.Query.NodeSettingErrors(DiGi.Node.UI.Classes.NodeSettingOptions)'></a>
 
 ## Query\.NodeSettingErrors\(NodeSettingOptions\) Method

@@ -15,7 +15,7 @@ namespace DiGi.Node.UI
             // Beside the program, which the installer deletes afterwards: a log in the data folder would keep that folder.
             Serilog.Settings.LoggerManager.Directory = AppContext.BaseDirectory;
 
-            using HttpClient httpClient = new(new HttpClientHandler() { AllowAutoRedirect = false, UseCookies = false }) { BaseAddress = new Uri(DiGi.Node.Constants.Default.NodeWebAPIUri) };
+            using HttpClient httpClient = new(new HttpClientHandler() { AllowAutoRedirect = false, UseCookies = false }) { BaseAddress = Query.NodeServerUri() };
             NodeWebAPIClient nodeWebAPIClient = new(httpClient, typeof(Modify).Assembly.GetName().Version?.ToString(3));
 
             NodeUninstallFlow nodeUninstallFlow = new(new CngNodeKeyStore(), nodeWebAPIClient, Query.DataDirectory());

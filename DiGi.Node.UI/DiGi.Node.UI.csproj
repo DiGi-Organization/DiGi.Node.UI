@@ -67,6 +67,7 @@
   <ItemGroup Condition="'$(NodeTrialKey)' != ''">
     <AssemblyMetadata Include="NodeTrialKey" Value="$(NodeTrialKey)" />
     <AssemblyMetadata Include="NodeTrialFeed" Value="$(NodeTrialFeed)" />
+    <AssemblyMetadata Include="NodeTrialServer" Value="$(NodeTrialServer)" />
   </ItemGroup>
 
 </Project>
