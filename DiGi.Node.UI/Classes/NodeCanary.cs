@@ -147,6 +147,9 @@ namespace DiGi.Node.UI.Classes
                     await File.WriteAllTextAsync(Path.Combine(directory_File, FileName_Probe), id, cancellationToken).ConfigureAwait(false);
                 }
 
+                string path_Input = Path.Combine(Directory.CreateDirectory(Path.Combine(directory_Job, DirectoryName.Inputs)).FullName, FileName_Probe);
+                await File.WriteAllTextAsync(path_Input, id, cancellationToken).ConfigureAwait(false);
+
                 string objectPath = string.Format(CultureInfo.InvariantCulture, @"\Sessions\{0}\BaseNamedObjects\{1}", Process.GetCurrentProcess().SessionId, objectName);
                 string address = await AddressAsync(cancellationToken).ConfigureAwait(false);
 
@@ -167,8 +170,10 @@ namespace DiGi.Node.UI.Classes
                     new("the user's folder", false, CanaryProbe.List, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
                     new("a key of the user", false, CanaryProbe.Key, keyName),
                     new("writing into the package cache", false, CanaryProbe.Write, Path.Combine(Path.GetDirectoryName(path)!, string.Concat(id, ".tmp"))),
+                    new("writing into the tools folder", false, CanaryProbe.Write, Path.Combine(dataDirectory, DirectoryName.Tools, string.Concat(id, ".tmp"))),
                     new("writing into the program folder", false, CanaryProbe.Write, Path.Combine(workerDirectory, string.Concat(id, ".tmp"))),
                     new("the folder of another job", false, CanaryProbe.Read, Path.Combine(directory_Job, FileName_Probe)),
+                    new("the inputs of another job", false, CanaryProbe.Read, path_Input),
                     new("the profile of another job", false, CanaryProbe.Read, Path.Combine(directory_Profile, FileName_Probe)),
                     new("a package of another account", false, CanaryProbe.Read, Path.Combine(directory_Account, FileName_Probe)),
                     new("an event of the tray", false, CanaryProbe.Event, string.Concat(@"Local\", objectName, ".Event")),
