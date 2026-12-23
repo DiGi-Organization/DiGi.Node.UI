@@ -1243,12 +1243,6 @@ namespace DiGi.Node.UI.Classes
                 nodeHeartbeatLoop?.Signal();
             }
 
-            // A removed machine holds no job anymore.
-            if (nodeSession?.State == NodeSessionState.Refused && !nodeSession.IsKeyUnavailable)
-            {
-                nodeJobManager?.Drop();
-            }
-
             Window?.Dispatcher.BeginInvoke(() =>
             {
                 MainWindow? mainWindow = Window;

@@ -42,6 +42,8 @@ namespace DiGi.Node.UI.Classes
 
         private readonly NodeOutboxSender nodeOutboxSender;
 
+        private readonly NodeSession nodeSession;
+
         private readonly NodeOutboxStore nodeOutboxStore;
 
         private readonly string path_Benchmark;
@@ -140,6 +142,7 @@ namespace DiGi.Node.UI.Classes
             this.nodeWorkerHost = nodeWorkerHost;
             this.nodeRunTurn = nodeRunTurn;
             this.nodeMachine = nodeMachine;
+            this.nodeSession = nodeSession;
             this.func_NodeSettingOptions = func_NodeSettingOptions;
             this.timeProvider = timeProvider ?? TimeProvider.System;
             this.delayAsync = delayAsync ?? ((delay, cancellationToken) => Task.Delay(delay, this.timeProvider, cancellationToken));
@@ -150,6 +153,7 @@ namespace DiGi.Node.UI.Classes
             nodeOutboxStore = new NodeOutboxStore(dataDirectory, this.timeProvider);
             nodeOutboxSender = new NodeOutboxSender(nodeOutboxStore, nodeJobChannel, this.timeProvider, this.delayAsync);
             nodeOutboxSender.Changed += (s, e) => Signal();
+            nodeSession.StateChanged += OnSessionStateChanged;
         }
 
         /// <summary>
@@ -446,6 +450,7 @@ namespace DiGi.Node.UI.Classes
         /// </summary>
         public void Dispose()
         {
+            nodeSession.StateChanged -= OnSessionStateChanged;
             cancellationTokenSource.Cancel();
             nodeOutboxSender.Dispose();
             semaphoreSlim.Dispose();
@@ -893,6 +898,15 @@ namespace DiGi.Node.UI.Classes
             if (await semaphoreSlim.WaitAsync(timeSpan, cancellationToken).ConfigureAwait(false))
             {
                 semaphoreSlim.Release();
+            }
+        }
+
+        // A removed machine holds no job anymore. A key Windows cannot open says nothing about a removal.
+        private void OnSessionStateChanged(object? sender, EventArgs e)
+        {
+            if (nodeSession.State == NodeSessionState.Refused && !nodeSession.IsKeyUnavailable)
+            {
+                Drop();
             }
         }
 
@@ -1407,6 +1421,9 @@ namespace DiGi.Node.UI.Classes
 
                 task = Task.Run(() => nodeJobSupervisor.RunAsync(cancellationTokenSource.Token), CancellationToken.None);
                 supervisors.Add((nodeJobSupervisor, task));
+
+                // Said here and not only at the next look: the machine may be removed in the meantime.
+                nodeJobChannel.IsJobHeld = true;
             }
 
             _ = task.ContinueWith(

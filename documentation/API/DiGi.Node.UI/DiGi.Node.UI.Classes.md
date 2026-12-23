@@ -7503,7 +7503,7 @@ The clock, or null for the system clock\.
 
 ## NodeSession\.IsJobHeld Property
 
-Gets or sets whether this machine holds a job\. While it does, a failed request is tried again within a minute, so the job does not wait out the long idle backoff\.
+Gets or sets whether this machine holds a job\. While it does, a failed request is tried again within a minute, so the job does not wait out the long idle backoff, and a removal is confirmed within about 3 seconds\.
 
 ```csharp
 public bool IsJobHeld { get; set; }

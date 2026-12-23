@@ -87,7 +87,7 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Gets or sets whether this machine holds a job. While it does, a failed request is tried again within a minute, so the job does not wait out the long idle backoff.
+        /// Gets or sets whether this machine holds a job. While it does, a failed request is tried again within a minute, so the job does not wait out the long idle backoff, and a removal is confirmed within about 3 seconds.
         /// </summary>
         public bool IsJobHeld { get; set; }
 
@@ -519,8 +519,10 @@ namespace DiGi.Node.UI.Classes
 
                 if (refusals < Timing.RefusalsBeforeRefused)
                 {
-                    // A challenge can expire and the server can restart: one refusal says little.
-                    nextAttemptAt = Now() + Query.RetryDelay(refusals, Timing.FirstRetry, Timing.LongestRetry);
+                    // A challenge can expire and the server can restart: one refusal says little. The worker of a removed
+                    // machine has to end within 5 seconds, so the next attempts follow quickly while a job is held.
+                    bool isQuick = IsJobHeld && !keyUnavailable;
+                    nextAttemptAt = Now() + Query.RetryDelay(refusals, isQuick ? Timing.FirstHeldRetry : Timing.FirstRetry, isQuick ? Timing.LongestHeldRetry : Timing.LongestRetry);
                     return;
                 }
 
