@@ -150,6 +150,12 @@ namespace DiGi.Node.UI.Classes
                     return null;
                 }
 
+                // To the sandbox of this job alone: the capability of the package cache is the same for every job, so it would open them to all.
+                if (nodeWorkerStart.InputPaths is not null && !Modify.TryGrantSandboxRead(Path.Combine(jobDirectory, DirectoryName.Inputs), [nodeSandbox.NodeSandboxProfile.SidText]))
+                {
+                    return null;
+                }
+
                 nodeSandbox.Directory = Create.SandboxDirectory(Path.Combine(jobDirectory, Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture)), nodeSandbox.NodeSandboxProfile.SidText, true);
                 string? line = Create.NodeWorkerStartLine(packageManifest, nodeWorkerStart.Paths, nodeWorkerStart.InputJson, nodeWorkerStart.CheckpointJson, nodeSandbox.Directory);
                 if (nodeSandbox.Directory is null || line is null)

@@ -51,18 +51,19 @@ namespace DiGi.Node.UI.Interfaces
         void DeleteLeftoverProfiles();
 
         /// <summary>
-        /// Deletes cached packages that nobody used for a long time or that have no room (08 §8). Called at the start and once a day.
+        /// Deletes cached packages and input files that nobody used for a long time or that have no room (08 §8). Called at the start and once a day.
         /// </summary>
         void Sweep();
 
         /// <summary>
-        /// Gets the package of a claimed job ready to run: downloaded, verified and unpacked.
+        /// Gets the package of a claimed job and its inputs ready to run: downloaded, verified and unpacked.
         /// </summary>
         /// <param name="nodeJobClaimResult">The claimed job.</param>
         /// <param name="jobDirectory">The folder of the job.</param>
+        /// <param name="nodeJobToken">The newest token of the job, which the inputs are downloaded with.</param>
         /// <param name="cancellationToken">The token that cancels the work.</param>
         /// <returns>null when the job can start, else how the job ends without having run, for example a rejected package.</returns>
-        Task<NodeWorkerOutcome?> PrepareAsync(NodeJobClaimResult nodeJobClaimResult, string jobDirectory, CancellationToken cancellationToken = default);
+        Task<NodeWorkerOutcome?> PrepareAsync(NodeJobClaimResult nodeJobClaimResult, string jobDirectory, NodeJobToken nodeJobToken, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Sets the processor share of all jobs together, now and for later jobs. What one job leaves unused, another one can use (06 §3.2).

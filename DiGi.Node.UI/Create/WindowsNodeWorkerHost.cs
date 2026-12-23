@@ -11,7 +11,7 @@ namespace DiGi.Node.UI
     public static partial class Create
     {
         /// <summary>
-        /// Creates the part that runs packages: the launcher of the workers, the package cache with a connection of its own, and the self-check. Nothing runs yet, and a missing worker shows as a failed self-check.
+        /// Creates the part that runs packages: the launcher of the workers, the caches with a connection of their own, and the self-check. Nothing runs yet, and a missing worker shows as a failed self-check.
         /// </summary>
         /// <param name="dataDirectory">The data folder of the tray.</param>
         /// <param name="workerDirectory">The folder of the program, which holds the worker and the package of the self-check.</param>
@@ -31,9 +31,10 @@ namespace DiGi.Node.UI
 
             NodeWorkerLauncher nodeWorkerLauncher = new(path_Worker, NodeProcessorCores());
             NodePackageCache nodePackageCache = new(dataDirectory, new NodeJobChannel(nodeSession, nodeWebAPIClient), Query.ReleasePackageKeys(), func_NodeSettingOptions);
+            NodeArtifactCache nodeArtifactCache = new(dataDirectory, nodeWebAPIClient, func_NodeSettingOptions);
             NodeCanary nodeCanary = new(nodeWorkerLauncher.Start, dataDirectory, workerDirectory, uri);
 
-            return new WindowsNodeWorkerHost(nodeWorkerLauncher, nodePackageCache, nodeCanary, Path.Combine(workerDirectory, Constants.FileName.Canary), func_NodeSettingOptions().MaxCpuPercent, workerVersion) { HttpClient = httpClient };
+            return new WindowsNodeWorkerHost(nodeWorkerLauncher, nodePackageCache, nodeArtifactCache, nodeCanary, Path.Combine(workerDirectory, Constants.FileName.Canary), func_NodeSettingOptions().MaxCpuPercent, workerVersion) { HttpClient = httpClient };
         }
     }
 }

@@ -30,6 +30,11 @@ namespace DiGi.Node.UI.Classes
         public IReadOnlyDictionary<string, string>? Paths { get; init; }
 
         /// <summary>
+        /// Gets the checked and unpacked files of each input of a step, by the name of the input, or null for a task. They lie in the folder <see cref="Constants.DirectoryName.Inputs"/> of the job.
+        /// </summary>
+        public IReadOnlyDictionary<string, IReadOnlyList<string>>? InputPaths { get; init; }
+
+        /// <summary>
         /// Gets the input of the job as JSON text, or null.
         /// </summary>
         public string? InputJson { get; init; }

@@ -629,30 +629,36 @@ The token that ends the measurement at once\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.Classes\.BenchmarkSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.benchmarkspecification 'DiGi\.Node\.Classes\.BenchmarkSpecification')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task with the scores, without a time, or null when there is no valid score or it was cancelled\. It ends after the processors are free again\.
 
-<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken)'></a>
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken)'></a>
 
-## INodeWorkerHost\.PrepareAsync\(NodeJobClaimResult, string, CancellationToken\) Method
+## INodeWorkerHost\.PrepareAsync\(NodeJobClaimResult, string, NodeJobToken, CancellationToken\) Method
 
-Gets the package of a claimed job ready to run: downloaded, verified and unpacked\.
+Gets the package of a claimed job and its inputs ready to run: downloaded, verified and unpacked\.
 
 ```csharp
-System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWorkerOutcome?> PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult nodeJobClaimResult, string jobDirectory, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWorkerOutcome?> PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult nodeJobClaimResult, string jobDirectory, DiGi.Node.UI.Classes.NodeJobToken nodeJobToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken).nodeJobClaimResult'></a>
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).nodeJobClaimResult'></a>
 
 `nodeJobClaimResult` [DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')
 
 The claimed job\.
 
-<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken).jobDirectory'></a>
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).jobDirectory'></a>
 
 `jobDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The folder of the job\.
 
-<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).nodeJobToken'></a>
+
+`nodeJobToken` [NodeJobToken](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobToken 'DiGi\.Node\.UI\.Classes\.NodeJobToken')
+
+The newest token of the job, which the inputs are downloaded with\.
+
+<a name='DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
@@ -722,7 +728,7 @@ The running worker, or null when it could not be started\.
 
 ## INodeWorkerHost\.Sweep\(\) Method
 
-Deletes cached packages that nobody used for a long time or that have no room \(08 §8\)\. Called at the start and once a day\.
+Deletes cached packages and input files that nobody used for a long time or that have no room \(08 §8\)\. Called at the start and once a day\.
 
 ```csharp
 void Sweep();

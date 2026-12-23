@@ -16,7 +16,7 @@ namespace DiGi.Node.UI.Classes
     public class NodeUninstallFlow
     {
         // The downloaded scripts and tools: the only thing worth keeping, and the only thing the user is asked about.
-        private static readonly string[] directoryNames_Cache = [DirectoryName.Files, DirectoryName.Packages];
+        private static readonly string[] directoryNames_Cache = [DirectoryName.Files, DirectoryName.Packages, DirectoryName.Tools];
 
         private readonly string dataDirectory;
 

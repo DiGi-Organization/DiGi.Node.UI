@@ -231,6 +231,205 @@ internal static class NativeMethods
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NativeMethods
 
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache'></a>
+
+## NodeArtifactCache Class
+
+The input files on this computer \(18 §4\.2\), each a gzip file named by its id\. A file is downloaded once, whichever jobs need it, continued after an interruption, and gets its name only when its content has that id\.
+
+The folder `artifacts` stays closed to sandboxes. The inputs of somebody else's job never get into it: they are downloaded into the folder of that job.
+
+```csharp
+internal sealed class NodeArtifactCache : System.IDisposable
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeArtifactCache
+
+Implements [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.NodeArtifactCache(string,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_)'></a>
+
+## NodeArtifactCache\(string, NodeWebAPIClient, Func\<NodeSettingOptions\>, TimeProvider, Func\<TimeSpan,CancellationToken,Task\>\) Constructor
+
+Initializes a new instance of the [NodeArtifactCache](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeArtifactCache 'DiGi\.Node\.UI\.Classes\.NodeArtifactCache') class\.
+
+```csharp
+public NodeArtifactCache(string dataDirectory, DiGi.Node.UI.Classes.NodeWebAPIClient nodeWebAPIClient, System.Func<DiGi.Node.UI.Classes.NodeSettingOptions?> func_NodeSettingOptions, System.TimeProvider? timeProvider=null, System.Func<System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task>? delayAsync=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.NodeArtifactCache(string,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).dataDirectory'></a>
+
+`dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The data folder of the tray\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.NodeArtifactCache(string,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).nodeWebAPIClient'></a>
+
+`nodeWebAPIClient` [NodeWebAPIClient](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIClient 'DiGi\.Node\.UI\.Classes\.NodeWebAPIClient')
+
+The calls to the server\. It is not the client of the control requests, so a download never holds up a lease \(16 §8\.1\)\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.NodeArtifactCache(string,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).func_NodeSettingOptions'></a>
+
+`func_NodeSettingOptions` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
+
+Gets the current settings\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.NodeArtifactCache(string,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock, or null for the one of the system\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.NodeArtifactCache(string,DiGi.Node.UI.Classes.NodeWebAPIClient,System.Func_DiGi.Node.UI.Classes.NodeSettingOptions_,System.TimeProvider,System.Func_System.TimeSpan,System.Threading.CancellationToken,System.Threading.Tasks.Task_).delayAsync'></a>
+
+`delayAsync` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+How to wait between two tries, or null for the real wait\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.DiscardDamagedAsync(string,DiGi.Node.Enums.NodeArtifactKind,string,System.Threading.CancellationToken)'></a>
+
+## NodeArtifactCache\.DiscardDamagedAsync\(string, NodeArtifactKind, string, CancellationToken\) Method
+
+Deletes a stored file whose content is damaged, so that the next look downloads it again\. One that is in order, because another job fetched it again already, stays\.
+
+```csharp
+public System.Threading.Tasks.Task DiscardDamagedAsync(string sha256, DiGi.Node.Enums.NodeArtifactKind nodeArtifactKind, string? directory_Private, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.DiscardDamagedAsync(string,DiGi.Node.Enums.NodeArtifactKind,string,System.Threading.CancellationToken).sha256'></a>
+
+`sha256` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The id of the artifact\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.DiscardDamagedAsync(string,DiGi.Node.Enums.NodeArtifactKind,string,System.Threading.CancellationToken).nodeArtifactKind'></a>
+
+`nodeArtifactKind` [DiGi\.Node\.Enums\.NodeArtifactKind](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeartifactkind 'DiGi\.Node\.Enums\.NodeArtifactKind')
+
+What the artifact holds\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.DiscardDamagedAsync(string,DiGi.Node.Enums.NodeArtifactKind,string,System.Threading.CancellationToken).directory_Private'></a>
+
+`directory_Private` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder of a job that may leave nothing in the cache, or null for the cache\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.DiscardDamagedAsync(string,DiGi.Node.Enums.NodeArtifactKind,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the work\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends with the check\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.Dispose()'></a>
+
+## NodeArtifactCache\.Dispose\(\) Method
+
+Performs application\-defined tasks associated with freeing, releasing, or resetting unmanaged resources\.
+
+```csharp
+public void Dispose();
+```
+
+Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.OpenAsync(System.Guid,string,DiGi.Node.Enums.NodeArtifactKind,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken)'></a>
+
+## NodeArtifactCache\.OpenAsync\(Guid, string, NodeArtifactKind, string, NodeJobToken, CancellationToken\) Method
+
+Opens the gzip file of an input, downloaded first when it is not there\. While it is open, nothing changes it, and a sweep takes only its name\. Jobs that need the same file share the download\.
+
+```csharp
+public System.Threading.Tasks.Task<(System.IO.FileStream? FileStream,DiGi.Node.UI.Classes.NodeWorkerOutcome? NodeWorkerOutcome)> OpenAsync(System.Guid jobId, string? sha256, DiGi.Node.Enums.NodeArtifactKind nodeArtifactKind, string? directory_Private, DiGi.Node.UI.Classes.NodeJobToken nodeJobToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.OpenAsync(System.Guid,string,DiGi.Node.Enums.NodeArtifactKind,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job, whose token opens the file on the server\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.OpenAsync(System.Guid,string,DiGi.Node.Enums.NodeArtifactKind,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).sha256'></a>
+
+`sha256` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The id of the artifact\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.OpenAsync(System.Guid,string,DiGi.Node.Enums.NodeArtifactKind,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).nodeArtifactKind'></a>
+
+`nodeArtifactKind` [DiGi\.Node\.Enums\.NodeArtifactKind](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeartifactkind 'DiGi\.Node\.Enums\.NodeArtifactKind')
+
+What the artifact holds, which is a part of its id\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.OpenAsync(System.Guid,string,DiGi.Node.Enums.NodeArtifactKind,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).directory_Private'></a>
+
+`directory_Private` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder of a job that may leave nothing in the cache, or null for the cache\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.OpenAsync(System.Guid,string,DiGi.Node.Enums.NodeArtifactKind,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).nodeJobToken'></a>
+
+`nodeJobToken` [NodeJobToken](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobToken 'DiGi\.Node\.UI\.Classes\.NodeJobToken')
+
+The newest token of the job\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.OpenAsync(System.Guid,string,DiGi.Node.Enums.NodeArtifactKind,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the work; what was downloaded so far is kept\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.IO\.FileStream](https://learn.microsoft.com/en-us/dotnet/api/system.io.filestream 'System\.IO\.FileStream')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The open file, which the caller disposes, or how the job ends without it\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.Sweep(long)'></a>
+
+## NodeArtifactCache\.Sweep\(long\) Method
+
+Deletes cached files nobody used for a long time, then those used longest ago until the cache fits into its share, everything of the tray into its disk space, and the disk keeps its free space \(08 §8\)\. A job that reads one of them now goes on\.
+
+```csharp
+public void Sweep(long bytes_Needed=0L);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.Sweep(long).bytes_Needed'></a>
+
+`bytes_Needed` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The space that is about to be needed\.
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.TryMakeSpace(long)'></a>
+
+## NodeArtifactCache\.TryMakeSpace\(long\) Method
+
+Makes room on the disk, at the cost of cached files\.
+
+```csharp
+public bool TryMakeSpace(long bytes_Needed=0L);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeArtifactCache.TryMakeSpace(long).bytes_Needed'></a>
+
+`bytes_Needed` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The space that is about to be needed\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when that much can be written within the settings of the user\.
+
 <a name='DiGi.Node.UI.Classes.NodeBenchmarkState'></a>
 
 ## NodeBenchmarkState Class
@@ -1305,45 +1504,51 @@ public void Dispose();
 
 Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable.dispose 'System\.IDisposable\.Dispose')
 
-<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken)'></a>
+<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,bool,System.Threading.CancellationToken)'></a>
 
-## NodeDownloader\.SendAsync\<T\>\(Func\<CancellationToken,Task\<NodeWebAPIResult\<T\>\>\>, Func\<long\>, CancellationToken\) Method
+## NodeDownloader\.SendAsync\<T\>\(Func\<CancellationToken,Task\<NodeWebAPIResult\<T\>\>\>, Func\<long\>, bool, CancellationToken\) Method
 
 Sends until the answer is a success or a refusal that stays\.
 
 ```csharp
-public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<T>> SendAsync<T>(System.Func<System.Threading.CancellationToken,System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<T>>> func, System.Func<long>? func_Length=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken))
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<T>> SendAsync<T>(System.Func<System.Threading.CancellationToken,System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWebAPIResult<T>>> func, System.Func<long>? func_Length=null, bool endsOnUnauthorized=false, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken))
     where T : class;
 ```
 #### Type parameters
 
-<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).T'></a>
+<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,bool,System.Threading.CancellationToken).T'></a>
 
 `T`
 
 The answer of the route\.
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).func'></a>
+<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,bool,System.Threading.CancellationToken).func'></a>
 
-`func` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).T 'DiGi\.Node\.UI\.Classes\.NodeDownloader\.SendAsync\<T\>\(System\.Func\<System\.Threading\.CancellationToken,System\.Threading\.Tasks\.Task\<DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\>\>, System\.Func\<long\>, System\.Threading\.CancellationToken\)\.T')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')
+`func` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,bool,System.Threading.CancellationToken).T 'DiGi\.Node\.UI\.Classes\.NodeDownloader\.SendAsync\<T\>\(System\.Func\<System\.Threading\.CancellationToken,System\.Threading\.Tasks\.Task\<DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\>\>, System\.Func\<long\>, bool, System\.Threading\.CancellationToken\)\.T')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')
 
 Sends once\.
 
-<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).func_Length'></a>
+<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,bool,System.Threading.CancellationToken).func_Length'></a>
 
 `func_Length` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
 
 Tells how much arrived so far, or null; a try that got further starts the count again\.
 
-<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,bool,System.Threading.CancellationToken).endsOnUnauthorized'></a>
+
+`endsOnUnauthorized` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether a 401 ends the download at once, because the caller waits for another token\.
+
+<a name='DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,bool,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
 The token that cancels the work; only a requested cancellation is thrown\.
 
 #### Returns
-[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,System.Threading.CancellationToken).T 'DiGi\.Node\.UI\.Classes\.NodeDownloader\.SendAsync\<T\>\(System\.Func\<System\.Threading\.CancellationToken,System\.Threading\.Tasks\.Task\<DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\>\>, System\.Func\<long\>, System\.Threading\.CancellationToken\)\.T')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.UI\.Classes\.NodeWebAPIResult&lt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[T](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeDownloader.SendAsync_T_(System.Func_System.Threading.CancellationToken,System.Threading.Tasks.Task_DiGi.Node.UI.Classes.NodeWebAPIResult_T___,System.Func_long_,bool,System.Threading.CancellationToken).T 'DiGi\.Node\.UI\.Classes\.NodeDownloader\.SendAsync\<T\>\(System\.Func\<System\.Threading\.CancellationToken,System\.Threading\.Tasks\.Task\<DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>\>\>, System\.Func\<long\>, bool, System\.Threading\.CancellationToken\)\.T')[&gt;](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWebAPIResult_T_ 'DiGi\.Node\.UI\.Classes\.NodeWebAPIResult\<T\>')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The success, or the refusal the download ended with\.
 
 <a name='DiGi.Node.UI.Classes.NodeEventData'></a>
@@ -3318,6 +3523,23 @@ Directly in the data folder only the temporary file of the journal goes: the ide
 public void Clean();
 ```
 
+<a name='DiGi.Node.UI.Classes.NodeJobStore.DeleteReleased(System.Guid)'></a>
+
+## NodeJobStore\.DeleteReleased\(Guid\) Method
+
+Deletes the folder of a job that is not held anymore, for whatever kept a file in it open when the job was released\. The folder of a held job stays\.
+
+```csharp
+public void DeleteReleased(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobStore.DeleteReleased(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
 <a name='DiGi.Node.UI.Classes.NodeJobStore.Entries()'></a>
 
 ## NodeJobStore\.Entries\(\) Method
@@ -3734,6 +3956,102 @@ public event EventHandler<string>? Resumed;
 
 #### Event Type
 [System\.EventHandler&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.eventhandler-1 'System\.EventHandler\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeJobToken'></a>
+
+## NodeJobToken Class
+
+The newest token of one job\. Every renewal of the lease replaces the token on the server, so a download that is refused with an older one waits here for the next\. Thread\-safe\.
+
+```csharp
+public class NodeJobToken
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeJobToken
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeJobToken.NodeJobToken(string)'></a>
+
+## NodeJobToken\(string\) Constructor
+
+Initializes a new instance of the [NodeJobToken](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobToken 'DiGi\.Node\.UI\.Classes\.NodeJobToken') class\.
+
+```csharp
+public NodeJobToken(string? token);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobToken.NodeJobToken(string).token'></a>
+
+`token` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the claim, or null when there is none yet\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeJobToken.Get(string)'></a>
+
+## NodeJobToken\.Get\(string\) Method
+
+Gets the newest token without waiting\.
+
+```csharp
+public string? Get(string? token_Refused);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobToken.Get(string).token_Refused'></a>
+
+`token_Refused` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token the server did not take, or null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The token, or null when there is none or only the refused one\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobToken.GetAsync(string,System.Threading.CancellationToken)'></a>
+
+## NodeJobToken\.GetAsync\(string, CancellationToken\) Method
+
+Gets the newest token that is not the refused one, and waits for it when there is none\. Whether it still comes is decided by the lease of the job, which ends the wait with the cancellation\.
+
+```csharp
+public System.Threading.Tasks.Task<string> GetAsync(string? token_Refused, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobToken.GetAsync(string,System.Threading.CancellationToken).token_Refused'></a>
+
+`token_Refused` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token the server did not take, or null\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobToken.GetAsync(string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the wait\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The token\.
+
+<a name='DiGi.Node.UI.Classes.NodeJobToken.Set(string)'></a>
+
+## NodeJobToken\.Set\(string\) Method
+
+Keeps the token of a renewal or a resume\. An answer without one changes nothing\.
+
+```csharp
+public void Set(string? token);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeJobToken.Set(string).token'></a>
+
+`token` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The new token, or null\.
 
 <a name='DiGi.Node.UI.Classes.NodeJournalEntry'></a>
 
@@ -6430,6 +6748,82 @@ public bool UpdateWhenIdle { get; set; }
 
 #### Property Value
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodeStepInputs'></a>
+
+## NodeStepInputs Class
+
+Puts the inputs of a step into the folder of its job, unpacked, once each of them has the right id and only types the package allows \(18 §4\.4\)\. Sandboxes cannot read the folder until the launcher opens it to the one of the job\.
+
+```csharp
+internal sealed class NodeStepInputs
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeStepInputs
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeStepInputs.NodeStepInputs(DiGi.Node.UI.Classes.NodeArtifactCache)'></a>
+
+## NodeStepInputs\(NodeArtifactCache\) Constructor
+
+Initializes a new instance of the [NodeStepInputs](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeStepInputs 'DiGi\.Node\.UI\.Classes\.NodeStepInputs') class\.
+
+```csharp
+public NodeStepInputs(DiGi.Node.UI.Classes.NodeArtifactCache nodeArtifactCache);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeStepInputs.NodeStepInputs(DiGi.Node.UI.Classes.NodeArtifactCache).nodeArtifactCache'></a>
+
+`nodeArtifactCache` [NodeArtifactCache](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeArtifactCache 'DiGi\.Node\.UI\.Classes\.NodeArtifactCache')
+
+Gets the files\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeStepInputs.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,DiGi.Node.Classes.PackageManifest,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken)'></a>
+
+## NodeStepInputs\.PrepareAsync\(NodeJobClaimResult, PackageManifest, string, NodeJobToken, CancellationToken\) Method
+
+Gets the inputs of a claimed step ready\. The folder of the inputs exists only when every one of them passed\.
+
+```csharp
+public System.Threading.Tasks.Task<(System.Collections.Generic.IReadOnlyDictionary<string,System.Collections.Generic.IReadOnlyList<string>>? Paths,DiGi.Node.UI.Classes.NodeWorkerOutcome? NodeWorkerOutcome)> PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult nodeJobClaimResult, DiGi.Node.Classes.PackageManifest packageManifest, string jobDirectory, DiGi.Node.UI.Classes.NodeJobToken nodeJobToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeStepInputs.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,DiGi.Node.Classes.PackageManifest,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).nodeJobClaimResult'></a>
+
+`nodeJobClaimResult` [DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')
+
+The claimed job; its input is a [DiGi\.Node\.Classes\.NodeStepRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodesteprequest 'DiGi\.Node\.Classes\.NodeStepRequest')\.
+
+<a name='DiGi.Node.UI.Classes.NodeStepInputs.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,DiGi.Node.Classes.PackageManifest,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).packageManifest'></a>
+
+`packageManifest` [DiGi\.Node\.Classes\.PackageManifest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagemanifest 'DiGi\.Node\.Classes\.PackageManifest')
+
+The verified manifest of the package\.
+
+<a name='DiGi.Node.UI.Classes.NodeStepInputs.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,DiGi.Node.Classes.PackageManifest,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).jobDirectory'></a>
+
+`jobDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder of the job\.
+
+<a name='DiGi.Node.UI.Classes.NodeStepInputs.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,DiGi.Node.Classes.PackageManifest,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).nodeJobToken'></a>
+
+`nodeJobToken` [NodeJobToken](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobToken 'DiGi\.Node\.UI\.Classes\.NodeJobToken')
+
+The newest token of the job\.
+
+<a name='DiGi.Node.UI.Classes.NodeStepInputs.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,DiGi.Node.Classes.PackageManifest,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the work\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The unpacked files of each input by its name, in the order of the request, or how the job ends without them\.
 
 <a name='DiGi.Node.UI.Classes.NodeTransfer'></a>
 
@@ -9212,6 +9606,19 @@ public string? InputJson { get; init; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.InputPaths'></a>
+
+## NodeWorkerStart\.InputPaths Property
+
+Gets the checked and unpacked files of each input of a step, by the name of the input, or null for a task\. They lie in the folder [Inputs](DiGi.Node.UI.Constants.md#DiGi.Node.UI.Constants.DirectoryName.Inputs 'DiGi\.Node\.UI\.Constants\.DirectoryName\.Inputs') of the job\.
+
+```csharp
+public System.Collections.Generic.IReadOnlyDictionary<string,System.Collections.Generic.IReadOnlyList<string>>? InputPaths { get; init; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')
+
 <a name='DiGi.Node.UI.Classes.NodeWorkerStart.JobDirectory'></a>
 
 ## NodeWorkerStart\.JobDirectory Property
@@ -9365,6 +9772,317 @@ internal static class SandboxToken
 ```
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → SandboxToken
+
+<a name='DiGi.Node.UI.Classes.TeeStream'></a>
+
+## TeeStream Class
+
+Reads a stream and writes every byte it gives into a second one, so that content is checked and stored in one pass\. It closes neither of them\.
+
+```csharp
+internal sealed class TeeStream : System.IO.Stream
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.MarshalByRefObject](https://learn.microsoft.com/en-us/dotnet/api/system.marshalbyrefobject 'System\.MarshalByRefObject') → [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream') → TeeStream
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.TeeStream.TeeStream(System.IO.Stream,System.IO.Stream,System.Func_bool_)'></a>
+
+## TeeStream\(Stream, Stream, Func\<bool\>\) Constructor
+
+Initializes a new instance of the [TeeStream](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream 'DiGi\.Node\.UI\.Classes\.TeeStream') class\.
+
+```csharp
+public TeeStream(System.IO.Stream stream_Source, System.IO.Stream stream_Target, System.Func<bool>? func_HasSpace=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.TeeStream.TeeStream(System.IO.Stream,System.IO.Stream,System.Func_bool_).stream_Source'></a>
+
+`stream_Source` [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream')
+
+The stream that is read\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.TeeStream(System.IO.Stream,System.IO.Stream,System.Func_bool_).stream_Target'></a>
+
+`stream_Target` [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream')
+
+The stream that gets what was read\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.TeeStream(System.IO.Stream,System.IO.Stream,System.Func_bool_).func_HasSpace'></a>
+
+`func_HasSpace` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
+
+Tells whether the disk still has room, or null\. Without room the next read throws an [System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.TeeStream.CanRead'></a>
+
+## TeeStream\.CanRead Property
+
+When overridden in a derived class, gets a value indicating whether the current stream supports reading\.
+
+```csharp
+public override bool CanRead { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.TeeStream.CanSeek'></a>
+
+## TeeStream\.CanSeek Property
+
+When overridden in a derived class, gets a value indicating whether the current stream supports seeking\.
+
+```csharp
+public override bool CanSeek { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.TeeStream.CanWrite'></a>
+
+## TeeStream\.CanWrite Property
+
+When overridden in a derived class, gets a value indicating whether the current stream supports writing\.
+
+```csharp
+public override bool CanWrite { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Length'></a>
+
+## TeeStream\.Length Property
+
+When overridden in a derived class, gets the length in bytes of the stream\.
+
+```csharp
+public override long Length { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+#### Exceptions
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+A class derived from [Stream](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/Stream 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/Stream') does not support seeking\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Position'></a>
+
+## TeeStream\.Position Property
+
+When overridden in a derived class, gets or sets the position within the current stream\.
+
+```csharp
+public override long Position { get; set; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support seeking\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+### Methods
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Flush()'></a>
+
+## TeeStream\.Flush\(\) Method
+
+When overridden in a derived class, clears all buffers for this stream and causes any buffered data to be written to the underlying device\.
+
+```csharp
+public override void Flush();
+```
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int)'></a>
+
+## TeeStream\.Read\(byte\[\], int, int\) Method
+
+When overridden in a derived class, reads a sequence of bytes from the current stream and advances the position within the stream by the number of bytes read\.
+
+```csharp
+public override int Read(byte[] buffer, int offset, int count);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).buffer'></a>
+
+`buffer` [System\.Byte](https://learn.microsoft.com/en-us/dotnet/api/system.byte 'System\.Byte')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+An array of bytes\. When this method returns, the buffer contains the specified byte array with the values between [offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.TeeStream\.Read\(byte\[\], int, int\)\.offset') and \([offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.TeeStream\.Read\(byte\[\], int, int\)\.offset') \+ [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.TeeStream\.Read\(byte\[\], int, int\)\.count') \- 1\) replaced by the bytes read from the current source\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).offset'></a>
+
+`offset` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The zero\-based byte offset in [buffer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).buffer 'DiGi\.Node\.UI\.Classes\.TeeStream\.Read\(byte\[\], int, int\)\.buffer') at which to begin storing the data read from the current stream\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).count'></a>
+
+`count` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The maximum number of bytes to be read from the current stream\.
+
+#### Returns
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')  
+The total number of bytes read into the buffer\. This can be less than the number of bytes requested if that many bytes are not currently available, or zero \(0\) if the end of the stream has been reached\.
+
+#### Exceptions
+
+[System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
+The sum of [offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.TeeStream\.Read\(byte\[\], int, int\)\.offset') and [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.TeeStream\.Read\(byte\[\], int, int\)\.count') is larger than the buffer length\.
+
+[System\.ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception 'System\.ArgumentNullException')  
+[buffer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).buffer 'DiGi\.Node\.UI\.Classes\.TeeStream\.Read\(byte\[\], int, int\)\.buffer') is [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null')\.
+
+[System\.ArgumentOutOfRangeException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentoutofrangeexception 'System\.ArgumentOutOfRangeException')  
+[offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.TeeStream\.Read\(byte\[\], int, int\)\.offset') or [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Read(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.TeeStream\.Read\(byte\[\], int, int\)\.count') is negative\.
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support reading\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Seek(long,System.IO.SeekOrigin)'></a>
+
+## TeeStream\.Seek\(long, SeekOrigin\) Method
+
+When overridden in a derived class, sets the position within the current stream\.
+
+```csharp
+public override long Seek(long offset, System.IO.SeekOrigin origin);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Seek(long,System.IO.SeekOrigin).offset'></a>
+
+`offset` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+A byte offset relative to the [origin](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Seek(long,System.IO.SeekOrigin).origin 'DiGi\.Node\.UI\.Classes\.TeeStream\.Seek\(long, System\.IO\.SeekOrigin\)\.origin') parameter\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Seek(long,System.IO.SeekOrigin).origin'></a>
+
+`origin` [System\.IO\.SeekOrigin](https://learn.microsoft.com/en-us/dotnet/api/system.io.seekorigin 'System\.IO\.SeekOrigin')
+
+A value of type [System\.IO\.SeekOrigin](https://learn.microsoft.com/en-us/dotnet/api/system.io.seekorigin 'System\.IO\.SeekOrigin') indicating the reference point used to obtain the new position\.
+
+#### Returns
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')  
+The new position within the current stream\.
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support seeking, such as if the stream is constructed from a pipe or console output\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.SetLength(long)'></a>
+
+## TeeStream\.SetLength\(long\) Method
+
+When overridden in a derived class, sets the length of the current stream\.
+
+```csharp
+public override void SetLength(long value);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.TeeStream.SetLength(long).value'></a>
+
+`value` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The desired length of the current stream in bytes\.
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support both writing and seeking, such as if the stream is constructed from a pipe or console output\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int)'></a>
+
+## TeeStream\.Write\(byte\[\], int, int\) Method
+
+When overridden in a derived class, writes a sequence of bytes to the current stream and advances the current position within this stream by the number of bytes written\.
+
+```csharp
+public override void Write(byte[] buffer, int offset, int count);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int).buffer'></a>
+
+`buffer` [System\.Byte](https://learn.microsoft.com/en-us/dotnet/api/system.byte 'System\.Byte')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+An array of bytes\. This method copies [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.TeeStream\.Write\(byte\[\], int, int\)\.count') bytes from [buffer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int).buffer 'DiGi\.Node\.UI\.Classes\.TeeStream\.Write\(byte\[\], int, int\)\.buffer') to the current stream\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int).offset'></a>
+
+`offset` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The zero\-based byte offset in [buffer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int).buffer 'DiGi\.Node\.UI\.Classes\.TeeStream\.Write\(byte\[\], int, int\)\.buffer') at which to begin copying bytes to the current stream\.
+
+<a name='DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int).count'></a>
+
+`count` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of bytes to be written to the current stream\.
+
+#### Exceptions
+
+[System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
+The sum of [offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.TeeStream\.Write\(byte\[\], int, int\)\.offset') and [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.TeeStream\.Write\(byte\[\], int, int\)\.count') is greater than the buffer length\.
+
+[System\.ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception 'System\.ArgumentNullException')  
+[buffer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int).buffer 'DiGi\.Node\.UI\.Classes\.TeeStream\.Write\(byte\[\], int, int\)\.buffer') is [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null')\.
+
+[System\.ArgumentOutOfRangeException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentoutofrangeexception 'System\.ArgumentOutOfRangeException')  
+[offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.TeeStream\.Write\(byte\[\], int, int\)\.offset') or [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.TeeStream.Write(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.TeeStream\.Write\(byte\[\], int, int\)\.count') is negative\.
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occured, such as the specified file cannot be found\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support writing\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+[System\.IO\.Stream\.Write\(System\.Byte\[\],System\.Int32,System\.Int32\)](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream.write#system-io-stream-write(system-byte[]-system-int32-system-int32) 'System\.IO\.Stream\.Write\(System\.Byte\[\],System\.Int32,System\.Int32\)') was called after the stream was closed\.
 
 <a name='DiGi.Node.UI.Classes.WindowsNodeMachine'></a>
 
@@ -9965,48 +10683,54 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 Implements [INodeWorkerHost](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost'), [System\.IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable 'System\.IDisposable')
 ### Constructors
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string)'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeArtifactCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string)'></a>
 
-## WindowsNodeWorkerHost\(NodeWorkerLauncher, NodePackageCache, NodeCanary, string, int, string\) Constructor
+## WindowsNodeWorkerHost\(NodeWorkerLauncher, NodePackageCache, NodeArtifactCache, NodeCanary, string, int, string\) Constructor
 
 Initializes a new instance of the [WindowsNodeWorkerHost](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeWorkerHost 'DiGi\.Node\.UI\.Classes\.WindowsNodeWorkerHost') class\.
 
 ```csharp
-public WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher nodeWorkerLauncher, DiGi.Node.UI.Classes.NodePackageCache nodePackageCache, DiGi.Node.UI.Classes.NodeCanary nodeCanary, string path_Canary, int cpuPercent, string? workerVersion);
+public WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher nodeWorkerLauncher, DiGi.Node.UI.Classes.NodePackageCache nodePackageCache, DiGi.Node.UI.Classes.NodeArtifactCache nodeArtifactCache, DiGi.Node.UI.Classes.NodeCanary nodeCanary, string path_Canary, int cpuPercent, string? workerVersion);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).nodeWorkerLauncher'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeArtifactCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).nodeWorkerLauncher'></a>
 
 `nodeWorkerLauncher` [NodeWorkerLauncher](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerLauncher 'DiGi\.Node\.UI\.Classes\.NodeWorkerLauncher')
 
 Starts the workers; the host disposes it\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).nodePackageCache'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeArtifactCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).nodePackageCache'></a>
 
 `nodePackageCache` [NodePackageCache](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePackageCache 'DiGi\.Node\.UI\.Classes\.NodePackageCache')
 
 Holds the packages; the host disposes it\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).nodeCanary'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeArtifactCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).nodeArtifactCache'></a>
+
+`nodeArtifactCache` [NodeArtifactCache](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeArtifactCache 'DiGi\.Node\.UI\.Classes\.NodeArtifactCache')
+
+Holds the input files; the host disposes it\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeArtifactCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).nodeCanary'></a>
 
 `nodeCanary` [NodeCanary](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeCanary 'DiGi\.Node\.UI\.Classes\.NodeCanary')
 
 The self\-check of the sandbox\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).path_Canary'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeArtifactCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).path_Canary'></a>
 
 `path_Canary` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The package of the self\-check that came with the tray\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).cpuPercent'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeArtifactCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).cpuPercent'></a>
 
 `cpuPercent` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 The processor share of all jobs together until [SetCpuPercent\(int\)](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.WindowsNodeWorkerHost.SetCpuPercent(int) 'DiGi\.Node\.UI\.Classes\.WindowsNodeWorkerHost\.SetCpuPercent\(int\)') is called\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).workerVersion'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.WindowsNodeWorkerHost(DiGi.Node.UI.Classes.NodeWorkerLauncher,DiGi.Node.UI.Classes.NodePackageCache,DiGi.Node.UI.Classes.NodeArtifactCache,DiGi.Node.UI.Classes.NodeCanary,string,int,string).workerVersion'></a>
 
 `workerVersion` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
@@ -10163,36 +10887,42 @@ Implements [MeasureAsync\(int, CancellationToken\)](DiGi.Node.UI.Interfaces.md#D
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.Classes\.BenchmarkSpecification](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.benchmarkspecification 'DiGi\.Node\.Classes\.BenchmarkSpecification')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task with the scores, without a time, or null when there is no valid score or it was cancelled\. It ends after the processors are free again\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken)'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken)'></a>
 
-## WindowsNodeWorkerHost\.PrepareAsync\(NodeJobClaimResult, string, CancellationToken\) Method
+## WindowsNodeWorkerHost\.PrepareAsync\(NodeJobClaimResult, string, NodeJobToken, CancellationToken\) Method
 
-Gets the package of a claimed job ready to run: downloaded, verified and unpacked\.
+Gets the package of a claimed job and its inputs ready to run: downloaded, verified and unpacked\.
 
 ```csharp
-public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWorkerOutcome?> PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult nodeJobClaimResult, string jobDirectory, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+public System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWorkerOutcome?> PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult nodeJobClaimResult, string jobDirectory, DiGi.Node.UI.Classes.NodeJobToken nodeJobToken, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken).nodeJobClaimResult'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).nodeJobClaimResult'></a>
 
 `nodeJobClaimResult` [DiGi\.Node\.Classes\.NodeJobClaimResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobclaimresult 'DiGi\.Node\.Classes\.NodeJobClaimResult')
 
 The claimed job\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken).jobDirectory'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).jobDirectory'></a>
 
 `jobDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The folder of the job\.
 
-<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).nodeJobToken'></a>
+
+`nodeJobToken` [NodeJobToken](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeJobToken 'DiGi\.Node\.UI\.Classes\.NodeJobToken')
+
+The newest token of the job, which the inputs are downloaded with\.
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
 The token that cancels the work\.
 
-Implements [PrepareAsync\(NodeJobClaimResult, string, CancellationToken\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,System.Threading.CancellationToken) 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost\.PrepareAsync\(DiGi\.Node\.Classes\.NodeJobClaimResult, string, System\.Threading\.CancellationToken\)')
+Implements [PrepareAsync\(NodeJobClaimResult, string, NodeJobToken, CancellationToken\)](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorkerHost.PrepareAsync(DiGi.Node.Classes.NodeJobClaimResult,string,DiGi.Node.UI.Classes.NodeJobToken,System.Threading.CancellationToken) 'DiGi\.Node\.UI\.Interfaces\.INodeWorkerHost\.PrepareAsync\(DiGi\.Node\.Classes\.NodeJobClaimResult, string, DiGi\.Node\.UI\.Classes\.NodeJobToken, System\.Threading\.CancellationToken\)')
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
@@ -10262,7 +10992,7 @@ The running worker, or null when it could not be started\.
 
 ## WindowsNodeWorkerHost\.Sweep\(\) Method
 
-Deletes cached packages that nobody used for a long time or that have no room \(08 §8\)\. Called at the start and once a day\.
+Deletes cached packages and input files that nobody used for a long time or that have no room \(08 §8\)\. Called at the start and once a day\.
 
 ```csharp
 public void Sweep();

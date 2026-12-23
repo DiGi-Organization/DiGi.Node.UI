@@ -600,7 +600,7 @@ The path, or null when the folder could not be created\.
 
 ## Create\.WindowsNodeWorkerHost\(string, string, NodeSession, Func\<NodeSettingOptions\>\) Method
 
-Creates the part that runs packages: the launcher of the workers, the package cache with a connection of its own, and the self\-check\. Nothing runs yet, and a missing worker shows as a failed self\-check\.
+Creates the part that runs packages: the launcher of the workers, the caches with a connection of their own, and the self\-check\. Nothing runs yet, and a missing worker shows as a failed self\-check\.
 
 ```csharp
 internal static DiGi.Node.UI.Classes.WindowsNodeWorkerHost WindowsNodeWorkerHost(string dataDirectory, string workerDirectory, DiGi.Node.UI.Classes.NodeSession nodeSession, System.Func<DiGi.Node.UI.Classes.NodeSettingOptions> func_NodeSettingOptions);
@@ -683,6 +683,45 @@ public static void DiscardJobData(string? dataDirectory);
 `dataDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The data folder of the tray, or null\.
+
+<a name='DiGi.Node.UI.Modify.MoveAsync(string,string,int,System.Threading.CancellationToken)'></a>
+
+## Modify\.MoveAsync\(string, string, int, CancellationToken\) Method
+
+Gives a new file or folder its final name\. A virus scanner or the search index can hold what was just written for a moment, so it is tried several times, 100 ms apart\.
+
+```csharp
+internal static System.Threading.Tasks.Task MoveAsync(string path_Source, string path_Target, int tries=20, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.MoveAsync(string,string,int,System.Threading.CancellationToken).path_Source'></a>
+
+`path_Source` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The file or folder\. A file replaces the one with the new name; a folder needs a free name\.
+
+<a name='DiGi.Node.UI.Modify.MoveAsync(string,string,int,System.Threading.CancellationToken).path_Target'></a>
+
+`path_Target` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The new name on the same disk\.
+
+<a name='DiGi.Node.UI.Modify.MoveAsync(string,string,int,System.Threading.CancellationToken).tries'></a>
+
+`tries` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+How often it is tried\. The error of the last try is thrown\.
+
+<a name='DiGi.Node.UI.Modify.MoveAsync(string,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the wait\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that ends when it has the new name\.
 
 <a name='DiGi.Node.UI.Modify.SetStartWithWindows(bool,string,string,string)'></a>
 
@@ -1182,6 +1221,60 @@ Whether a job runs now, which changes what some reasons mean\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The sentence, or null when the machine is neither paused nor busy\.
+
+<a name='DiGi.Node.UI.Query.ArtifactExtension(string)'></a>
+
+## Query\.ArtifactExtension\(string\) Method
+
+Gets the extension the stored copy of an artifact gets from its file name\. The name comes from another user, so nothing else of it is ever used for a path\.
+
+```csharp
+public static string ArtifactExtension(string? fileName);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.ArtifactExtension(string).fileName'></a>
+
+`fileName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The file name of the artifact, or null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The extension with its dot, in lowercase, when it is 1 to 8 ASCII letters or digits; else an empty text\.
+
+<a name='DiGi.Node.UI.Query.ArtifactSha256Async(System.IO.Stream,DiGi.Node.Enums.NodeArtifactKind,System.Threading.CancellationToken)'></a>
+
+## Query\.ArtifactSha256Async\(Stream, NodeArtifactKind, CancellationToken\) Method
+
+Gets the id of a stored artifact: the hash of its kind and its uncompressed content \(18 §4\.1\)\. The types inside are not looked at\.
+
+```csharp
+internal static System.Threading.Tasks.Task<string?> ArtifactSha256Async(System.IO.Stream? stream, DiGi.Node.Enums.NodeArtifactKind nodeArtifactKind, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.ArtifactSha256Async(System.IO.Stream,DiGi.Node.Enums.NodeArtifactKind,System.Threading.CancellationToken).stream'></a>
+
+`stream` [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream')
+
+The gzip file from its current position, which is left open\. A failure to read it is thrown\.
+
+<a name='DiGi.Node.UI.Query.ArtifactSha256Async(System.IO.Stream,DiGi.Node.Enums.NodeArtifactKind,System.Threading.CancellationToken).nodeArtifactKind'></a>
+
+`nodeArtifactKind` [DiGi\.Node\.Enums\.NodeArtifactKind](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeartifactkind 'DiGi\.Node\.Enums\.NodeArtifactKind')
+
+What the artifact holds\.
+
+<a name='DiGi.Node.UI.Query.ArtifactSha256Async(System.IO.Stream,DiGi.Node.Enums.NodeArtifactKind,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the reading\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The id in lowercase hexadecimal, or null when the kind is unknown, the file cannot be unpacked or its content is larger than allowed\.
 
 <a name='DiGi.Node.UI.Query.BenchmarkSpecification(DiGi.Node.UI.Classes.NodeBenchmarkState,DiGi.Node.Classes.NodeSpecification)'></a>
 

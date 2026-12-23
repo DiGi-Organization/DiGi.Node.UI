@@ -46,6 +46,26 @@ namespace DiGi.Node.UI.Constants
         public const string Packages = "packages";
 
         /// <summary>
+        /// The folder of the cached input files and unfinished downloads of them, inside the data folder. Closed to sandboxes.
+        /// </summary>
+        public const string Artifacts = "artifacts";
+
+        /// <summary>
+        /// The folder of the native tools of packages, inside the data folder. Sandboxes can read it and start what is in it, and never write to it.
+        /// </summary>
+        public const string Tools = "tools";
+
+        /// <summary>
+        /// The folder of the checked and unpacked inputs of a step, inside its job folder. Only the sandbox of that job can read it.
+        /// </summary>
+        public const string Inputs = "inputs";
+
+        /// <summary>
+        /// The folder of the downloaded inputs of a job that is not the owner's, inside its job folder. Closed to sandboxes and deleted before the job starts.
+        /// </summary>
+        public const string Downloads = "downloads";
+
+        /// <summary>
         /// The folder of the sandbox self-check, inside the data folder. It exists only while the check runs.
         /// </summary>
         public const string Canary = "canary";

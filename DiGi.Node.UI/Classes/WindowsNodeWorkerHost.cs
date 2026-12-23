@@ -4,6 +4,7 @@ using DiGi.Node.UI.Enums;
 using DiGi.Node.UI.Interfaces;
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,10 +16,12 @@ namespace DiGi.Node.UI.Classes
     /// </summary>
     internal sealed class WindowsNodeWorkerHost : INodeWorkerHost, IDisposable
     {
-        private readonly ConcurrentDictionary<Guid, NodePackageResult> nodePackageResults = [];
+        private readonly ConcurrentDictionary<Guid, (NodePackageResult NodePackageResult, IReadOnlyDictionary<string, IReadOnlyList<string>>? InputPaths)> prepared = [];
+        private readonly NodeArtifactCache nodeArtifactCache;
         private readonly NodeCanary nodeCanary;
         private readonly string path_Canary;
         private readonly NodePackageCache nodePackageCache;
+        private readonly NodeStepInputs nodeStepInputs;
         private readonly NodeWorkerLauncher nodeWorkerLauncher;
         private int cpuPercent;
 
@@ -27,14 +30,17 @@ namespace DiGi.Node.UI.Classes
         /// </summary>
         /// <param name="nodeWorkerLauncher">Starts the workers; the host disposes it.</param>
         /// <param name="nodePackageCache">Holds the packages; the host disposes it.</param>
+        /// <param name="nodeArtifactCache">Holds the input files; the host disposes it.</param>
         /// <param name="nodeCanary">The self-check of the sandbox.</param>
         /// <param name="path_Canary">The package of the self-check that came with the tray.</param>
         /// <param name="cpuPercent">The processor share of all jobs together until <see cref="SetCpuPercent"/> is called.</param>
         /// <param name="workerVersion">The version of the worker, or null when unknown.</param>
-        public WindowsNodeWorkerHost(NodeWorkerLauncher nodeWorkerLauncher, NodePackageCache nodePackageCache, NodeCanary nodeCanary, string path_Canary, int cpuPercent, string? workerVersion)
+        public WindowsNodeWorkerHost(NodeWorkerLauncher nodeWorkerLauncher, NodePackageCache nodePackageCache, NodeArtifactCache nodeArtifactCache, NodeCanary nodeCanary, string path_Canary, int cpuPercent, string? workerVersion)
         {
             this.nodeWorkerLauncher = nodeWorkerLauncher;
             this.nodePackageCache = nodePackageCache;
+            this.nodeArtifactCache = nodeArtifactCache;
+            nodeStepInputs = new NodeStepInputs(nodeArtifactCache);
             this.nodeCanary = nodeCanary;
             this.path_Canary = path_Canary;
             this.cpuPercent = cpuPercent;
@@ -112,6 +118,7 @@ namespace DiGi.Node.UI.Classes
         public void Sweep()
         {
             nodePackageCache.Sweep();
+            nodeArtifactCache.Sweep();
         }
 
         /// <summary>
@@ -121,11 +128,12 @@ namespace DiGi.Node.UI.Classes
         {
             nodeWorkerLauncher.Dispose();
             nodePackageCache.Dispose();
+            nodeArtifactCache.Dispose();
             HttpClient?.Dispose();
         }
 
         /// <inheritdoc/>
-        public async Task<NodeWorkerOutcome?> PrepareAsync(NodeJobClaimResult nodeJobClaimResult, string jobDirectory, CancellationToken cancellationToken = default)
+        public async Task<NodeWorkerOutcome?> PrepareAsync(NodeJobClaimResult nodeJobClaimResult, string jobDirectory, NodeJobToken nodeJobToken, CancellationToken cancellationToken = default)
         {
             // Every time, because an update of the tray drops the rights on the folder of the worker.
             if (!nodeWorkerLauncher.TryPrepare(cpuPercent) || nodeWorkerLauncher.CapabilitySid is not string capabilitySid)
@@ -144,7 +152,17 @@ namespace DiGi.Node.UI.Classes
                 return new NodeWorkerOutcome(NodeOutboxKind.Fail, NodeJobReason.PackageRejected, null, nameof(NodeJobReason.PackageRejected), message, null);
             }
 
-            nodePackageResults[nodeJobClaimResult.JobId] = nodePackageResult;
+            IReadOnlyDictionary<string, IReadOnlyList<string>>? inputPaths = null;
+            if (nodePackageResult.PackageManifest!.Kind == PackageKind.Step)
+            {
+                (inputPaths, NodeWorkerOutcome? nodeWorkerOutcome) = await nodeStepInputs.PrepareAsync(nodeJobClaimResult, nodePackageResult.PackageManifest, jobDirectory, nodeJobToken, cancellationToken).ConfigureAwait(false);
+                if (nodeWorkerOutcome is not null)
+                {
+                    return nodeWorkerOutcome;
+                }
+            }
+
+            prepared[nodeJobClaimResult.JobId] = (nodePackageResult, inputPaths);
             return null;
         }
 
@@ -158,7 +176,7 @@ namespace DiGi.Node.UI.Classes
         /// <inheritdoc/>
         public Task<INodeWorker?> StartAsync(NodeJobClaimResult nodeJobClaimResult, string jobDirectory, string? checkpointJson, CancellationToken cancellationToken = default)
         {
-            if (!nodePackageResults.TryRemove(nodeJobClaimResult.JobId, out NodePackageResult? nodePackageResult) || nodePackageResult.PackageManifest is not PackageManifest packageManifest)
+            if (!prepared.TryRemove(nodeJobClaimResult.JobId, out (NodePackageResult NodePackageResult, IReadOnlyDictionary<string, IReadOnlyList<string>>? InputPaths) value) || value.NodePackageResult.PackageManifest is not PackageManifest packageManifest)
             {
                 return Task.FromResult<INodeWorker?>(null);
             }
@@ -175,7 +193,8 @@ namespace DiGi.Node.UI.Classes
                 JobId = nodeJobClaimResult.JobId,
                 JobDirectory = jobDirectory,
                 PackageManifest = packageManifest,
-                Paths = nodePackageResult.Paths,
+                Paths = value.NodePackageResult.Paths,
+                InputPaths = value.InputPaths,
                 InputJson = nodeJobClaimResult.InputJson,
                 CheckpointJson = checkpointJson,
                 MemoryMiB = nodeJobClaimResult.Limits?.MemoryMiB ?? packageManifest.Limits?.MemoryMiB ?? 0,

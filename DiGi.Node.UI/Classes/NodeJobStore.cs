@@ -80,8 +80,9 @@ namespace DiGi.Node.UI.Classes
                     bool isTemporary = path.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)
                         && (!string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), directory_Root, StringComparison.OrdinalIgnoreCase) || string.Equals(Path.GetFileName(path), FileName.Journal + ".tmp", StringComparison.OrdinalIgnoreCase));
 
-                    // An unfinished download goes on after a restart; the package cache deletes the old ones.
-                    bool isDownload = string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), Path.Combine(directory_Root, DirectoryName.Packages), StringComparison.OrdinalIgnoreCase);
+                    // An unfinished download goes on after a restart; the caches delete the old ones.
+                    string? directory = Path.GetDirectoryName(Path.GetFullPath(path));
+                    bool isDownload = string.Equals(directory, Path.Combine(directory_Root, DirectoryName.Packages), StringComparison.OrdinalIgnoreCase) || string.Equals(directory, Path.Combine(directory_Root, DirectoryName.Artifacts), StringComparison.OrdinalIgnoreCase);
 
                     if (isTemporary || (!isDownload && path.EndsWith(".partial", StringComparison.OrdinalIgnoreCase)))
                     {
@@ -122,6 +123,21 @@ namespace DiGi.Node.UI.Classes
                             Delete(path);
                         }
                     }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Deletes the folder of a job that is not held anymore, for whatever kept a file in it open when the job was released. The folder of a held job stays.
+        /// </summary>
+        /// <param name="jobId">The job.</param>
+        public void DeleteReleased(Guid jobId)
+        {
+            lock (@lock)
+            {
+                if (Load() is List<NodeJournalEntry> nodeJournalEntries_Temp && !isDamaged && !nodeJournalEntries_Temp.Exists(x => x.JobId == jobId))
+                {
+                    Modify.TryDeleteDirectory(JobDirectory(jobId));
                 }
             }
         }

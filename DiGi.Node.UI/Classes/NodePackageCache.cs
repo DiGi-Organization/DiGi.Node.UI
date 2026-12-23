@@ -66,6 +66,8 @@ namespace DiGi.Node.UI.Classes
 
         private string PackagesDirectory => Path.Combine(dataDirectory, DirectoryName.Packages);
 
+        private string ToolsDirectory => Path.Combine(dataDirectory, DirectoryName.Tools);
+
         /// <inheritdoc/>
         public void Dispose()
         {
@@ -320,7 +322,7 @@ namespace DiGi.Node.UI.Classes
         private async Task<(T? Value, NodeWorkerOutcome? NodeWorkerOutcome)> SendAsync<T>(Func<NodeWebAPIClient, string, CancellationToken, Task<NodeWebAPIResult<T>>> func, Func<long>? func_Length, CancellationToken cancellationToken)
             where T : class
         {
-            NodeWebAPIResult<T> nodeWebAPIResult = await nodeDownloader.SendAsync(x => nodeJobChannel.SendAsync(func, x), func_Length, cancellationToken).ConfigureAwait(false);
+            NodeWebAPIResult<T> nodeWebAPIResult = await nodeDownloader.SendAsync(x => nodeJobChannel.SendAsync(func, x), func_Length, cancellationToken: cancellationToken).ConfigureAwait(false);
 
             return nodeWebAPIResult.IsSuccess
                 ? (nodeWebAPIResult.Value, null)
@@ -424,23 +426,31 @@ namespace DiGi.Node.UI.Classes
             File.SetLastWriteTimeUtc(path, timeProvider.GetUtcNow().UtcDateTime);
         }
 
-        // The folder of the unpacked files gets its rights when it is made. One that is there already must be a real folder that sandboxes can read and not write.
+        // The folders sandboxes read, those of the unpacked files and of the tools, get their rights when they are made. One that is there already must be a real folder that sandboxes can read and not write.
         private bool TryOpenDirectories(string capabilitySid)
         {
             lock (@lock)
             {
                 Directory.CreateDirectory(PackagesDirectory);
 
-                DirectoryInfo directoryInfo_Packages = new(PackagesDirectory);
-                DirectoryInfo directoryInfo_Files = new(FilesDirectory);
-                if (directoryInfo_Packages.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                if (new DirectoryInfo(PackagesDirectory).Attributes.HasFlag(FileAttributes.ReparsePoint))
                 {
                     return false;
                 }
 
-                return directoryInfo_Files.Exists
-                    ? !directoryInfo_Files.Attributes.HasFlag(FileAttributes.ReparsePoint) && Modify.TryGrantSandboxRead(FilesDirectory, [capabilitySid])
-                    : Create.SandboxDirectory(FilesDirectory, capabilitySid, false) is not null;
+                foreach (string directory in new string[] { FilesDirectory, ToolsDirectory })
+                {
+                    DirectoryInfo directoryInfo = new(directory);
+                    bool isOpen = directoryInfo.Exists
+                        ? !directoryInfo.Attributes.HasFlag(FileAttributes.ReparsePoint) && Modify.TryGrantSandboxRead(directory, [capabilitySid])
+                        : Create.SandboxDirectory(directory, capabilitySid, false) is not null;
+                    if (!isOpen)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
             }
         }
 

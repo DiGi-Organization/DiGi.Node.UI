@@ -33,6 +33,8 @@ namespace DiGi.Node.UI.Classes
 
         private readonly NodeJobStore nodeJobStore;
 
+        private readonly NodeJobToken nodeJobToken;
+
         private readonly INodeMachine nodeMachine;
 
         private readonly NodeOutboxStore nodeOutboxStore;
@@ -144,6 +146,7 @@ namespace DiGi.Node.UI.Classes
             this.nodeJobStore = nodeJobStore;
             this.nodeOutboxStore = nodeOutboxStore;
             this.nodeJobClaimResult = nodeJobClaimResult;
+            nodeJobToken = new NodeJobToken(nodeJobClaimResult.JobToken);
             this.timeProvider = timeProvider;
             this.delayAsync = delayAsync;
 
@@ -410,6 +413,12 @@ namespace DiGi.Node.UI.Classes
                 }
 
                 await cancellationTokenSource_Prepare.CancelAsync().ConfigureAwait(false);
+
+                // A preparation that was still writing when the job was released kept its files from being deleted.
+                if (task_Prepare is not null)
+                {
+                    _ = task_Prepare.ContinueWith(_ => nodeJobStore.DeleteReleased(JobId), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+                }
 
                 // A worker whose start was still running is ended too.
                 if (nodeWorker is null && task_Start is not null)
@@ -699,7 +708,7 @@ namespace DiGi.Node.UI.Classes
         {
             try
             {
-                return await nodeWorkerHost.PrepareAsync(NodeJobClaimResult, nodeJobStore.JobDirectory(JobId), cancellationToken).ConfigureAwait(false);
+                return await nodeWorkerHost.PrepareAsync(NodeJobClaimResult, nodeJobStore.JobDirectory(JobId), nodeJobToken, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -761,6 +770,7 @@ namespace DiGi.Node.UI.Classes
                     failures = 0;
                     heldAt = null;
                     renewedAt = sentAt;
+                    nodeJobToken.Set(result.Value!.JobToken);
 
                     if (checkpoint is not null)
                     {
@@ -847,6 +857,7 @@ namespace DiGi.Node.UI.Classes
                 {
                     nodeJobClaimResult = Create.NodeJobClaimResult(nodeJobClaimResult, result.Value)!;
                     nodeJobClaimResult_Resumed = nodeJobClaimResult;
+                    nodeJobToken.Set(nodeJobClaimResult.JobToken);
 
                     isInterrupted = false;
                     abandonedAt = null;

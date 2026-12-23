@@ -146,6 +146,19 @@ public static class DirectoryName
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → DirectoryName
 ### Fields
 
+<a name='DiGi.Node.UI.Constants.DirectoryName.Artifacts'></a>
+
+## DirectoryName\.Artifacts Field
+
+The folder of the cached input files and unfinished downloads of them, inside the data folder\. Closed to sandboxes\.
+
+```csharp
+public const string Artifacts = "artifacts";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.DirectoryName.Canary'></a>
 
 ## DirectoryName\.Canary Field
@@ -185,6 +198,19 @@ public const string Data = "DiGi.Node.Data";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.DirectoryName.Downloads'></a>
+
+## DirectoryName\.Downloads Field
+
+The folder of the downloaded inputs of a job that is not the owner's, inside its job folder\. Closed to sandboxes and deleted before the job starts\.
+
+```csharp
+public const string Downloads = "downloads";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.DirectoryName.Files'></a>
 
 ## DirectoryName\.Files Field
@@ -193,6 +219,19 @@ The folder of the unpacked package files, inside the data folder\. Sandboxes can
 
 ```csharp
 public const string Files = "files";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.DirectoryName.Inputs'></a>
+
+## DirectoryName\.Inputs Field
+
+The folder of the checked and unpacked inputs of a step, inside its job folder\. Only the sandbox of that job can read it\.
+
+```csharp
+public const string Inputs = "inputs";
 ```
 
 #### Field Value
@@ -258,6 +297,45 @@ The folder of the refused final transitions, inside [Outbox](DiGi.Node.UI.Consta
 
 ```csharp
 public const string Rejected = "rejected";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.DirectoryName.Tools'></a>
+
+## DirectoryName\.Tools Field
+
+The folder of the native tools of packages, inside the data folder\. Sandboxes can read it and start what is in it, and never write to it\.
+
+```csharp
+public const string Tools = "tools";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.FileExtension'></a>
+
+## FileExtension Class
+
+The extensions of files in the data folder\.
+
+```csharp
+public static class FileExtension
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → FileExtension
+### Fields
+
+<a name='DiGi.Node.UI.Constants.FileExtension.Artifact'></a>
+
+## FileExtension\.Artifact Field
+
+A stored artifact: its content as a gzip file, named by its id\.
+
+```csharp
+public const string Artifact = ".gz";
 ```
 
 #### Field Value

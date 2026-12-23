@@ -18,6 +18,12 @@ namespace DiGi.Node.UI
                 return "The manifest is missing";
             }
 
+            // TODO [NodeToolPackages]: remove once packages of the kind Tool are fetched into the tools folder (phase 3).
+            if (packageManifest.Tools is { Count: > 0 })
+            {
+                return "This version has no tools for steps yet";
+            }
+
             // TODO [NodeStepWorker]: remove once the worker runs steps (DiGi-Organization/DiGi.Node#11).
             if (packageManifest.Kind == PackageKind.Step)
             {

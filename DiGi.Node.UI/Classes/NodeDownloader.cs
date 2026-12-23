@@ -40,9 +40,10 @@ namespace DiGi.Node.UI.Classes
         /// <typeparam name="T">The answer of the route.</typeparam>
         /// <param name="func">Sends once.</param>
         /// <param name="func_Length">Tells how much arrived so far, or null; a try that got further starts the count again.</param>
+        /// <param name="endsOnUnauthorized">Whether a 401 ends the download at once, because the caller waits for another token.</param>
         /// <param name="cancellationToken">The token that cancels the work; only a requested cancellation is thrown.</param>
         /// <returns>The success, or the refusal the download ended with.</returns>
-        public async Task<NodeWebAPIResult<T>> SendAsync<T>(Func<CancellationToken, Task<NodeWebAPIResult<T>>> func, Func<long>? func_Length = null, CancellationToken cancellationToken = default)
+        public async Task<NodeWebAPIResult<T>> SendAsync<T>(Func<CancellationToken, Task<NodeWebAPIResult<T>>> func, Func<long>? func_Length = null, bool endsOnUnauthorized = false, CancellationToken cancellationToken = default)
             where T : class
         {
             int failures = 0;
@@ -79,7 +80,7 @@ namespace DiGi.Node.UI.Classes
                     refusals++;
                 }
 
-                if (result.StatusCode is 403 or 404 or 410 or 413 or 426 || refusals >= Refusals)
+                if (result.StatusCode is 403 or 404 or 410 or 413 or 426 || (endsOnUnauthorized && result.StatusCode == 401) || refusals >= Refusals)
                 {
                     return result;
                 }
