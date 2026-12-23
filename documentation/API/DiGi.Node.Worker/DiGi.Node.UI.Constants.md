@@ -16,6 +16,32 @@ internal static class WorkerMessage
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → WorkerMessage
 ### Fields
 
+<a name='DiGi.Node.UI.Constants.WorkerMessage.ActualCount'></a>
+
+## WorkerMessage\.ActualCount Field
+
+The number of elements an input has\.
+
+```csharp
+internal const string ActualCount = "actualCount";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.Artifacts'></a>
+
+## WorkerMessage\.Artifacts Field
+
+The artifacts of an input\.
+
+```csharp
+internal const string Artifacts = "artifacts";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.WorkerMessage.Assembly'></a>
 
 ## WorkerMessage\.Assembly Field
@@ -146,6 +172,32 @@ internal const string ErrorType = "errorType";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.WorkerMessage.ExpectedCount'></a>
+
+## WorkerMessage\.ExpectedCount Field
+
+The number of elements an input should have\.
+
+```csharp
+internal const string ExpectedCount = "expectedCount";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.FileName'></a>
+
+## WorkerMessage\.FileName Field
+
+The label of a file, or null for objects\.
+
+```csharp
+internal const string FileName = "fileName";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.WorkerMessage.Files'></a>
 
 ## WorkerMessage\.Files Field
@@ -167,6 +219,58 @@ The number of a checkpoint\.
 
 ```csharp
 internal const string Id = "id";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.Inputs'></a>
+
+## WorkerMessage\.Inputs Field
+
+The inputs of a step, in the order of the request\.
+
+```csharp
+internal const string Inputs = "inputs";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.IsObject'></a>
+
+## WorkerMessage\.IsObject Field
+
+Whether an input or output holds objects and not files\.
+
+```csharp
+internal const string IsObject = "isObject";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.IsSingle'></a>
+
+## WorkerMessage\.IsSingle Field
+
+Whether an output takes one only\.
+
+```csharp
+internal const string IsSingle = "isSingle";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.IsStep'></a>
+
+## WorkerMessage\.IsStep Field
+
+Whether the package is a step and not a task\.
+
+```csharp
+internal const string IsStep = "isStep";
 ```
 
 #### Field Value
@@ -224,6 +328,32 @@ internal const string Log = "log";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.WorkerMessage.MediaType'></a>
+
+## WorkerMessage\.MediaType Field
+
+The media type of a file, or null for objects\.
+
+```csharp
+internal const string MediaType = "mediaType";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.MediaTypes'></a>
+
+## WorkerMessage\.MediaTypes Field
+
+The media types an output takes; none for objects\.
+
+```csharp
+internal const string MediaTypes = "mediaTypes";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.WorkerMessage.Message'></a>
 
 ## WorkerMessage\.Message Field
@@ -237,6 +367,19 @@ internal const string Message = "message";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Constants.WorkerMessage.Name'></a>
+
+## WorkerMessage\.Name Field
+
+The name of an input or output in the manifest\.
+
+```csharp
+internal const string Name = "name";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.WorkerMessage.OutOfMemory'></a>
 
 ## WorkerMessage\.OutOfMemory Field
@@ -245,6 +388,71 @@ Whether the job failed because it got no more memory\.
 
 ```csharp
 internal const string OutOfMemory = "outOfMemory";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.Output'></a>
+
+## WorkerMessage\.Output Field
+
+From the worker: a file of an output is complete\.
+
+```csharp
+internal const string Output = "output";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.OutputFiles'></a>
+
+## WorkerMessage\.OutputFiles Field
+
+The most files one output of a step may take\.
+
+```csharp
+internal const int OutputFiles = 1000;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.Outputs'></a>
+
+## WorkerMessage\.Outputs Field
+
+The outputs a step may give, in the order of the manifest\. The number of an output names its folder\.
+
+```csharp
+internal const string Outputs = "outputs";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.OutputsDirectory'></a>
+
+## WorkerMessage\.OutputsDirectory Field
+
+The folder of the finished outputs, inside the folder the job may write to\.
+
+```csharp
+internal const string OutputsDirectory = "outputs";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.Path'></a>
+
+## WorkerMessage\.Path Field
+
+The place of an unpacked artifact on this computer\.
+
+```csharp
+internal const string Path = "path";
 ```
 
 #### Field Value
@@ -310,6 +518,19 @@ The folder the job may write to\.
 
 ```csharp
 internal const string ScratchDirectory = "scratchDirectory";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Constants.WorkerMessage.Sha256'></a>
+
+## WorkerMessage\.Sha256 Field
+
+The id of an artifact\.
+
+```csharp
+internal const string Sha256 = "sha256";
 ```
 
 #### Field Value

@@ -39,6 +39,16 @@ namespace DiGi.Node.Worker.Classes
         }
 
         /// <summary>
+        /// Gets whether an assembly is one of the package, and not one of .NET or the worker.
+        /// </summary>
+        /// <param name="assembly">The assembly.</param>
+        /// <returns>True when it was loaded from the files of the package.</returns>
+        public bool Contains(Assembly assembly)
+        {
+            return GetLoadContext(assembly) == this;
+        }
+
+        /// <summary>
         /// Loads the assembly of the entry point.
         /// </summary>
         /// <param name="fileName">The file name of the assembly in the package.</param>

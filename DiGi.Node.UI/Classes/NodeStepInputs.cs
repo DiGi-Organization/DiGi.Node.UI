@@ -7,8 +7,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -54,7 +52,7 @@ namespace DiGi.Node.UI.Classes
                 return (null, Failed(NodeJobReason.Crash, "Inputs", "The folder of the inputs could not be emptied."));
             }
 
-            if (Request(nodeJobClaimResult.InputJson) is not NodeStepRequest nodeStepRequest)
+            if (Create.NodeStepRequest(nodeJobClaimResult.InputJson) is not NodeStepRequest nodeStepRequest)
             {
                 return (null, Rejected("The input of the job is not the one of a step"));
             }
@@ -133,18 +131,6 @@ namespace DiGi.Node.UI.Classes
         private static NodeWorkerOutcome Rejected(string message)
         {
             return Failed(NodeJobReason.PackageRejected, "InputRejected", message);
-        }
-
-        private static NodeStepRequest? Request(string? inputJson)
-        {
-            try
-            {
-                return inputJson is not null && JsonNode.Parse(inputJson) is JsonObject jsonObject ? new NodeStepRequest(jsonObject) : null;
-            }
-            catch (Exception exception) when (exception is JsonException or InvalidOperationException or FormatException or ArgumentException or NotSupportedException)
-            {
-                return null;
-            }
         }
 
         // Checks and unpacks one file in one pass. What did not pass is deleted before anything can read it.

@@ -157,7 +157,7 @@ namespace DiGi.Node.UI.Classes
                 }
 
                 nodeSandbox.Directory = Create.SandboxDirectory(Path.Combine(jobDirectory, Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture)), nodeSandbox.NodeSandboxProfile.SidText, true);
-                string? line = Create.NodeWorkerStartLine(packageManifest, nodeWorkerStart.Paths, nodeWorkerStart.InputJson, nodeWorkerStart.CheckpointJson, nodeSandbox.Directory);
+                string? line = Create.NodeWorkerStartLine(packageManifest, nodeWorkerStart.Paths, nodeWorkerStart.InputJson, nodeWorkerStart.CheckpointJson, nodeSandbox.Directory, nodeWorkerStart.InputPaths);
                 if (nodeSandbox.Directory is null || line is null)
                 {
                     return null;
@@ -182,7 +182,7 @@ namespace DiGi.Node.UI.Classes
                     return null;
                 }
 
-                WindowsNodeWorker result = new(nodeSandbox, nodeSandboxMode, nodeCoreGrant.Threads, nodeWorkerStart.SpeedSingle, packageManifest.Capabilities?.Contains(DiGi.Node.Constants.Capability.Gpu) == true, nodeWorkerStart.WallClock, CancelGrace) { AllowOnBattery = packageManifest.Requirements?.Minimum?.AllowOnBattery != false };
+                WindowsNodeWorker result = new(nodeSandbox, nodeSandboxMode, nodeCoreGrant.Threads, nodeWorkerStart.SpeedSingle, packageManifest.Capabilities?.Contains(DiGi.Node.Constants.Capability.Gpu) == true, nodeWorkerStart.WallClock, CancelGrace) { AllowOnBattery = packageManifest.Requirements?.Minimum?.AllowOnBattery != false, OutputNames = packageManifest.Kind == PackageKind.Step ? [.. (packageManifest.Outputs ?? []).ConvertAll(x => x.Name!)] : [] };
                 result.Run(line);
                 isRunning = true;
                 return result;

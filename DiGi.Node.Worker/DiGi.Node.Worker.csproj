@@ -18,6 +18,10 @@
     </Reference>
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="DiGi.Node.UI.xUnit" />
+  </ItemGroup>
+
   <!-- What both sides of the pipe share. -->
   <ItemGroup>
     <Compile Include="..\DiGi.Node.UI\Constants\WorkerMessage.cs" Link="Constants\WorkerMessage.cs" />

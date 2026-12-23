@@ -38,6 +38,7 @@ namespace DiGi.Node.UI.Classes
         private readonly byte[] errorBytes = new byte[ErrorTextBytes];
         private readonly Lock @lock = new();
         private readonly List<string> logLines = [];
+        private readonly Dictionary<(string, long), NodeWorkerMessage> nodeWorkerMessages_Output = [];
         private readonly NodeSandbox nodeSandbox;
         private readonly SemaphoreSlim semaphoreSlim = new(1, 1);
         private readonly TaskCompletionSource<NodeWorkerOutcome> taskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -79,6 +80,25 @@ namespace DiGi.Node.UI.Classes
 
         /// <inheritdoc/>
         public event EventHandler<NodeWorkerReport>? Reported;
+
+        /// <summary>
+        /// Gets the names of the outputs the manifest declares; none for a task.
+        /// </summary>
+        public IReadOnlyList<string> OutputNames { get; init; } = [];
+
+        /// <summary>
+        /// Gets the output files the worker told so far, in their order.
+        /// </summary>
+        public IReadOnlyList<NodeWorkerMessage> Outputs
+        {
+            get
+            {
+                lock (@lock)
+                {
+                    return [.. nodeWorkerMessages_Output.Values];
+                }
+            }
+        }
 
         /// <inheritdoc/>
         public Task<NodeWorkerOutcome> Completion => taskCompletionSource.Task;
@@ -414,6 +434,10 @@ namespace DiGi.Node.UI.Classes
                 case NodeWorkerMessageType.Started:
                     isStarted = true;
                     return nodeWorkerMessage.NodeSandboxMode == NodeSandboxMode;
+
+                case NodeWorkerMessageType.Output:
+                    // Only what the manifest declares, each file once and before the end. The worker writes nothing else, so job code did.
+                    return nodeWorkerMessage_End is null && OutputNames.Contains(nodeWorkerMessage.Name!) && nodeWorkerMessages_Output.TryAdd((nodeWorkerMessage.Name!, nodeWorkerMessage.Id), nodeWorkerMessage);
 
                 case NodeWorkerMessageType.Progress:
                     nodeWorkerMessage_Progress = nodeWorkerMessage;

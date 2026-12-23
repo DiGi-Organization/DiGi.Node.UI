@@ -448,6 +448,27 @@ The path of the settings file\.
 [NodeSettingOptions](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeSettingOptions 'DiGi\.Node\.UI\.Classes\.NodeSettingOptions')  
 The settings to work with; never null\.
 
+<a name='DiGi.Node.UI.Create.NodeStepRequest(string)'></a>
+
+## Create\.NodeStepRequest\(string\) Method
+
+Reads the input of a claimed job as the one of a step\.
+
+```csharp
+internal static DiGi.Node.Classes.NodeStepRequest? NodeStepRequest(string? inputJson);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Create.NodeStepRequest(string).inputJson'></a>
+
+`inputJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The input as JSON text, or null\.
+
+#### Returns
+[DiGi\.Node\.Classes\.NodeStepRequest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodesteprequest 'DiGi\.Node\.Classes\.NodeStepRequest')  
+The parameters and inputs of the step, or null when the text is not one\.
+
 <a name='DiGi.Node.UI.Create.NodeTrayData(string)'></a>
 
 ## Create\.NodeTrayData\(string\) Method
@@ -504,46 +525,52 @@ The line, or null\.
 [NodeWorkerMessage](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerMessage 'DiGi\.Node\.UI\.Classes\.NodeWorkerMessage')  
 The message, or null when the line is not one the worker writes\.
 
-<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string)'></a>
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string,System.Collections.Generic.IReadOnlyDictionary_string,System.Collections.Generic.IReadOnlyList_string__)'></a>
 
-## Create\.NodeWorkerStartLine\(PackageManifest, IReadOnlyDictionary\<string,string\>, string, string, string\) Method
+## Create\.NodeWorkerStartLine\(PackageManifest, IReadOnlyDictionary\<string,string\>, string, string, string, IReadOnlyDictionary\<string,IReadOnlyList\<string\>\>\) Method
 
 Creates the line that tells the worker what to run\.
 
 ```csharp
-public static string? NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest? packageManifest, System.Collections.Generic.IReadOnlyDictionary<string,string>? paths, string? inputJson, string? checkpointJson, string? scratchDirectory);
+public static string? NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest? packageManifest, System.Collections.Generic.IReadOnlyDictionary<string,string>? paths, string? inputJson, string? checkpointJson, string? scratchDirectory, System.Collections.Generic.IReadOnlyDictionary<string,System.Collections.Generic.IReadOnlyList<string>>? inputPaths=null);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string).packageManifest'></a>
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string,System.Collections.Generic.IReadOnlyDictionary_string,System.Collections.Generic.IReadOnlyList_string__).packageManifest'></a>
 
 `packageManifest` [DiGi\.Node\.Classes\.PackageManifest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagemanifest 'DiGi\.Node\.Classes\.PackageManifest')
 
 The verified manifest of the package\.
 
-<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string).paths'></a>
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string,System.Collections.Generic.IReadOnlyDictionary_string,System.Collections.Generic.IReadOnlyList_string__).paths'></a>
 
 `paths` [System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')
 
 The place of each file on this computer, by its path in the manifest\.
 
-<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string).inputJson'></a>
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string,System.Collections.Generic.IReadOnlyDictionary_string,System.Collections.Generic.IReadOnlyList_string__).inputJson'></a>
 
 `inputJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The input of the job as JSON text, or null\.
 
-<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string).checkpointJson'></a>
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string,System.Collections.Generic.IReadOnlyDictionary_string,System.Collections.Generic.IReadOnlyList_string__).checkpointJson'></a>
 
 `checkpointJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The checkpoint to continue from, or null to start from the beginning\.
 
-<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string).scratchDirectory'></a>
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string,System.Collections.Generic.IReadOnlyDictionary_string,System.Collections.Generic.IReadOnlyList_string__).scratchDirectory'></a>
 
 `scratchDirectory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The folder the job may write to\.
+
+<a name='DiGi.Node.UI.Create.NodeWorkerStartLine(DiGi.Node.Classes.PackageManifest,System.Collections.Generic.IReadOnlyDictionary_string,string_,string,string,string,System.Collections.Generic.IReadOnlyDictionary_string,System.Collections.Generic.IReadOnlyList_string__).inputPaths'></a>
+
+`inputPaths` [System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')
+
+The unpacked files of each input of a step by its name, or null for a task\.
 
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  

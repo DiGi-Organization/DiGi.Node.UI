@@ -277,3 +277,9 @@ The job finished\.
 `Error` 6
 
 The job failed\.
+
+<a name='DiGi.Node.UI.Enums.NodeWorkerMessageType.Output'></a>
+
+`Output` 7
+
+A file of an output of a step is complete\.

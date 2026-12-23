@@ -42,5 +42,10 @@ namespace DiGi.Node.UI.Enums
         /// The job failed.
         /// </summary>
         [Description("Error")] Error = 6,
+
+        /// <summary>
+        /// A file of an output of a step is complete.
+        /// </summary>
+        [Description("Output")] Output = 7,
     }
 }

@@ -85,3 +85,30 @@ The values, or null\.
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The text\.
+
+<a name='DiGi.Node.Worker.Query.MediaType(string,System.Collections.Generic.IReadOnlyList_string_)'></a>
+
+## Query\.MediaType\(string, IReadOnlyList\<string\>\) Method
+
+Gets the media type of an output file: the only one the output takes, whatever the file is called, or the one of several that belongs to the ending of its name\.
+
+```csharp
+internal static string? MediaType(string? fileName, System.Collections.Generic.IReadOnlyList<string> mediaTypes);
+```
+#### Parameters
+
+<a name='DiGi.Node.Worker.Query.MediaType(string,System.Collections.Generic.IReadOnlyList_string_).fileName'></a>
+
+`fileName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the file\.
+
+<a name='DiGi.Node.Worker.Query.MediaType(string,System.Collections.Generic.IReadOnlyList_string_).mediaTypes'></a>
+
+`mediaTypes` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
+The media types the output takes\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The media type as the manifest writes it, or null when none fits\.

@@ -25,7 +25,7 @@ namespace DiGi.Node.UI.Classes
         public NodeLogLevel NodeLogLevel { get; init; }
 
         /// <summary>
-        /// Gets the number of a checkpoint.
+        /// Gets the number of a checkpoint, or of a file within its output.
         /// </summary>
         public long Id { get; init; }
 
@@ -53,6 +53,21 @@ namespace DiGi.Node.UI.Classes
         /// Gets the type of an error, or null.
         /// </summary>
         public string? ErrorType { get; init; }
+
+        /// <summary>
+        /// Gets the name of an output, or null.
+        /// </summary>
+        public string? Name { get; init; }
+
+        /// <summary>
+        /// Gets the label of an output file, or null for objects. It is not checked and never a path.
+        /// </summary>
+        public string? FileName { get; init; }
+
+        /// <summary>
+        /// Gets the media type of an output file, or null for objects.
+        /// </summary>
+        public string? MediaType { get; init; }
 
         /// <summary>
         /// Gets a value indicating whether the job failed because it got no more memory.

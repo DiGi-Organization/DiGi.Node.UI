@@ -75,6 +75,7 @@ namespace DiGi.Node.Canary.Classes
                 [WorkerMessage.Type] = WorkerMessage.Start,
                 [WorkerMessage.Assembly] = name,
                 [WorkerMessage.EntryType] = typeof(NodeCanaryTask).FullName,
+                [WorkerMessage.IsStep] = false,
                 [WorkerMessage.Files] = new JsonObject() { [name] = path },
                 [WorkerMessage.Json] = new JsonObject() { ["probes"] = jsonNode_Probes }.ToJsonString(),
                 [WorkerMessage.CheckpointJson] = null,

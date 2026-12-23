@@ -9132,11 +9132,24 @@ public string? ErrorType { get; init; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.FileName'></a>
+
+## NodeWorkerMessage\.FileName Property
+
+Gets the label of an output file, or null for objects\. It is not checked and never a path\.
+
+```csharp
+public string? FileName { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Classes.NodeWorkerMessage.Id'></a>
 
 ## NodeWorkerMessage\.Id Property
 
-Gets the number of a checkpoint\.
+Gets the number of a checkpoint, or of a file within its output\.
 
 ```csharp
 public long Id { get; init; }
@@ -9171,6 +9184,19 @@ public string? Json { get; init; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.MediaType'></a>
+
+## NodeWorkerMessage\.MediaType Property
+
+Gets the media type of an output file, or null for objects\.
+
+```csharp
+public string? MediaType { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Classes.NodeWorkerMessage.Message'></a>
 
 ## NodeWorkerMessage\.Message Property
@@ -9179,6 +9205,19 @@ Gets the text of a progress, a log line or an error, or null\.
 
 ```csharp
 public string? Message { get; init; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerMessage.Name'></a>
+
+## NodeWorkerMessage\.Name Property
+
+Gets the name of an output, or null\.
+
+```csharp
+public string? Name { get; init; }
 ```
 
 #### Property Value
@@ -10569,6 +10608,32 @@ Implements [NodeSandboxMode](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.
 
 #### Property Value
 [DiGi\.Node\.Enums\.NodeSandboxMode](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodesandboxmode 'DiGi\.Node\.Enums\.NodeSandboxMode')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.OutputNames'></a>
+
+## WindowsNodeWorker\.OutputNames Property
+
+Gets the names of the outputs the manifest declares; none for a task\.
+
+```csharp
+public System.Collections.Generic.IReadOnlyList<string> OutputNames { get; init; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.Outputs'></a>
+
+## WindowsNodeWorker\.Outputs Property
+
+Gets the output files the worker told so far, in their order\.
+
+```csharp
+public System.Collections.Generic.IReadOnlyList<DiGi.Node.UI.Classes.NodeWorkerMessage> Outputs { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[NodeWorkerMessage](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerMessage 'DiGi\.Node\.UI\.Classes\.NodeWorkerMessage')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
 
 <a name='DiGi.Node.UI.Classes.WindowsNodeWorker.ProcessId'></a>
 

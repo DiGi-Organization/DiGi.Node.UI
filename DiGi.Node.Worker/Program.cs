@@ -1,3 +1,4 @@
+using DiGi.Node.Runtime.Classes;
 using DiGi.Node.Runtime.Interfaces;
 using DiGi.Node.UI.Classes;
 using DiGi.Node.UI.Constants;
@@ -62,8 +63,7 @@ namespace DiGi.Node.Worker
             int exitCode;
             try
             {
-                Run(line!, streamReader, nodeWorkerChannel);
-                exitCode = 0;
+                exitCode = Run(line!, streamReader, nodeWorkerChannel) ? 0 : ExitCode_Failed;
             }
             catch (Exception exception)
             {
@@ -76,7 +76,8 @@ namespace DiGi.Node.Worker
             Environment.Exit(exitCode);
         }
 
-        private static void Run(string line, StreamReader streamReader, NodeWorkerChannel nodeWorkerChannel)
+        // False when the job itself said that it failed; everything else that goes wrong is thrown.
+        private static bool Run(string line, StreamReader streamReader, NodeWorkerChannel nodeWorkerChannel)
         {
             using JsonDocument jsonDocument = JsonDocument.Parse(line);
             JsonElement jsonElement = jsonDocument.RootElement;
@@ -87,11 +88,16 @@ namespace DiGi.Node.Worker
                 paths[jsonProperty.Name] = jsonProperty.Value.GetString()!;
             }
 
+            // A step has a folder of its own beside its outputs, so what it writes there never meets them.
+            bool isStep = jsonElement.GetProperty(WorkerMessage.IsStep).GetBoolean();
+            string directory = jsonElement.GetProperty(WorkerMessage.ScratchDirectory).GetString()!;
+            string scratchDirectory = isStep ? Directory.CreateDirectory(Path.Combine(directory, "scratch")).FullName : directory;
+
             using NodeJobContext nodeJobContext = new(
                 nodeWorkerChannel,
                 jsonElement.GetProperty(WorkerMessage.Json).GetString(),
                 jsonElement.GetProperty(WorkerMessage.CheckpointJson).GetString(),
-                jsonElement.GetProperty(WorkerMessage.ScratchDirectory).GetString(),
+                scratchDirectory,
                 jsonElement.GetProperty(WorkerMessage.CheckpointBytes).GetInt32());
 
             Thread thread = new(() => Listen(streamReader, nodeJobContext)) { IsBackground = true };
@@ -100,14 +106,35 @@ namespace DiGi.Node.Worker
             NodePackageLoadContext nodePackageLoadContext = new(paths);
             string entryType = jsonElement.GetProperty(WorkerMessage.EntryType).GetString()!;
             Type type = nodePackageLoadContext.LoadEntry(jsonElement.GetProperty(WorkerMessage.Assembly).GetString()!).GetType(entryType, true)!;
-            if (Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.Public | BindingFlags.DoNotWrapExceptions, null, null, null) is not INodeTask nodeTask)
-            {
-                throw new InvalidOperationException(string.Concat("The type ", entryType, " is no INodeTask."));
-            }
+            object? entry = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.Public | BindingFlags.DoNotWrapExceptions, null, null, null);
 
-            // On the thread pool, where nothing waits for this thread.
-            string? resultJson = Task.Run(() => nodeTask.ExecuteAsync(nodeJobContext)).GetAwaiter().GetResult();
-            nodeJobContext.End();
+            string? resultJson;
+            if (isStep)
+            {
+                INodeStep nodeStep = entry as INodeStep ?? throw new InvalidOperationException(string.Concat("The type ", entryType, " is no INodeStep."));
+                using NodeStepContext nodeStepContext = new(nodeJobContext, new NodePackageSerializer(nodePackageLoadContext), nodeWorkerChannel, jsonElement, Path.Combine(directory, WorkerMessage.OutputsDirectory));
+
+                NodeStepResult nodeStepResult = Task.Run(() => nodeStep.ExecuteAsync(nodeStepContext)).GetAwaiter().GetResult() ?? throw new InvalidOperationException("The step gave no result.");
+                nodeJobContext.End();
+                if (!nodeStepResult.IsSucceeded)
+                {
+                    nodeWorkerChannel.WriteError("StepFailed", nodeStepResult.Message ?? "The step failed and gave no reason.");
+                    return false;
+                }
+
+                nodeStepContext.Close();
+
+                // The server takes no finished step without a result.
+                resultJson = nodeStepResult.SummaryJson ?? "{}";
+            }
+            else
+            {
+                INodeTask nodeTask = entry as INodeTask ?? throw new InvalidOperationException(string.Concat("The type ", entryType, " is no INodeTask."));
+
+                // On the thread pool, where nothing waits for this thread.
+                resultJson = Task.Run(() => nodeTask.ExecuteAsync(nodeJobContext)).GetAwaiter().GetResult();
+                nodeJobContext.End();
+            }
 
             if (resultJson is not null)
             {
@@ -124,6 +151,7 @@ namespace DiGi.Node.Worker
             }
 
             nodeWorkerChannel.Write(WorkerMessage.Result, x => x.WriteString(WorkerMessage.Json, resultJson));
+            return true;
         }
 
         // The lines of the tray after the first one. The tray is trusted, so a line that cannot be read ends the worker.

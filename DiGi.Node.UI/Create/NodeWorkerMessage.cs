@@ -64,6 +64,14 @@ namespace DiGi.Node.UI
                             ? new Classes.NodeWorkerMessage() { NodeWorkerMessageType = NodeWorkerMessageType.Result, Json = json }
                             : null;
 
+                    case WorkerMessage.Output:
+                        // The name of the file is judged with the output itself, where the user gets a reason.
+                        string? fileName = text(WorkerMessage.FileName);
+                        string? mediaType = text(WorkerMessage.MediaType);
+                        return DiGi.Node.Query.IsPortName(text(WorkerMessage.Name)) && number(WorkerMessage.Id) is >= 0 and < WorkerMessage.OutputFiles && (fileName is null) == (mediaType is null) && !(fileName?.Length > DiGi.Node.Constants.Limit.ArtifactFileNameLength) && (mediaType is null || DiGi.Node.Query.IsMediaType(mediaType))
+                            ? new Classes.NodeWorkerMessage() { NodeWorkerMessageType = NodeWorkerMessageType.Output, Name = text(WorkerMessage.Name), Id = number(WorkerMessage.Id)!.Value, FileName = fileName, MediaType = mediaType }
+                            : null;
+
                     case WorkerMessage.Error:
                         bool isOutOfMemory = jsonElement.TryGetProperty(WorkerMessage.OutOfMemory, out JsonElement jsonElement_OutOfMemory) && jsonElement_OutOfMemory.ValueKind == JsonValueKind.True;
                         return new Classes.NodeWorkerMessage()

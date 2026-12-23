@@ -139,5 +139,90 @@ namespace DiGi.Node.UI.Constants
         /// Whether the job failed because it got no more memory.
         /// </summary>
         internal const string OutOfMemory = "outOfMemory";
+
+        /// <summary>
+        /// From the worker: a file of an output is complete.
+        /// </summary>
+        internal const string Output = "output";
+
+        /// <summary>
+        /// Whether the package is a step and not a task.
+        /// </summary>
+        internal const string IsStep = "isStep";
+
+        /// <summary>
+        /// The inputs of a step, in the order of the request.
+        /// </summary>
+        internal const string Inputs = "inputs";
+
+        /// <summary>
+        /// The outputs a step may give, in the order of the manifest. The number of an output names its folder.
+        /// </summary>
+        internal const string Outputs = "outputs";
+
+        /// <summary>
+        /// The name of an input or output in the manifest.
+        /// </summary>
+        internal const string Name = "name";
+
+        /// <summary>
+        /// Whether an input or output holds objects and not files.
+        /// </summary>
+        internal const string IsObject = "isObject";
+
+        /// <summary>
+        /// Whether an output takes one only.
+        /// </summary>
+        internal const string IsSingle = "isSingle";
+
+        /// <summary>
+        /// The number of elements an input should have.
+        /// </summary>
+        internal const string ExpectedCount = "expectedCount";
+
+        /// <summary>
+        /// The number of elements an input has.
+        /// </summary>
+        internal const string ActualCount = "actualCount";
+
+        /// <summary>
+        /// The artifacts of an input.
+        /// </summary>
+        internal const string Artifacts = "artifacts";
+
+        /// <summary>
+        /// The place of an unpacked artifact on this computer.
+        /// </summary>
+        internal const string Path = "path";
+
+        /// <summary>
+        /// The id of an artifact.
+        /// </summary>
+        internal const string Sha256 = "sha256";
+
+        /// <summary>
+        /// The label of a file, or null for objects.
+        /// </summary>
+        internal const string FileName = "fileName";
+
+        /// <summary>
+        /// The media type of a file, or null for objects.
+        /// </summary>
+        internal const string MediaType = "mediaType";
+
+        /// <summary>
+        /// The media types an output takes; none for objects.
+        /// </summary>
+        internal const string MediaTypes = "mediaTypes";
+
+        /// <summary>
+        /// The folder of the finished outputs, inside the folder the job may write to.
+        /// </summary>
+        internal const string OutputsDirectory = "outputs";
+
+        /// <summary>
+        /// The most files one output of a step may take.
+        /// </summary>
+        internal const int OutputFiles = 1000;
     }
 }

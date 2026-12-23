@@ -65,13 +65,24 @@ namespace DiGi.Node.Worker.Classes
         /// <param name="exception">Why it failed.</param>
         public void WriteError(Exception exception)
         {
+            WriteError(exception.GetType().FullName, exception.Message, Query.IsOutOfMemory(exception));
+        }
+
+        /// <summary>
+        /// Writes that the job failed.
+        /// </summary>
+        /// <param name="errorType">The type of the error.</param>
+        /// <param name="message">Why it failed.</param>
+        /// <param name="isOutOfMemory">Whether there was no more memory.</param>
+        public void WriteError(string? errorType, string? message, bool isOutOfMemory = false)
+        {
             Write(
                 WorkerMessage.Error,
                 x =>
                 {
-                    x.WriteString(WorkerMessage.ErrorType, exception.GetType().FullName);
-                    x.WriteString(WorkerMessage.Message, Text(exception.Message));
-                    x.WriteBoolean(WorkerMessage.OutOfMemory, Query.IsOutOfMemory(exception));
+                    x.WriteString(WorkerMessage.ErrorType, errorType);
+                    x.WriteString(WorkerMessage.Message, Text(message));
+                    x.WriteBoolean(WorkerMessage.OutOfMemory, isOutOfMemory);
                 });
         }
 
