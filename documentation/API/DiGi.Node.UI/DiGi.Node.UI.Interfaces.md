@@ -443,6 +443,19 @@ System.Threading.Tasks.Task<DiGi.Node.UI.Classes.NodeWorkerOutcome> Completion {
 #### Property Value
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')
 
+<a name='DiGi.Node.UI.Interfaces.INodeWorker.IsCollecting'></a>
+
+## INodeWorker\.IsCollecting Property
+
+Gets whether the job has given its result and only its outputs are still taken\. Nothing of it runs anymore, so there is little to gain by stopping it\.
+
+```csharp
+bool IsCollecting { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
 <a name='DiGi.Node.UI.Interfaces.INodeWorker.NodeSandboxMode'></a>
 
 ## INodeWorker\.NodeSandboxMode Property

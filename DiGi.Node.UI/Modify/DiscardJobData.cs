@@ -21,6 +21,8 @@ namespace DiGi.Node.UI
                 nodeOutboxStore.Reject(nodeOutboxEntry.JobId);
             }
 
+            nodeOutboxStore.Clean();
+
             NodeJobStore nodeJobStore = new(dataDirectory);
             foreach (NodeJournalEntry nodeJournalEntry in nodeJobStore.Entries())
             {

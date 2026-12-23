@@ -3310,7 +3310,7 @@ The completion port the job reports to, or null\.
 
 ## NodeJobObject\.ActiveProcesses Property
 
-Gets the number of processes that run in the job now\.
+Gets the number of processes that run in the job now\. When Windows does not say, it counts as many: nobody may take the job for ended then\.
 
 ```csharp
 public int ActiveProcesses { get; }
@@ -3762,6 +3762,19 @@ public System.Guid ClaimId { get; }
 
 #### Property Value
 [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Node.UI.Classes.NodeJobSupervisor.IsCollecting'></a>
+
+## NodeJobSupervisor\.IsCollecting Property
+
+Gets whether the job has given its result and only its outputs are still taken\.
+
+```csharp
+public bool IsCollecting { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 <a name='DiGi.Node.UI.Classes.NodeJobSupervisor.JobId'></a>
 
@@ -4442,70 +4455,76 @@ public NodeOutboxEntry(DiGi.Node.UI.Classes.NodeOutboxEntry? nodeOutboxEntry);
 
 The instance to copy, or null for an empty instance\.
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset)'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_)'></a>
 
-## NodeOutboxEntry\(Guid, Guid, NodeOutboxKind, NodeJobReason, string, string, string, NodeJobMeasures, DateTimeOffset\) Constructor
+## NodeOutboxEntry\(Guid, Guid, NodeOutboxKind, NodeJobReason, string, string, string, NodeJobMeasures, DateTimeOffset, IEnumerable\<NodeOutboxOutput\>\) Constructor
 
 Initializes a new instance of the [NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry') class\.
 
 ```csharp
-public NodeOutboxEntry(System.Guid jobId, System.Guid claimId, DiGi.Node.UI.Enums.NodeOutboxKind kind, DiGi.Node.Enums.NodeJobReason reason, string? resultJson, string? errorType, string? message, DiGi.Node.Classes.NodeJobMeasures? measures, System.DateTimeOffset createdAt);
+public NodeOutboxEntry(System.Guid jobId, System.Guid claimId, DiGi.Node.UI.Enums.NodeOutboxKind kind, DiGi.Node.Enums.NodeJobReason reason, string? resultJson, string? errorType, string? message, DiGi.Node.Classes.NodeJobMeasures? measures, System.DateTimeOffset createdAt, System.Collections.Generic.IEnumerable<DiGi.Node.UI.Classes.NodeOutboxOutput>? nodeOutboxOutputs=null);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).jobId'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).jobId'></a>
 
 `jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
 
 The id of the job this transition belongs to\.
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).claimId'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).claimId'></a>
 
 `claimId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
 
 The id of the claim that owns this transition\.
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).kind'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).kind'></a>
 
 `kind` [NodeOutboxKind](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeOutboxKind 'DiGi\.Node\.UI\.Enums\.NodeOutboxKind')
 
 What kind of outbox entry this is\.
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).reason'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).reason'></a>
 
 `reason` [DiGi\.Node\.Enums\.NodeJobReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason 'DiGi\.Node\.Enums\.NodeJobReason')
 
 Why the job reached this transition\.
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).resultJson'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).resultJson'></a>
 
 `resultJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The result of the job as JSON, or null when the job carries no result\.
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).errorType'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).errorType'></a>
 
 `errorType` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The type of the error that stopped the job, or null when no error occurred\.
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).message'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).message'></a>
 
 `message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The message that describes the transition, or null when nothing is reported\.
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).measures'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).measures'></a>
 
 `measures` [DiGi\.Node\.Classes\.NodeJobMeasures](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobmeasures 'DiGi\.Node\.Classes\.NodeJobMeasures')
 
 The measures of the job, or null when the job carries no measures\.
 
-<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset).createdAt'></a>
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).createdAt'></a>
 
 `createdAt` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
 
 When this entry was written to the outbox\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Guid,System.Guid,DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.DateTimeOffset,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).nodeOutboxOutputs'></a>
+
+`nodeOutboxOutputs` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[NodeOutboxOutput](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxOutput 'DiGi\.Node\.UI\.Classes\.NodeOutboxOutput')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The outputs of a finished step in the order of their files, or null when there are none\.
 
 <a name='DiGi.Node.UI.Classes.NodeOutboxEntry.NodeOutboxEntry(System.Text.Json.Nodes.JsonObject)'></a>
 
@@ -4616,6 +4635,19 @@ public string? Message { get; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Classes.NodeOutboxEntry.Outputs'></a>
+
+## NodeOutboxEntry\.Outputs Property
+
+Gets the outputs of a finished step in the order of their files, or null when there are none\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeOutboxOutput>? Outputs { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeOutboxOutput](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxOutput 'DiGi\.Node\.UI\.Classes\.NodeOutboxOutput')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
 <a name='DiGi.Node.UI.Classes.NodeOutboxEntry.Reason'></a>
 
 ## NodeOutboxEntry\.Reason Property
@@ -4637,6 +4669,181 @@ Gets the result of the job as JSON, or null when the job carries no result\.
 
 ```csharp
 public string? ResultJson { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput'></a>
+
+## NodeOutboxOutput Class
+
+One output of a finished step that waits in the outbox for its upload\. Its parts lie beside the entry, at [OutputPartPath\(string, int, int\)](DiGi.Node.UI.md#DiGi.Node.UI.Query.OutputPartPath(string,int,int) 'DiGi\.Node\.UI\.Query\.OutputPartPath\(string, int, int\)')\.
+
+```csharp
+public class NodeOutboxOutput : DiGi.Core.Classes.SerializableObject, DiGi.Node.Interfaces.INodeSerializableObject, DiGi.Node.Interfaces.INodeObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → NodeOutboxOutput
+
+Implements [DiGi\.Node\.Interfaces\.INodeSerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeserializableobject 'DiGi\.Node\.Interfaces\.INodeSerializableObject'), [DiGi\.Node\.Interfaces\.INodeObject](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.inodeobject 'DiGi\.Node\.Interfaces\.INodeObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.NodeOutboxOutput(DiGi.Node.UI.Classes.NodeOutboxOutput)'></a>
+
+## NodeOutboxOutput\(NodeOutboxOutput\) Constructor
+
+Initializes a new instance of the [NodeOutboxOutput](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxOutput 'DiGi\.Node\.UI\.Classes\.NodeOutboxOutput') class as a copy of another instance\.
+
+```csharp
+public NodeOutboxOutput(DiGi.Node.UI.Classes.NodeOutboxOutput? nodeOutboxOutput);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.NodeOutboxOutput(DiGi.Node.UI.Classes.NodeOutboxOutput).nodeOutboxOutput'></a>
+
+`nodeOutboxOutput` [NodeOutboxOutput](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxOutput 'DiGi\.Node\.UI\.Classes\.NodeOutboxOutput')
+
+The instance to copy, or null for an empty instance\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.NodeOutboxOutput(string,DiGi.Node.Enums.NodeArtifactKind,string,string,string,int)'></a>
+
+## NodeOutboxOutput\(string, NodeArtifactKind, string, string, string, int\) Constructor
+
+Initializes a new instance of the [NodeOutboxOutput](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxOutput 'DiGi\.Node\.UI\.Classes\.NodeOutboxOutput') class\.
+
+```csharp
+public NodeOutboxOutput(string? name, DiGi.Node.Enums.NodeArtifactKind nodeArtifactKind, string? sha256, string? mediaType, string? fileName, int partCount);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.NodeOutboxOutput(string,DiGi.Node.Enums.NodeArtifactKind,string,string,string,int).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the output in the manifest\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.NodeOutboxOutput(string,DiGi.Node.Enums.NodeArtifactKind,string,string,string,int).nodeArtifactKind'></a>
+
+`nodeArtifactKind` [DiGi\.Node\.Enums\.NodeArtifactKind](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeartifactkind 'DiGi\.Node\.Enums\.NodeArtifactKind')
+
+Whether the output holds objects or is a file\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.NodeOutboxOutput(string,DiGi.Node.Enums.NodeArtifactKind,string,string,string,int).sha256'></a>
+
+`sha256` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The id of the content\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.NodeOutboxOutput(string,DiGi.Node.Enums.NodeArtifactKind,string,string,string,int).mediaType'></a>
+
+`mediaType` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The media type of a file, or null for objects\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.NodeOutboxOutput(string,DiGi.Node.Enums.NodeArtifactKind,string,string,string,int).fileName'></a>
+
+`fileName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name the package gave the file, or null for objects\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.NodeOutboxOutput(string,DiGi.Node.Enums.NodeArtifactKind,string,string,string,int).partCount'></a>
+
+`partCount` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of parts it was packed into\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.NodeOutboxOutput(System.Text.Json.Nodes.JsonObject)'></a>
+
+## NodeOutboxOutput\(JsonObject\) Constructor
+
+Initializes a new instance of the [NodeOutboxOutput](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxOutput 'DiGi\.Node\.UI\.Classes\.NodeOutboxOutput') class from its JSON representation\.
+
+```csharp
+public NodeOutboxOutput(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.NodeOutboxOutput(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to read\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.FileName'></a>
+
+## NodeOutboxOutput\.FileName Property
+
+Gets the name the package gave the file, or null for objects\.
+
+```csharp
+public string? FileName { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.Kind'></a>
+
+## NodeOutboxOutput\.Kind Property
+
+Gets whether the output holds objects or is a file\.
+
+```csharp
+public DiGi.Node.Enums.NodeArtifactKind Kind { get; }
+```
+
+#### Property Value
+[DiGi\.Node\.Enums\.NodeArtifactKind](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodeartifactkind 'DiGi\.Node\.Enums\.NodeArtifactKind')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.MediaType'></a>
+
+## NodeOutboxOutput\.MediaType Property
+
+Gets the media type of a file, or null for objects\.
+
+```csharp
+public string? MediaType { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.Name'></a>
+
+## NodeOutboxOutput\.Name Property
+
+Gets the name of the output in the manifest\.
+
+```csharp
+public string? Name { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.PartCount'></a>
+
+## NodeOutboxOutput\.PartCount Property
+
+Gets the number of parts it was packed into\.
+
+```csharp
+public int PartCount { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxOutput.Sha256'></a>
+
+## NodeOutboxOutput\.Sha256 Property
+
+Gets the id of the content\.
+
+```csharp
+public string? Sha256 { get; }
 ```
 
 #### Property Value
@@ -4730,7 +4937,7 @@ Implements [Dispose\(\)](https://learn.microsoft.com/en-us/dotnet/api/system.idi
 
 ## NodeOutboxStore Class
 
-The final transitions the server has not confirmed \(16 §6\.1\): `outbox\<jobId>.json`, written atomically, and the refused ones in `outbox\rejected`\.
+The final transitions the server has not confirmed \(16 §6\.1\): `outbox\<jobId>.json`, written atomically, and the refused ones in `outbox\rejected`\. The outputs of a finished step lie beside its entry in `outbox\<jobId>`\. They are written first, so a folder without an entry belongs to nothing\.
 
 ```csharp
 public class NodeOutboxStore
@@ -4763,6 +4970,16 @@ The data folder of the tray\.
 The clock, or null for the system clock\.
 ### Methods
 
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.Clean()'></a>
+
+## NodeOutboxStore\.Clean\(\) Method
+
+Deletes the outputs no entry names: the tray ended while it collected them, and the job runs again\. Only for the start, before any job runs\.
+
+```csharp
+public void Clean();
+```
+
 <a name='DiGi.Node.UI.Classes.NodeOutboxStore.Contains(System.Guid)'></a>
 
 ## NodeOutboxStore\.Contains\(Guid\) Method
@@ -4784,6 +5001,23 @@ The job\.
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when one waits\.
 
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.DiscardOutputs(System.Guid)'></a>
+
+## NodeOutboxStore\.DiscardOutputs\(Guid\) Method
+
+Deletes the outputs of a job whose result nobody wants\.
+
+```csharp
+public void DiscardOutputs(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.DiscardOutputs(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
 <a name='DiGi.Node.UI.Classes.NodeOutboxStore.Entries()'></a>
 
 ## NodeOutboxStore\.Entries\(\) Method
@@ -4798,11 +5032,32 @@ public System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeOutboxEntry> Ent
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeOutboxEntry](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxEntry 'DiGi\.Node\.UI\.Classes\.NodeOutboxEntry')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The entries\.
 
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.OutputDirectory(System.Guid)'></a>
+
+## NodeOutboxStore\.OutputDirectory\(Guid\) Method
+
+Gets the folder with the outputs of a job\.
+
+```csharp
+public string OutputDirectory(System.Guid jobId);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutboxStore.OutputDirectory(System.Guid).jobId'></a>
+
+`jobId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The job\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The path; the folder exists only for a step with outputs\.
+
 <a name='DiGi.Node.UI.Classes.NodeOutboxStore.Reject(System.Guid)'></a>
 
 ## NodeOutboxStore\.Reject\(Guid\) Method
 
-Keeps a refused transition for diagnostics, away from the waiting ones\.
+Keeps a refused transition and its outputs for diagnostics, away from the waiting ones\.
 
 ```csharp
 public void Reject(System.Guid jobId);
@@ -4819,7 +5074,7 @@ The job\.
 
 ## NodeOutboxStore\.Remove\(Guid\) Method
 
-Removes a transition the server accepted\.
+Removes a transition the server accepted, and its outputs\.
 
 ```csharp
 public void Remove(System.Guid jobId);
@@ -4836,7 +5091,7 @@ The job\.
 
 ## NodeOutboxStore\.Sweep\(\) Method
 
-Deletes the refused transitions older than 7 days\.
+Deletes the refused transitions and their outputs older than 7 days\.
 
 ```csharp
 public void Sweep();
@@ -4846,7 +5101,7 @@ public void Sweep();
 
 ## NodeOutboxStore\.Write\(NodeOutboxEntry\) Method
 
-Writes a transition, before its first post\.
+Writes a transition, before its first post\. One without outputs takes the place of those collected before, which are deleted\.
 
 ```csharp
 public bool Write(DiGi.Node.UI.Classes.NodeOutboxEntry nodeOutboxEntry);
@@ -4862,6 +5117,168 @@ The transition\.
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 true when it is on disk\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector'></a>
+
+## NodeOutputCollector Class
+
+Takes the outputs of a finished step out of its sandbox folder into the outbox, checked and packed into parts \(18 §3\.1, §4\.2\)\. It runs after the last process of the job has ended and before the folder is deleted\.
+Code of the package wrote that folder, so nothing in it is trusted: neither the files nor the folders between them\.
+
+```csharp
+internal sealed class NodeOutputCollector
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → NodeOutputCollector
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.NodeOutputCollector(DiGi.Node.Classes.PackageManifest,string,System.Func_bool_)'></a>
+
+## NodeOutputCollector\(PackageManifest, string, Func\<bool\>\) Constructor
+
+Initializes a new instance of the [NodeOutputCollector](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutputCollector 'DiGi\.Node\.UI\.Classes\.NodeOutputCollector') class\.
+
+```csharp
+public NodeOutputCollector(DiGi.Node.Classes.PackageManifest packageManifest, string directory_Outbox, System.Func<bool>? func_HasSpace=null);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.NodeOutputCollector(DiGi.Node.Classes.PackageManifest,string,System.Func_bool_).packageManifest'></a>
+
+`packageManifest` [DiGi\.Node\.Classes\.PackageManifest](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.packagemanifest 'DiGi\.Node\.Classes\.PackageManifest')
+
+The verified manifest of the package\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.NodeOutputCollector(DiGi.Node.Classes.PackageManifest,string,System.Func_bool_).directory_Outbox'></a>
+
+`directory_Outbox` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder of the job in the outbox\. What it holds from an earlier run is deleted\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.NodeOutputCollector(DiGi.Node.Classes.PackageManifest,string,System.Func_bool_).func_HasSpace'></a>
+
+`func_HasSpace` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System\.Func\`1')
+
+Says whether there is still room on the disk, or null\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.ContentBytes'></a>
+
+## NodeOutputCollector\.ContentBytes Property
+
+Gets the largest size of one output file, unpacked\.
+
+```csharp
+public long ContentBytes { get; init; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.ElementCount'></a>
+
+## NodeOutputCollector\.ElementCount Property
+
+Gets the largest number of objects in one output\.
+
+```csharp
+public int ElementCount { get; init; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.OutputBytes'></a>
+
+## NodeOutputCollector\.OutputBytes Property
+
+Gets the largest packed size of all outputs together, or null for the limit of the manifest\.
+
+```csharp
+public System.Nullable<long> OutputBytes { get; init; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.PartBytes'></a>
+
+## NodeOutputCollector\.PartBytes Property
+
+Gets the packed size at which a part ends\.
+
+```csharp
+public long PartBytes { get; init; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.StoredBytes'></a>
+
+## NodeOutputCollector\.StoredBytes Property
+
+Gets the largest packed size of one output file\.
+
+```csharp
+public long StoredBytes { get; init; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.Timeout'></a>
+
+## NodeOutputCollector\.Timeout Property
+
+Gets the longest time for all outputs together\.
+
+```csharp
+public System.TimeSpan Timeout { get; init; }
+```
+
+#### Property Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.Collect(string,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeWorkerMessage_,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.Threading.CancellationToken)'></a>
+
+## NodeOutputCollector\.Collect\(string, IEnumerable\<NodeWorkerMessage\>, NodeWorkerOutcome, CancellationToken\) Method
+
+Collects the outputs\. When one does not fit, none is kept and the job fails\.
+
+```csharp
+public DiGi.Node.UI.Classes.NodeWorkerOutcome Collect(string directory_Sandbox, System.Collections.Generic.IEnumerable<DiGi.Node.UI.Classes.NodeWorkerMessage> nodeWorkerMessages, DiGi.Node.UI.Classes.NodeWorkerOutcome nodeWorkerOutcome, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.Collect(string,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeWorkerMessage_,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.Threading.CancellationToken).directory_Sandbox'></a>
+
+`directory_Sandbox` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The sandbox folder of the job\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.Collect(string,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeWorkerMessage_,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.Threading.CancellationToken).nodeWorkerMessages'></a>
+
+`nodeWorkerMessages` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[NodeWorkerMessage](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerMessage 'DiGi\.Node\.UI\.Classes\.NodeWorkerMessage')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The files the worker told, each one once\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.Collect(string,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeWorkerMessage_,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.Threading.CancellationToken).nodeWorkerOutcome'></a>
+
+`nodeWorkerOutcome` [NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')
+
+The successful end of the job\.
+
+<a name='DiGi.Node.UI.Classes.NodeOutputCollector.Collect(string,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeWorkerMessage_,DiGi.Node.UI.Classes.NodeWorkerOutcome,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that ends the collecting; the job then counts as canceled\.
+
+#### Returns
+[NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')  
+The same end with its outputs, or the end that takes its place\.
 
 <a name='DiGi.Node.UI.Classes.NodePackageCache'></a>
 
@@ -5417,6 +5834,389 @@ The length in bytes of the HTTP content\.
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 [true](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/builtin\-types/bool') if [length](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartContent.TryComputeLength(long).length 'DiGi\.Node\.UI\.Classes\.NodePartContent\.TryComputeLength\(long\)\.length') is a valid length; otherwise, [false](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/builtin\-types/bool')\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream'></a>
+
+## NodePartStream Class
+
+Packs what is written to it into numbered files, each one complete gzip stream, as the server takes them one by one \(18 §4\.2\)\.
+
+```csharp
+internal sealed class NodePartStream : System.IO.Stream
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.MarshalByRefObject](https://learn.microsoft.com/en-us/dotnet/api/system.marshalbyrefobject 'System\.MarshalByRefObject') → [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream') → NodePartStream
+### Constructors
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.NodePartStream(string,int,long,long)'></a>
+
+## NodePartStream\(string, int, long, long\) Constructor
+
+Initializes a new instance of the [NodePartStream](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream 'DiGi\.Node\.UI\.Classes\.NodePartStream') class\.
+
+```csharp
+public NodePartStream(string directory, int index, long partBytes, long maxStoredBytes);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.NodePartStream(string,int,long,long).directory'></a>
+
+`directory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder of the job in the outbox\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.NodePartStream(string,int,long,long).index'></a>
+
+`index` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The place of the output in the outbox entry, from 0\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.NodePartStream(string,int,long,long).partBytes'></a>
+
+`partBytes` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The packed size at which a part ends; it becomes a little larger\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.NodePartStream(string,int,long,long).maxStoredBytes'></a>
+
+`maxStoredBytes` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The largest packed size of all parts together\.
+### Properties
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.CanRead'></a>
+
+## NodePartStream\.CanRead Property
+
+When overridden in a derived class, gets a value indicating whether the current stream supports reading\.
+
+```csharp
+public override bool CanRead { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.CanSeek'></a>
+
+## NodePartStream\.CanSeek Property
+
+When overridden in a derived class, gets a value indicating whether the current stream supports seeking\.
+
+```csharp
+public override bool CanSeek { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.CanWrite'></a>
+
+## NodePartStream\.CanWrite Property
+
+When overridden in a derived class, gets a value indicating whether the current stream supports writing\.
+
+```csharp
+public override bool CanWrite { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.IsTooLarge'></a>
+
+## NodePartStream\.IsTooLarge Property
+
+Gets whether the writing ended because the parts became larger than allowed\.
+
+```csharp
+public bool IsTooLarge { get; private set; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Length'></a>
+
+## NodePartStream\.Length Property
+
+When overridden in a derived class, gets the length in bytes of the stream\.
+
+```csharp
+public override long Length { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+#### Exceptions
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+A class derived from [Stream](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/Stream 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/Stream') does not support seeking\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.PartCount'></a>
+
+## NodePartStream\.PartCount Property
+
+Gets the number of parts begun so far\.
+
+```csharp
+public int PartCount { get; private set; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Position'></a>
+
+## NodePartStream\.Position Property
+
+When overridden in a derived class, gets or sets the position within the current stream\.
+
+```csharp
+public override long Position { get; set; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support seeking\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.StoredBytes'></a>
+
+## NodePartStream\.StoredBytes Property
+
+Gets the packed size of the parts so far\.
+
+```csharp
+public long StoredBytes { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+### Methods
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Complete()'></a>
+
+## NodePartStream\.Complete\(\) Method
+
+Ends the last part\. Without this the parts are not complete\.
+
+```csharp
+public void Complete();
+```
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Dispose(bool)'></a>
+
+## NodePartStream\.Dispose\(bool\) Method
+
+Releases the unmanaged resources used by the [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream') and optionally releases the managed resources\.
+
+```csharp
+protected override void Dispose(bool disposing);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Dispose(bool).disposing'></a>
+
+`disposing` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+[true](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/builtin\-types/bool') to release both managed and unmanaged resources; [false](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/builtin\-types/bool') to release only unmanaged resources\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Flush()'></a>
+
+## NodePartStream\.Flush\(\) Method
+
+When overridden in a derived class, clears all buffers for this stream and causes any buffered data to be written to the underlying device\.
+
+```csharp
+public override void Flush();
+```
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int)'></a>
+
+## NodePartStream\.Read\(byte\[\], int, int\) Method
+
+When overridden in a derived class, reads a sequence of bytes from the current stream and advances the position within the stream by the number of bytes read\.
+
+```csharp
+public override int Read(byte[] buffer, int offset, int count);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).buffer'></a>
+
+`buffer` [System\.Byte](https://learn.microsoft.com/en-us/dotnet/api/system.byte 'System\.Byte')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+An array of bytes\. When this method returns, the buffer contains the specified byte array with the values between [offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Read\(byte\[\], int, int\)\.offset') and \([offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Read\(byte\[\], int, int\)\.offset') \+ [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Read\(byte\[\], int, int\)\.count') \- 1\) replaced by the bytes read from the current source\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).offset'></a>
+
+`offset` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The zero\-based byte offset in [buffer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).buffer 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Read\(byte\[\], int, int\)\.buffer') at which to begin storing the data read from the current stream\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).count'></a>
+
+`count` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The maximum number of bytes to be read from the current stream\.
+
+#### Returns
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')  
+The total number of bytes read into the buffer\. This can be less than the number of bytes requested if that many bytes are not currently available, or zero \(0\) if the end of the stream has been reached\.
+
+#### Exceptions
+
+[System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
+The sum of [offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Read\(byte\[\], int, int\)\.offset') and [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Read\(byte\[\], int, int\)\.count') is larger than the buffer length\.
+
+[System\.ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception 'System\.ArgumentNullException')  
+[buffer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).buffer 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Read\(byte\[\], int, int\)\.buffer') is [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null')\.
+
+[System\.ArgumentOutOfRangeException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentoutofrangeexception 'System\.ArgumentOutOfRangeException')  
+[offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Read\(byte\[\], int, int\)\.offset') or [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Read(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Read\(byte\[\], int, int\)\.count') is negative\.
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support reading\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Seek(long,System.IO.SeekOrigin)'></a>
+
+## NodePartStream\.Seek\(long, SeekOrigin\) Method
+
+When overridden in a derived class, sets the position within the current stream\.
+
+```csharp
+public override long Seek(long offset, System.IO.SeekOrigin origin);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Seek(long,System.IO.SeekOrigin).offset'></a>
+
+`offset` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+A byte offset relative to the [origin](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Seek(long,System.IO.SeekOrigin).origin 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Seek\(long, System\.IO\.SeekOrigin\)\.origin') parameter\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Seek(long,System.IO.SeekOrigin).origin'></a>
+
+`origin` [System\.IO\.SeekOrigin](https://learn.microsoft.com/en-us/dotnet/api/system.io.seekorigin 'System\.IO\.SeekOrigin')
+
+A value of type [System\.IO\.SeekOrigin](https://learn.microsoft.com/en-us/dotnet/api/system.io.seekorigin 'System\.IO\.SeekOrigin') indicating the reference point used to obtain the new position\.
+
+#### Returns
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')  
+The new position within the current stream\.
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support seeking, such as if the stream is constructed from a pipe or console output\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.SetLength(long)'></a>
+
+## NodePartStream\.SetLength\(long\) Method
+
+When overridden in a derived class, sets the length of the current stream\.
+
+```csharp
+public override void SetLength(long value);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.SetLength(long).value'></a>
+
+`value` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The desired length of the current stream in bytes\.
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support both writing and seeking, such as if the stream is constructed from a pipe or console output\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int)'></a>
+
+## NodePartStream\.Write\(byte\[\], int, int\) Method
+
+When overridden in a derived class, writes a sequence of bytes to the current stream and advances the current position within this stream by the number of bytes written\.
+
+```csharp
+public override void Write(byte[] buffer, int offset, int count);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int).buffer'></a>
+
+`buffer` [System\.Byte](https://learn.microsoft.com/en-us/dotnet/api/system.byte 'System\.Byte')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+An array of bytes\. This method copies [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Write\(byte\[\], int, int\)\.count') bytes from [buffer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int).buffer 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Write\(byte\[\], int, int\)\.buffer') to the current stream\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int).offset'></a>
+
+`offset` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The zero\-based byte offset in [buffer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int).buffer 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Write\(byte\[\], int, int\)\.buffer') at which to begin copying bytes to the current stream\.
+
+<a name='DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int).count'></a>
+
+`count` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of bytes to be written to the current stream\.
+
+#### Exceptions
+
+[System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
+The sum of [offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Write\(byte\[\], int, int\)\.offset') and [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Write\(byte\[\], int, int\)\.count') is greater than the buffer length\.
+
+[System\.ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception 'System\.ArgumentNullException')  
+[buffer](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int).buffer 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Write\(byte\[\], int, int\)\.buffer') is [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null')\.
+
+[System\.ArgumentOutOfRangeException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentoutofrangeexception 'System\.ArgumentOutOfRangeException')  
+[offset](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int).offset 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Write\(byte\[\], int, int\)\.offset') or [count](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodePartStream.Write(byte[],int,int).count 'DiGi\.Node\.UI\.Classes\.NodePartStream\.Write\(byte\[\], int, int\)\.count') is negative\.
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occured, such as the specified file cannot be found\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support writing\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+[System\.IO\.Stream\.Write\(System\.Byte\[\],System\.Int32,System\.Int32\)](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream.write#system-io-stream-write(system-byte[]-system-int32-system-int32) 'System\.IO\.Stream\.Write\(System\.Byte\[\],System\.Int32,System\.Int32\)') was called after the stream was closed\.
 
 <a name='DiGi.Node.UI.Classes.NodePowerRequest'></a>
 
@@ -9307,52 +10107,58 @@ public NodeWorkerOutcome(DiGi.Node.UI.Classes.NodeWorkerOutcome? nodeWorkerOutco
 
 The instance to copy, or null for an empty instance\.
 
-<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures)'></a>
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_)'></a>
 
-## NodeWorkerOutcome\(NodeOutboxKind, NodeJobReason, string, string, string, NodeJobMeasures\) Constructor
+## NodeWorkerOutcome\(NodeOutboxKind, NodeJobReason, string, string, string, NodeJobMeasures, IEnumerable\<NodeOutboxOutput\>\) Constructor
 
 Initializes a new instance of the [NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome') class\.
 
 ```csharp
-public NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind kind, DiGi.Node.Enums.NodeJobReason reason, string? resultJson, string? errorType, string? message, DiGi.Node.Classes.NodeJobMeasures? measures);
+public NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind kind, DiGi.Node.Enums.NodeJobReason reason, string? resultJson, string? errorType, string? message, DiGi.Node.Classes.NodeJobMeasures? measures, System.Collections.Generic.IEnumerable<DiGi.Node.UI.Classes.NodeOutboxOutput>? nodeOutboxOutputs=null);
 ```
 #### Parameters
 
-<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).kind'></a>
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).kind'></a>
 
 `kind` [NodeOutboxKind](DiGi.Node.UI.Enums.md#DiGi.Node.UI.Enums.NodeOutboxKind 'DiGi\.Node\.UI\.Enums\.NodeOutboxKind')
 
 Where the outcome of the job was handed to\.
 
-<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).reason'></a>
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).reason'></a>
 
 `reason` [DiGi\.Node\.Enums\.NodeJobReason](https://learn.microsoft.com/en-us/dotnet/api/digi.node.enums.nodejobreason 'DiGi\.Node\.Enums\.NodeJobReason')
 
 Why the job ended the way it did\.
 
-<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).resultJson'></a>
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).resultJson'></a>
 
 `resultJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The serialized result of the job, or null when the job produced none\.
 
-<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).errorType'></a>
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).errorType'></a>
 
 `errorType` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The type of the error that ended the job, or null when the job did not fail\.
 
-<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).message'></a>
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).message'></a>
 
 `message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The message that describes the outcome, or null when none was recorded\.
 
-<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures).measures'></a>
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).measures'></a>
 
 `measures` [DiGi\.Node\.Classes\.NodeJobMeasures](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodejobmeasures 'DiGi\.Node\.Classes\.NodeJobMeasures')
 
 The measures of the job, or null when none were recorded\.
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(DiGi.Node.UI.Enums.NodeOutboxKind,DiGi.Node.Enums.NodeJobReason,string,string,string,DiGi.Node.Classes.NodeJobMeasures,System.Collections.Generic.IEnumerable_DiGi.Node.UI.Classes.NodeOutboxOutput_).nodeOutboxOutputs'></a>
+
+`nodeOutboxOutputs` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[NodeOutboxOutput](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxOutput 'DiGi\.Node\.UI\.Classes\.NodeOutboxOutput')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The outputs of a finished step in the order of their files, or null when there are none\.
 
 <a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.NodeWorkerOutcome(System.Text.Json.Nodes.JsonObject)'></a>
 
@@ -9423,6 +10229,19 @@ public string? Message { get; }
 
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.Outputs'></a>
+
+## NodeWorkerOutcome\.Outputs Property
+
+Gets the outputs of a finished step in the order of their files, or null when there are none\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.Node.UI.Classes.NodeOutboxOutput>? Outputs { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[NodeOutboxOutput](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxOutput 'DiGi\.Node\.UI\.Classes\.NodeOutboxOutput')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
 
 <a name='DiGi.Node.UI.Classes.NodeWorkerOutcome.Reason'></a>
 
@@ -9696,6 +10515,19 @@ public int MemoryMiB { get; init; }
 
 #### Property Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Node.UI.Classes.NodeWorkerStart.NodeOutputCollector'></a>
+
+## NodeWorkerStart\.NodeOutputCollector Property
+
+Gets what takes the outputs of a step when it has finished, or null for a task\.
+
+```csharp
+internal DiGi.Node.UI.Classes.NodeOutputCollector? NodeOutputCollector { internal get; internal init; }
+```
+
+#### Property Value
+[NodeOutputCollector](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutputCollector 'DiGi\.Node\.UI\.Classes\.NodeOutputCollector')
 
 <a name='DiGi.Node.UI.Classes.NodeWorkerStart.PackageManifest'></a>
 
@@ -10594,6 +11426,34 @@ public string ErrorText { get; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.IsCollecting'></a>
+
+## WindowsNodeWorker\.IsCollecting Property
+
+Gets whether the job has given its result and only its outputs are still taken\. Nothing of it runs anymore, so there is little to gain by stopping it\.
+
+```csharp
+public bool IsCollecting { get; }
+```
+
+Implements [IsCollecting](DiGi.Node.UI.Interfaces.md#DiGi.Node.UI.Interfaces.INodeWorker.IsCollecting 'DiGi\.Node\.UI\.Interfaces\.INodeWorker\.IsCollecting')
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorker.NodeOutputCollector'></a>
+
+## WindowsNodeWorker\.NodeOutputCollector Property
+
+Gets what takes the outputs of a step when it has finished, or null for a task\.
+
+```csharp
+public DiGi.Node.UI.Classes.NodeOutputCollector? NodeOutputCollector { get; init; }
+```
+
+#### Property Value
+[NodeOutputCollector](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutputCollector 'DiGi\.Node\.UI\.Classes\.NodeOutputCollector')
+
 <a name='DiGi.Node.UI.Classes.WindowsNodeWorker.NodeSandboxMode'></a>
 
 ## WindowsNodeWorker\.NodeSandboxMode Property
@@ -10814,6 +11674,19 @@ public System.Net.Http.HttpClient? HttpClient { get; init; }
 
 #### Property Value
 [System\.Net\.Http\.HttpClient](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient 'System\.Net\.Http\.HttpClient')
+
+<a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.NodeOutboxStore'></a>
+
+## WindowsNodeWorkerHost\.NodeOutboxStore Property
+
+Gets where the outputs of steps wait\. Without it no step starts\.
+
+```csharp
+public DiGi.Node.UI.Classes.NodeOutboxStore? NodeOutboxStore { get; init; }
+```
+
+#### Property Value
+[NodeOutboxStore](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeOutboxStore 'DiGi\.Node\.UI\.Classes\.NodeOutboxStore')
 
 <a name='DiGi.Node.UI.Classes.WindowsNodeWorkerHost.RuntimeApi'></a>
 

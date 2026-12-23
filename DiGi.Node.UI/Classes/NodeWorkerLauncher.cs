@@ -122,12 +122,19 @@ namespace DiGi.Node.UI.Classes
                 return null;
             }
 
+            bool isStep = packageManifest!.Kind == PackageKind.Step;
+            if (isStep && nodeWorkerStart.NodeOutputCollector is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: nothing would take the outputs of step {JobId}, so it is not started", nameof(NodeWorkerLauncher), nodeWorkerStart.JobId);
+                return null;
+            }
+
             NodeSandbox nodeSandbox = new();
             bool isRunning = false;
             try
             {
                 Guid jobId = nodeWorkerStart.JobId;
-                if (!nodeCoreAllocator.TryTake(jobId, nodeWorkerStart.Threads, packageManifest!.Resources?.MinThreads ?? 1, out NodeCoreGrant? nodeCoreGrant))
+                if (!nodeCoreAllocator.TryTake(jobId, nodeWorkerStart.Threads, packageManifest.Resources?.MinThreads ?? 1, out NodeCoreGrant? nodeCoreGrant))
                 {
                     Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Type}: job {JobId} asks for {Threads} threads and not enough are free", nameof(NodeWorkerLauncher), jobId, nodeWorkerStart.Threads);
                     return null;
@@ -182,7 +189,12 @@ namespace DiGi.Node.UI.Classes
                     return null;
                 }
 
-                WindowsNodeWorker result = new(nodeSandbox, nodeSandboxMode, nodeCoreGrant.Threads, nodeWorkerStart.SpeedSingle, packageManifest.Capabilities?.Contains(DiGi.Node.Constants.Capability.Gpu) == true, nodeWorkerStart.WallClock, CancelGrace) { AllowOnBattery = packageManifest.Requirements?.Minimum?.AllowOnBattery != false, OutputNames = packageManifest.Kind == PackageKind.Step ? [.. (packageManifest.Outputs ?? []).ConvertAll(x => x.Name!)] : [] };
+                WindowsNodeWorker result = new(nodeSandbox, nodeSandboxMode, nodeCoreGrant.Threads, nodeWorkerStart.SpeedSingle, packageManifest.Capabilities?.Contains(DiGi.Node.Constants.Capability.Gpu) == true, nodeWorkerStart.WallClock, CancelGrace)
+                {
+                    AllowOnBattery = packageManifest.Requirements?.Minimum?.AllowOnBattery != false,
+                    OutputNames = isStep ? [.. (packageManifest.Outputs ?? []).ConvertAll(x => x.Name!)] : [],
+                    NodeOutputCollector = isStep ? nodeWorkerStart.NodeOutputCollector : null,
+                };
                 result.Run(line);
                 isRunning = true;
                 return result;

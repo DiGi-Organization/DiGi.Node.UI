@@ -1,3 +1,4 @@
+using Microsoft.Win32.SafeHandles;
 using System;
 using System.Runtime.InteropServices;
 
@@ -131,6 +132,9 @@ namespace DiGi.Node.UI.Classes
         internal static partial int CreateDirectory(string path, SecurityAttributes* attributes);
 
         [LibraryImport("kernel32.dll", SetLastError = true)]
+        internal static partial int GetFileInformationByHandle(SafeFileHandle file, out FileInformation fileInformation);
+
+        [LibraryImport("kernel32.dll", SetLastError = true)]
         internal static partial int GetLogicalProcessorInformationEx(int relationship, byte* buffer, ref uint length);
 
         [LibraryImport("advapi32.dll", SetLastError = true)]
@@ -193,6 +197,19 @@ namespace DiGi.Node.UI.Classes
         {
             public long TotalUserTime, TotalKernelTime, ThisPeriodTotalUserTime, ThisPeriodTotalKernelTime;
             public uint TotalPageFaultCount, TotalProcesses, ActiveProcesses, TotalTerminatedProcesses;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct FileInformation
+        {
+            internal uint Attributes;
+            internal fixed uint Times[6];
+            internal uint VolumeSerialNumber;
+            internal uint SizeHigh;
+            internal uint SizeLow;
+            internal uint NumberOfLinks;
+            internal uint IndexHigh;
+            internal uint IndexLow;
         }
 
         [StructLayout(LayoutKind.Sequential)]

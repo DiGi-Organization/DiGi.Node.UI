@@ -55,6 +55,11 @@ namespace DiGi.Node.UI.Classes
         /// </summary>
         public HttpClient? HttpClient { get; init; }
 
+        /// <summary>
+        /// Gets where the outputs of steps wait. Without it no step starts.
+        /// </summary>
+        public NodeOutboxStore? NodeOutboxStore { get; init; }
+
         /// <inheritdoc/>
         public bool? SandboxOk { get; private set; }
 
@@ -195,6 +200,7 @@ namespace DiGi.Node.UI.Classes
                 PackageManifest = packageManifest,
                 Paths = value.NodePackageResult.Paths,
                 InputPaths = value.InputPaths,
+                NodeOutputCollector = packageManifest.Kind == PackageKind.Step && NodeOutboxStore is not null ? new NodeOutputCollector(packageManifest, NodeOutboxStore.OutputDirectory(nodeJobClaimResult.JobId), () => nodeArtifactCache.TryMakeSpace()) : null,
                 InputJson = nodeJobClaimResult.InputJson,
                 CheckpointJson = checkpointJson,
                 MemoryMiB = nodeJobClaimResult.Limits?.MemoryMiB ?? packageManifest.Limits?.MemoryMiB ?? 0,

@@ -45,6 +45,11 @@ namespace DiGi.Node.UI.Classes
         public string? CheckpointJson { get; init; }
 
         /// <summary>
+        /// Gets what takes the outputs of a step when it has finished, or null for a task.
+        /// </summary>
+        internal NodeOutputCollector? NodeOutputCollector { get; init; }
+
+        /// <summary>
         /// Gets the memory limit in MiB.
         /// </summary>
         public int MemoryMiB { get; init; }

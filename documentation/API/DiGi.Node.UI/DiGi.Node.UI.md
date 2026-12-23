@@ -2226,6 +2226,39 @@ What the tray saw, or null when nothing is known\.
 [NodeWorkerOutcome](DiGi.Node.UI.Classes.md#DiGi.Node.UI.Classes.NodeWorkerOutcome 'DiGi\.Node\.UI\.Classes\.NodeWorkerOutcome')  
 How the job ended\.
 
+<a name='DiGi.Node.UI.Query.OutputPartPath(string,int,int)'></a>
+
+## Query\.OutputPartPath\(string, int, int\) Method
+
+Gets where a part of an output waits for its upload\. The files are numbered, because a name the package gives may be one Windows keeps for a device\.
+
+```csharp
+public static string OutputPartPath(string directory, int index, int number);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Query.OutputPartPath(string,int,int).directory'></a>
+
+`directory` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The folder of the job in the outbox\.
+
+<a name='DiGi.Node.UI.Query.OutputPartPath(string,int,int).index'></a>
+
+`index` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The place of the output in the outbox entry, from 0\.
+
+<a name='DiGi.Node.UI.Query.OutputPartPath(string,int,int).number'></a>
+
+`number` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of the part, from 1, as the server counts\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The path\.
+
 <a name='DiGi.Node.UI.Query.PairingUri(string,string)'></a>
 
 ## Query\.PairingUri\(string, string\) Method

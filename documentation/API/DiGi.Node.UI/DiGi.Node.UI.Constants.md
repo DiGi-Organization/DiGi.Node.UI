@@ -1160,6 +1160,19 @@ public static readonly TimeSpan Checkpoint;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.Collect'></a>
+
+## Timing\.Collect Field
+
+The longest time the outputs of a finished step are checked and packed\. A job can leave files that take almost no disk and no end of time\.
+
+```csharp
+public static readonly TimeSpan Collect;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.DownloadStall'></a>
 
 ## Timing\.DownloadStall Field

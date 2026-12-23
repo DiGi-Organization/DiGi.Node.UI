@@ -57,6 +57,12 @@ namespace DiGi.Node.UI.Classes
                         continue;
                     }
 
+                    // TODO [NodeStepWorker]: remove once the outputs are uploaded first. Until then the server would call a complete without them a mismatch.
+                    if (nodeOutboxEntry.Outputs?.Count > 0)
+                    {
+                        continue;
+                    }
+
                     NodeWebAPIResult<NodeJobStateResult> nodeWebAPIResult = await PostAsync(nodeOutboxEntry, cancellationToken).ConfigureAwait(false);
 
                     // Any other 2xx, such as the page of a captive portal, is not an answer and the end stays.

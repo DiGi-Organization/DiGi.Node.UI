@@ -39,7 +39,7 @@ namespace DiGi.Node.UI
                 resultJson = null;
             }
 
-            return new NodeOutboxEntry(jobId, claimId, nodeOutboxKind, nodeJobReason, nodeOutboxKind == NodeOutboxKind.Complete ? resultJson : null, Query.TruncatedUtf8(errorType, 256), Query.TruncatedUtf8(message, DiGi.Node.Constants.Limit.ErrorMessageBytes), nodeWorkerOutcome.Measures, createdAt);
+            return new NodeOutboxEntry(jobId, claimId, nodeOutboxKind, nodeJobReason, nodeOutboxKind == NodeOutboxKind.Complete ? resultJson : null, Query.TruncatedUtf8(errorType, 256), Query.TruncatedUtf8(message, DiGi.Node.Constants.Limit.ErrorMessageBytes), nodeWorkerOutcome.Measures, createdAt, nodeOutboxKind == NodeOutboxKind.Complete ? nodeWorkerOutcome.Outputs : null);
         }
     }
 }

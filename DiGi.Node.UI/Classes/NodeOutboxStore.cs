@@ -9,7 +9,7 @@ using System.Text.Json.Nodes;
 namespace DiGi.Node.UI.Classes
 {
     /// <summary>
-    /// The final transitions the server has not confirmed (16 §6.1): <c>outbox\&lt;jobId&gt;.json</c>, written atomically, and the refused ones in <c>outbox\rejected</c>.
+    /// The final transitions the server has not confirmed (16 §6.1): <c>outbox\&lt;jobId&gt;.json</c>, written atomically, and the refused ones in <c>outbox\rejected</c>. The outputs of a finished step lie beside its entry in <c>outbox\&lt;jobId&gt;</c>. They are written first, so a folder without an entry belongs to nothing.
     /// </summary>
     public class NodeOutboxStore
     {
@@ -29,6 +29,27 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Deletes the outputs no entry names: the tray ended while it collected them, and the job runs again. Only for the start, before any job runs.
+        /// </summary>
+        public void Clean()
+        {
+            string directory = Path.Combine(dataDirectory, DirectoryName.Outbox);
+            if (!Directory.Exists(directory))
+            {
+                return;
+            }
+
+            foreach (string path in Directory.GetDirectories(directory))
+            {
+                // Other folders are not outputs, such as the one of the refused transitions.
+                if (Guid.TryParseExact(Path.GetFileName(path), "D", out Guid jobId) && !Contains(jobId))
+                {
+                    Modify.TryDeleteDirectory(path);
+                }
+            }
+        }
+
+        /// <summary>
         /// Gets whether a transition of a job waits.
         /// </summary>
         /// <param name="jobId">The job.</param>
@@ -36,6 +57,15 @@ namespace DiGi.Node.UI.Classes
         public bool Contains(Guid jobId)
         {
             return File.Exists(EntryPath(jobId));
+        }
+
+        /// <summary>
+        /// Deletes the outputs of a job whose result nobody wants.
+        /// </summary>
+        /// <param name="jobId">The job.</param>
+        public void DiscardOutputs(Guid jobId)
+        {
+            Modify.TryDeleteDirectory(OutputDirectory(jobId));
         }
 
         /// <summary>
@@ -87,7 +117,17 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Keeps a refused transition for diagnostics, away from the waiting ones.
+        /// Gets the folder with the outputs of a job.
+        /// </summary>
+        /// <param name="jobId">The job.</param>
+        /// <returns>The path; the folder exists only for a step with outputs.</returns>
+        public string OutputDirectory(Guid jobId)
+        {
+            return Path.Combine(dataDirectory, DirectoryName.Outbox, jobId.ToString("D", CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>
+        /// Keeps a refused transition and its outputs for diagnostics, away from the waiting ones.
         /// </summary>
         /// <param name="jobId">The job.</param>
         public void Reject(Guid jobId)
@@ -96,7 +136,7 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Removes a transition the server accepted.
+        /// Removes a transition the server accepted, and its outputs.
         /// </summary>
         /// <param name="jobId">The job.</param>
         public void Remove(Guid jobId)
@@ -104,6 +144,7 @@ namespace DiGi.Node.UI.Classes
             try
             {
                 File.Delete(EntryPath(jobId));
+                DiscardOutputs(jobId);
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
@@ -113,7 +154,7 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Deletes the refused transitions older than 7 days.
+        /// Deletes the refused transitions and their outputs older than 7 days.
         /// </summary>
         public void Sweep()
         {
@@ -124,11 +165,20 @@ namespace DiGi.Node.UI.Classes
             }
 
             DateTime now = (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
-            foreach (string path in Directory.GetFiles(directory))
+            foreach (string path in Directory.GetFileSystemEntries(directory))
             {
                 try
                 {
-                    if (now - File.GetLastWriteTimeUtc(path) >= Timing.RejectedOutbox)
+                    if (now - File.GetLastWriteTimeUtc(path) < Timing.RejectedOutbox)
+                    {
+                        continue;
+                    }
+
+                    if (Directory.Exists(path))
+                    {
+                        Modify.TryDeleteDirectory(path);
+                    }
+                    else
                     {
                         File.Delete(path);
                     }
@@ -141,21 +191,31 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Writes a transition, before its first post.
+        /// Writes a transition, before its first post. One without outputs takes the place of those collected before, which are deleted.
         /// </summary>
         /// <param name="nodeOutboxEntry">The transition.</param>
         /// <returns>true when it is on disk.</returns>
         public bool Write(NodeOutboxEntry nodeOutboxEntry)
         {
-            return Modify.WriteAllTextAtomically(EntryPath(nodeOutboxEntry.JobId), nodeOutboxEntry.ToJsonObject()?.ToJsonString());
+            if (!Modify.WriteAllTextAtomically(EntryPath(nodeOutboxEntry.JobId), nodeOutboxEntry.ToJsonObject()?.ToJsonString()))
+            {
+                return false;
+            }
+
+            if (!(nodeOutboxEntry.Outputs?.Count > 0))
+            {
+                DiscardOutputs(nodeOutboxEntry.JobId);
+            }
+
+            return true;
         }
 
         private string EntryPath(Guid jobId)
         {
-            return Path.Combine(dataDirectory, DirectoryName.Outbox, jobId.ToString("D", CultureInfo.InvariantCulture) + ".json");
+            return OutputDirectory(jobId) + ".json";
         }
 
-        // The 7 days count from the refusal.
+        // The 7 days count from the refusal. The entry goes first: one without its outputs must not wait for delivery.
         private void Move(string path)
         {
             try
@@ -165,7 +225,17 @@ namespace DiGi.Node.UI.Classes
 
                 string path_Rejected = Path.Combine(directory, Path.GetFileName(path));
                 File.Move(path, path_Rejected, true);
-                File.SetLastWriteTimeUtc(path_Rejected, (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime);
+                DateTime now = (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
+                File.SetLastWriteTimeUtc(path_Rejected, now);
+
+                string directory_Outputs = Path.ChangeExtension(path, null);
+                string directory_Rejected = Path.ChangeExtension(path_Rejected, null);
+                Modify.TryDeleteDirectory(directory_Rejected);
+                if (Directory.Exists(directory_Outputs))
+                {
+                    Directory.Move(directory_Outputs, directory_Rejected);
+                    Directory.SetLastWriteTimeUtc(directory_Rejected, now);
+                }
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {

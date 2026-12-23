@@ -34,7 +34,7 @@ namespace DiGi.Node.UI
             NodeArtifactCache nodeArtifactCache = new(dataDirectory, nodeWebAPIClient, func_NodeSettingOptions);
             NodeCanary nodeCanary = new(nodeWorkerLauncher.Start, dataDirectory, workerDirectory, uri);
 
-            return new WindowsNodeWorkerHost(nodeWorkerLauncher, nodePackageCache, nodeArtifactCache, nodeCanary, Path.Combine(workerDirectory, Constants.FileName.Canary), func_NodeSettingOptions().MaxCpuPercent, workerVersion) { HttpClient = httpClient };
+            return new WindowsNodeWorkerHost(nodeWorkerLauncher, nodePackageCache, nodeArtifactCache, nodeCanary, Path.Combine(workerDirectory, Constants.FileName.Canary), func_NodeSettingOptions().MaxCpuPercent, workerVersion) { HttpClient = httpClient, NodeOutboxStore = new NodeOutboxStore(dataDirectory) };
         }
     }
 }

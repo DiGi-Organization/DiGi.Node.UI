@@ -214,6 +214,20 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
+        /// Gets whether the job has given its result and only its outputs are still taken.
+        /// </summary>
+        public bool IsCollecting
+        {
+            get
+            {
+                lock (@lock)
+                {
+                    return nodeWorker?.IsCollecting == true;
+                }
+            }
+        }
+
+        /// <summary>
         /// Gets whether the package lets the job run on battery. A job whose worker did not start yet says true.
         /// </summary>
         public bool AllowOnBattery
@@ -567,6 +581,7 @@ namespace DiGi.Node.UI.Classes
             if (nodeJobReason == NodeJobReason.CompletedElsewhere)
             {
                 // Another claim delivered the result: there is nothing to report.
+                nodeOutboxStore.DiscardOutputs(JobId);
                 nodeJobStore.Release(JobId, claimId);
                 lock (@lock)
                 {
@@ -1037,8 +1052,9 @@ namespace DiGi.Node.UI.Classes
                         }
                     }
                 }
-                else if (!isKilled && Elapsed(cancelAt) >= Timing.CancelGrace)
+                else if (!isKilled && Elapsed(cancelAt) >= Timing.CancelGrace && (!nodeWorker.IsCollecting || cancelReason == NodeJobReason.AtMachine))
                 {
+                    // A finished result is delivered, so its outputs get the time they need; the person at the machine is not kept waiting.
                     isKilled = true;
                     killedAt = timeProvider.GetTimestamp();
                     Kill(nodeWorker);

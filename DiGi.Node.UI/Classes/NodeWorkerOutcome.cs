@@ -3,6 +3,7 @@ using DiGi.Node.Classes;
 using DiGi.Node.Enums;
 using DiGi.Node.Interfaces;
 using DiGi.Node.UI.Enums;
+using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
@@ -31,6 +32,9 @@ namespace DiGi.Node.UI.Classes
         [JsonInclude, JsonPropertyName(nameof(Measures))]
         private readonly NodeJobMeasures? measures;
 
+        [JsonInclude, JsonPropertyName(nameof(Outputs))]
+        private readonly List<NodeOutboxOutput>? outputs;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="NodeWorkerOutcome"/> class.
         /// </summary>
@@ -40,7 +44,8 @@ namespace DiGi.Node.UI.Classes
         /// <param name="errorType">The type of the error that ended the job, or null when the job did not fail.</param>
         /// <param name="message">The message that describes the outcome, or null when none was recorded.</param>
         /// <param name="measures">The measures of the job, or null when none were recorded.</param>
-        public NodeWorkerOutcome(NodeOutboxKind kind, NodeJobReason reason, string? resultJson, string? errorType, string? message, NodeJobMeasures? measures)
+        /// <param name="nodeOutboxOutputs">The outputs of a finished step in the order of their files, or null when there are none.</param>
+        public NodeWorkerOutcome(NodeOutboxKind kind, NodeJobReason reason, string? resultJson, string? errorType, string? message, NodeJobMeasures? measures, IEnumerable<NodeOutboxOutput>? nodeOutboxOutputs = null)
             : base()
         {
             this.kind = kind;
@@ -49,6 +54,7 @@ namespace DiGi.Node.UI.Classes
             this.errorType = errorType;
             this.message = message;
             this.measures = Core.Query.Clone(measures);
+            outputs = Core.Query.CloneAndFilterNulls(nodeOutboxOutputs);
         }
 
         /// <summary>
@@ -66,6 +72,7 @@ namespace DiGi.Node.UI.Classes
                 errorType = nodeWorkerOutcome.errorType;
                 message = nodeWorkerOutcome.message;
                 measures = Core.Query.Clone(nodeWorkerOutcome.measures);
+                outputs = Core.Query.CloneAndFilterNulls(nodeWorkerOutcome.outputs);
             }
         }
 
@@ -113,5 +120,11 @@ namespace DiGi.Node.UI.Classes
         /// </summary>
         [JsonIgnore]
         public NodeJobMeasures? Measures => Core.Query.Clone(measures);
+
+        /// <summary>
+        /// Gets the outputs of a finished step in the order of their files, or null when there are none.
+        /// </summary>
+        [JsonIgnore]
+        public List<NodeOutboxOutput>? Outputs => Core.Query.CloneAndFilterNulls(outputs);
     }
 }

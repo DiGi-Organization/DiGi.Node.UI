@@ -35,6 +35,7 @@ namespace DiGi.Node.UI.Classes
         private static readonly TimeSpan tick = TimeSpan.FromMilliseconds(250);
 
         private readonly TimeSpan cancelGrace;
+        private readonly CancellationTokenSource cancellationTokenSource = new();
         private readonly byte[] errorBytes = new byte[ErrorTextBytes];
         private readonly Lock @lock = new();
         private readonly List<string> logLines = [];
@@ -48,6 +49,7 @@ namespace DiGi.Node.UI.Classes
         private string? checkpointJson;
         private long? checkpointId;
         private long errorLength;
+        private bool isCollecting;
         private bool isProtocolBroken;
         private bool isStarted;
         private bool isStopRequested;
@@ -80,6 +82,23 @@ namespace DiGi.Node.UI.Classes
 
         /// <inheritdoc/>
         public event EventHandler<NodeWorkerReport>? Reported;
+
+        /// <inheritdoc/>
+        public bool IsCollecting
+        {
+            get
+            {
+                lock (@lock)
+                {
+                    return isCollecting;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets what takes the outputs of a step when it has finished, or null for a task.
+        /// </summary>
+        public NodeOutputCollector? NodeOutputCollector { get; init; }
 
         /// <summary>
         /// Gets the names of the outputs the manifest declares; none for a task.
@@ -172,6 +191,8 @@ namespace DiGi.Node.UI.Classes
                 isStopRequested = true;
             }
 
+            // Also ends the collecting of the outputs, when no process is left to end.
+            cancellationTokenSource.Cancel();
             Terminate();
         }
 
@@ -197,6 +218,10 @@ namespace DiGi.Node.UI.Classes
             try
             {
                 nodeWorkerOutcome = await FollowAsync(line).ConfigureAwait(false);
+                if (NodeOutputCollector is not null && nodeWorkerOutcome.Kind == NodeOutboxKind.Complete)
+                {
+                    nodeWorkerOutcome = await CollectAsync(NodeOutputCollector, nodeWorkerOutcome).ConfigureAwait(false);
+                }
             }
             catch (Exception exception)
             {
@@ -215,6 +240,28 @@ namespace DiGi.Node.UI.Classes
             }
 
             taskCompletionSource.TrySetResult(nodeWorkerOutcome);
+        }
+
+        // Only when the last process is gone, because the files are checked and then opened: one that still runs could change them in between.
+        private async Task<NodeWorkerOutcome> CollectAsync(NodeOutputCollector nodeOutputCollector, NodeWorkerOutcome nodeWorkerOutcome)
+        {
+            lock (@lock)
+            {
+                isCollecting = true;
+            }
+
+            double endedAt = Now();
+            while (nodeSandbox.NodeJobObject!.ActiveProcesses > 0)
+            {
+                if (Now() - endedAt >= drainTimeout.TotalSeconds)
+                {
+                    return new NodeWorkerOutcome(NodeOutboxKind.Fail, NodeJobReason.Crash, null, "Outputs", "A process of the job did not end.", nodeWorkerOutcome.Measures);
+                }
+
+                await Task.Delay(10).ConfigureAwait(false);
+            }
+
+            return await Task.Run(() => nodeOutputCollector.Collect(nodeSandbox.Directory!, Outputs, nodeWorkerOutcome, cancellationTokenSource.Token)).ConfigureAwait(false);
         }
 
         private async Task<NodeWorkerOutcome> FollowAsync(string line)

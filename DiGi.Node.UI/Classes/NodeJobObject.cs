@@ -24,9 +24,9 @@ namespace DiGi.Node.UI.Classes
         }
 
         /// <summary>
-        /// Gets the number of processes that run in the job now.
+        /// Gets the number of processes that run in the job now. When Windows does not say, it counts as many: nobody may take the job for ended then.
         /// </summary>
-        public int ActiveProcesses => (int)Accounting().ActiveProcesses;
+        public int ActiveProcesses => Accounting(out bool isKnown).ActiveProcesses is uint count && isKnown ? (int)count : int.MaxValue;
 
         /// <summary>
         /// Gets the processor time of all processes of the job so far, in seconds.
@@ -35,7 +35,7 @@ namespace DiGi.Node.UI.Classes
         {
             get
             {
-                NativeMethods.BasicAccounting basicAccounting = Accounting();
+                NativeMethods.BasicAccounting basicAccounting = Accounting(out _);
                 return TimeSpan.FromTicks(basicAccounting.TotalUserTime + basicAccounting.TotalKernelTime).TotalSeconds;
             }
         }
@@ -135,10 +135,10 @@ namespace DiGi.Node.UI.Classes
             return NativeMethods.SetInformationJobObject(safeNativeHandle, NativeMethods.JobExtendedLimits, &extendedLimits, (uint)sizeof(NativeMethods.ExtendedLimits)) != 0;
         }
 
-        private unsafe NativeMethods.BasicAccounting Accounting()
+        private unsafe NativeMethods.BasicAccounting Accounting(out bool isKnown)
         {
             NativeMethods.BasicAccounting result = default;
-            NativeMethods.QueryInformationJobObject(safeNativeHandle, NativeMethods.JobBasicAccounting, &result, (uint)sizeof(NativeMethods.BasicAccounting), 0);
+            isKnown = NativeMethods.QueryInformationJobObject(safeNativeHandle, NativeMethods.JobBasicAccounting, &result, (uint)sizeof(NativeMethods.BasicAccounting), 0) != 0;
             return result;
         }
     }

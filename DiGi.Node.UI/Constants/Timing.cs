@@ -143,6 +143,11 @@ namespace DiGi.Node.UI.Constants
         public static readonly TimeSpan CancelGrace = TimeSpan.FromSeconds(10);
 
         /// <summary>
+        /// The longest time the outputs of a finished step are checked and packed. A job can leave files that take almost no disk and no end of time.
+        /// </summary>
+        public static readonly TimeSpan Collect = TimeSpan.FromMinutes(10);
+
+        /// <summary>
         /// How long less than half of the free memory the settings ask for must last before the newest job is interrupted (06 §3.2).
         /// </summary>
         public static readonly TimeSpan LowMemoryInterrupt = TimeSpan.FromSeconds(60);

@@ -4,6 +4,7 @@ using DiGi.Node.Enums;
 using DiGi.Node.Interfaces;
 using DiGi.Node.UI.Enums;
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
@@ -41,6 +42,9 @@ namespace DiGi.Node.UI.Classes
         [JsonInclude, JsonPropertyName(nameof(CreatedAt))]
         private readonly DateTimeOffset createdAt;
 
+        [JsonInclude, JsonPropertyName(nameof(Outputs))]
+        private readonly List<NodeOutboxOutput>? outputs;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="NodeOutboxEntry"/> class.
         /// </summary>
@@ -53,7 +57,18 @@ namespace DiGi.Node.UI.Classes
         /// <param name="message">The message that describes the transition, or null when nothing is reported.</param>
         /// <param name="measures">The measures of the job, or null when the job carries no measures.</param>
         /// <param name="createdAt">When this entry was written to the outbox.</param>
-        public NodeOutboxEntry(Guid jobId, Guid claimId, NodeOutboxKind kind, NodeJobReason reason, string? resultJson, string? errorType, string? message, NodeJobMeasures? measures, DateTimeOffset createdAt)
+        /// <param name="nodeOutboxOutputs">The outputs of a finished step in the order of their files, or null when there are none.</param>
+        public NodeOutboxEntry(
+            Guid jobId,
+            Guid claimId,
+            NodeOutboxKind kind,
+            NodeJobReason reason,
+            string? resultJson,
+            string? errorType,
+            string? message,
+            NodeJobMeasures? measures,
+            DateTimeOffset createdAt,
+            IEnumerable<NodeOutboxOutput>? nodeOutboxOutputs = null)
             : base()
         {
             this.jobId = jobId;
@@ -65,6 +80,7 @@ namespace DiGi.Node.UI.Classes
             this.message = message;
             this.measures = DiGi.Core.Query.Clone(measures);
             this.createdAt = createdAt;
+            outputs = DiGi.Core.Query.CloneAndFilterNulls(nodeOutboxOutputs);
         }
 
         /// <summary>
@@ -85,6 +101,7 @@ namespace DiGi.Node.UI.Classes
                 message = nodeOutboxEntry.message;
                 measures = DiGi.Core.Query.Clone(nodeOutboxEntry.measures);
                 createdAt = nodeOutboxEntry.createdAt;
+                outputs = DiGi.Core.Query.CloneAndFilterNulls(nodeOutboxEntry.outputs);
             }
         }
 
@@ -150,5 +167,11 @@ namespace DiGi.Node.UI.Classes
         /// </summary>
         [JsonIgnore]
         public DateTimeOffset CreatedAt => createdAt;
+
+        /// <summary>
+        /// Gets the outputs of a finished step in the order of their files, or null when there are none.
+        /// </summary>
+        [JsonIgnore]
+        public List<NodeOutboxOutput>? Outputs => DiGi.Core.Query.CloneAndFilterNulls(outputs);
     }
 }

@@ -645,6 +645,7 @@ namespace DiGi.Node.UI.Classes
                 if (!isRecovered)
                 {
                     nodeJobStore.Clean();
+                    nodeOutboxStore.Clean();
 
                     try
                     {
@@ -719,8 +720,11 @@ namespace DiGi.Node.UI.Classes
             bool isUserActive = IsUserActive(nodeSettingOptions, idleTime);
             SetCpuPercent(isUserActive ? nodeSettingOptions.InUseCpuPercent : nodeSettingOptions.MaxCpuPercent);
 
+            // A job that only hands over its outputs does not compute anymore: giving it up would throw its result away and free nothing.
+            List<NodeJobSupervisor> nodeJobSupervisors_Computing = nodeJobSupervisors.FindAll(x => !x.IsCollecting);
+
             // A package that forbids battery is treated as if the setting were off (08 §5.1).
-            List<NodeJobSupervisor> nodeJobSupervisors_MainsOnly = nodeSettingOptions.RunOnBattery ? nodeJobSupervisors.FindAll(x => !x.AllowOnBattery) : nodeJobSupervisors;
+            List<NodeJobSupervisor> nodeJobSupervisors_MainsOnly = nodeSettingOptions.RunOnBattery ? nodeJobSupervisors_Computing.FindAll(x => !x.AllowOnBattery) : nodeJobSupervisors_Computing;
             if (nodeJobSupervisors_MainsOnly.Count > 0 && onBattery == true)
             {
                 // A level that cannot be read counts as below the line.
@@ -732,13 +736,13 @@ namespace DiGi.Node.UI.Classes
                 }
             }
 
-            if (nodeJobSupervisors.Count > 0 && availableMemoryMiB < nodeSettingOptions.MinFreeMemoryGiB * 1024 / 2)
+            if (nodeJobSupervisors_Computing.Count > 0 && availableMemoryMiB < nodeSettingOptions.MinFreeMemoryGiB * 1024 / 2)
             {
                 lowMemoryAt ??= timeProvider.GetTimestamp();
                 if (timeProvider.GetElapsedTime(lowMemoryAt.Value) >= Timing.LowMemoryInterrupt)
                 {
                     lowMemoryAt = null;
-                    await InterruptAsync([nodeJobSupervisors[^1]], NodeJobReason.LowMemory, cancellationToken).ConfigureAwait(false);
+                    await InterruptAsync([nodeJobSupervisors_Computing[^1]], NodeJobReason.LowMemory, cancellationToken).ConfigureAwait(false);
                     return;
                 }
             }
@@ -750,7 +754,7 @@ namespace DiGi.Node.UI.Classes
             if (isUserActive)
             {
                 // A graphics processor cannot be capped: its job is given up (D46).
-                await InterruptAsync(nodeJobSupervisors.FindAll(x => x.UsesGpu), NodeJobReason.UserActive, cancellationToken).ConfigureAwait(false);
+                await InterruptAsync(nodeJobSupervisors_Computing.FindAll(x => x.UsesGpu), NodeJobReason.UserActive, cancellationToken).ConfigureAwait(false);
             }
 
             lock (@lock)
@@ -788,9 +792,9 @@ namespace DiGi.Node.UI.Classes
                 NodeJobClaimResult nodeJobClaimResult = result.Value;
 
                 NodeOutboxEntry? nodeOutboxEntry = nodeOutboxStore.Entries().Find(x => x.JobId == nodeJobClaimResult.JobId);
-                if (nodeOutboxEntry?.Kind == NodeOutboxKind.Complete)
+                if (nodeOutboxEntry?.Kind == NodeOutboxKind.Complete || (nodeOutboxEntry is null && nodeOutboxStore.Contains(nodeJobClaimResult.JobId)))
                 {
-                    // The result of this job waits already: it is delivered and not computed again.
+                    // The result of this job waits already: it is delivered and not computed again. So does an entry that could not be read just now; a new run would delete its outputs.
                     lock (@lock)
                     {
                         isJobAvailable = false;

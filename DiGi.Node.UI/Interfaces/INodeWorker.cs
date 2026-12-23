@@ -26,6 +26,11 @@ namespace DiGi.Node.UI.Interfaces
         Task<NodeWorkerOutcome> Completion { get; }
 
         /// <summary>
+        /// Gets whether the job has given its result and only its outputs are still taken. Nothing of it runs anymore, so there is little to gain by stopping it.
+        /// </summary>
+        bool IsCollecting { get; }
+
+        /// <summary>
         /// Gets the sandbox the job runs in, as Windows applied it.
         /// </summary>
         NodeSandboxMode NodeSandboxMode { get; }
