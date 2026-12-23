@@ -8,7 +8,7 @@ The Windows tray application of DiGi Node: it connects a computer to a DiGi acco
 | `DiGi.Node.Worker` | The process that runs one job. It references only `DiGi.Node.Runtime` |
 | `DiGi.Node.Canary` | The package of the sandbox self-check, which runs at every start, and of the speed measurement |
 
-The two public release keys are compiled in. **No package runs yet**: a package has to be signed with one of them, and none is. No installer is published yet ([DiGi.Node#9](https://github.com/DiGi-Organization/DiGi.Node/issues/9)).
+The two public release keys are compiled in. **No package runs yet**: a package has to be signed with one of them, and none is. No installer is published yet ([DiGi.Node#32](https://github.com/DiGi-Organization/DiGi.Node/issues/32)).
 
 ## Install
 This holds from the first release on. DiGi Node needs **Windows 11, 64-bit**, no administrator rights and nothing installed before.
