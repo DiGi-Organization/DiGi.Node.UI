@@ -389,7 +389,7 @@ namespace DiGi.Node.UI.Classes
         // A wait longer than any this class sets comes from a clock that was set back, and is over.
         private bool IsWaiting()
         {
-            return nextAttemptAt is DateTimeOffset dateTimeOffset && dateTimeOffset - Now() is TimeSpan remaining && remaining > TimeSpan.Zero && remaining <= Timing.LongestRetryAfter;
+            return nextAttemptAt is DateTimeOffset dateTimeOffset && dateTimeOffset - Now() is TimeSpan remaining && remaining > Timing.TimerTolerance && remaining <= Timing.LongestRetryAfter;
         }
 
         private void Notify((NodeSessionState State, bool Answered, Guid? NodeId) before)

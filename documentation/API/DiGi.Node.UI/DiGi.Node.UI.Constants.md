@@ -1758,6 +1758,19 @@ public static readonly TimeSpan SpecificationAge;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.Node.UI.Constants.Timing.TimerTolerance'></a>
+
+## Timing\.TimerTolerance Field
+
+How early a timer of Windows may end a wait\. A wait with no more than this left is over: otherwise whoever woke up early waits a whole second more\.
+
+```csharp
+public static readonly TimeSpan TimerTolerance;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.Node.UI.Constants.Timing.Turn'></a>
 
 ## Timing\.Turn Field

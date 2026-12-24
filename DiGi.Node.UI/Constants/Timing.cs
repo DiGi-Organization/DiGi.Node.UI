@@ -53,6 +53,11 @@ namespace DiGi.Node.UI.Constants
         public static readonly TimeSpan LongestRetryAfter = TimeSpan.FromHours(1);
 
         /// <summary>
+        /// How early a timer of Windows may end a wait. A wait with no more than this left is over: otherwise whoever woke up early waits a whole second more.
+        /// </summary>
+        public static readonly TimeSpan TimerTolerance = TimeSpan.FromMilliseconds(50);
+
+        /// <summary>
         /// The pause between two rounds of the background loop.
         /// </summary>
         public static readonly TimeSpan Loop = TimeSpan.FromMinutes(1);
