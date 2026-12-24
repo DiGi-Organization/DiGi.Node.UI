@@ -16,6 +16,7 @@ namespace DiGi.Node.UI.Windows
         public AboutDataWindow()
         {
             InitializeComponent();
+            this.ApplyHighContrast();
 
             MaxHeight = SystemParameters.WorkArea.Height;
             MaxWidth = SystemParameters.WorkArea.Width;
@@ -33,13 +34,21 @@ namespace DiGi.Node.UI.Windows
                 NodeDataRow nodeDataRow = nodeDataRows[i];
                 Grid_Data.RowDefinitions.Add(new RowDefinition() { Height = GridLength.Auto });
 
+                // One strip behind the cells of a row, so that no gap shows between two of them.
+                System.Windows.Shapes.Rectangle rectangle = new();
+                rectangle.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, i == 0 ? "SolidColorBrush_Primary" : i % 2 == 0 ? "SolidColorBrush_Zebra" : "SolidColorBrush_Card");
+                Grid.SetRow(rectangle, i);
+                Grid.SetColumnSpan(rectangle, 4);
+                Grid_Data.Children.Add(rectangle);
+
                 string[] texts = [nodeDataRow.Information, nodeDataRow.Source, nodeDataRow.Visibility, nodeDataRow.Retention];
                 for (int j = 0; j < texts.Length; j++)
                 {
-                    TextBlock textBlock = new() { Text = texts[j], TextWrapping = TextWrapping.Wrap, Padding = new Thickness(4), FontWeight = i == 0 ? FontWeights.SemiBold : FontWeights.Normal };
+                    TextBlock textBlock = new() { Text = texts[j], TextWrapping = TextWrapping.Wrap, Padding = new Thickness(10, 8, 10, 8), FontWeight = i == 0 ? FontWeights.SemiBold : FontWeights.Normal };
+                    textBlock.SetResourceReference(TextBlock.ForegroundProperty, i == 0 ? "SolidColorBrush_OnPrimary" : "SolidColorBrush_Text");
 
-                    Border border = new() { BorderThickness = new Thickness(0, 0, 0, 1), Child = textBlock };
-                    border.SetResourceReference(Border.BorderBrushProperty, System.Windows.SystemColors.ActiveBorderBrushKey);
+                    Border border = new() { BorderThickness = new Thickness(0, i < 2 ? 0 : 1, 0, 0), Child = textBlock };
+                    border.SetResourceReference(Border.BorderBrushProperty, "SolidColorBrush_BorderLight");
 
                     Grid.SetRow(border, i);
                     Grid.SetColumn(border, j);

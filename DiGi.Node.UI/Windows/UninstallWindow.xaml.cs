@@ -27,6 +27,7 @@ namespace DiGi.Node.UI.Windows
             this.timeout = timeout;
 
             InitializeComponent();
+            this.ApplyHighContrast();
 
             TextBlock_Question.Text = "Keep the downloaded scripts and tools (" + Query.SizeText(size) + ") for a later install?";
             UpdateCountdown();

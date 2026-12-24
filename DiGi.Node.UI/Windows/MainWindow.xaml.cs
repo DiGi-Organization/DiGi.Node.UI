@@ -69,6 +69,7 @@ namespace DiGi.Node.UI.Windows
         public MainWindow()
         {
             InitializeComponent();
+            this.ApplyHighContrast();
 
             // Usable on a small screen: the content scrolls.
             MaxHeight = SystemParameters.WorkArea.Height;
@@ -685,19 +686,19 @@ namespace DiGi.Node.UI.Windows
                     string text = string.IsNullOrWhiteSpace(nodeEvent.Text) ? "Something happened on this machine." : nodeEvent.Text;
                     string time = Query.EventTimeText(nodeEvent.CreatedAt, now);
 
-                    Ellipse ellipse = new() { Width = 8, Height = 8, Margin = new Thickness(0, 4, 8, 0), VerticalAlignment = VerticalAlignment.Top };
-                    ellipse.Fill = nodeEvent.Severity switch
+                    Ellipse ellipse = new() { Width = 8, Height = 8, Margin = new Thickness(0, 6, 10, 0), VerticalAlignment = VerticalAlignment.Top };
+                    ellipse.SetResourceReference(Shape.FillProperty, nodeEvent.Severity switch
                     {
-                        NodeEventSeverity.Security or NodeEventSeverity.Decision => System.Windows.Media.Brushes.Firebrick,
-                        NodeEventSeverity.Warning => System.Windows.Media.Brushes.DarkOrange,
-                        NodeEventSeverity.Notice => System.Windows.Media.Brushes.SteelBlue,
-                        _ => System.Windows.Media.Brushes.Gray
-                    };
+                        NodeEventSeverity.Security or NodeEventSeverity.Decision => "SolidColorBrush_Danger",
+                        NodeEventSeverity.Warning => "SolidColorBrush_Warning",
+                        NodeEventSeverity.Notice => "SolidColorBrush_Primary",
+                        _ => "SolidColorBrush_Neutral"
+                    });
 
                     StackPanel stackPanel = new();
                     stackPanel.Children.Add(new TextBlock() { Text = text, TextWrapping = TextWrapping.Wrap });
-                    TextBlock textBlock_Time = new() { Text = time, FontSize = 11 };
-                    textBlock_Time.SetResourceReference(TextBlock.ForegroundProperty, System.Windows.SystemColors.GrayTextBrushKey);
+                    TextBlock textBlock_Time = new() { Text = time };
+                    textBlock_Time.SetResourceReference(StyleProperty, "Style_TextBlock_Muted");
                     stackPanel.Children.Add(textBlock_Time);
 
                     DockPanel dockPanel = new();

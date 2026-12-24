@@ -5,14 +5,26 @@
         Width="420"
         SizeToContent="Height"
         ResizeMode="NoResize"
+        Style="{DynamicResource Style_Window_Dialog}"
         Topmost="True"
         WindowStartupLocation="CenterScreen">
-    <StackPanel Margin="16">
-        <TextBlock x:Name="TextBlock_Question" TextWrapping="Wrap" />
-        <TextBlock x:Name="TextBlock_Countdown" Margin="0,8,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap" />
-        <WrapPanel Margin="0,16,0,0" HorizontalAlignment="Right">
-            <Button x:Name="Button_Remove" Margin="0,0,8,0" Padding="12,2" Content="_Remove" IsCancel="True" IsDefault="True" Click="Button_Remove_Click" />
-            <Button x:Name="Button_Keep" Padding="12,2" Content="_Keep" Click="Button_Keep_Click" />
-        </WrapPanel>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/DiGi.Node.UI;component/Themes/DiGi.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <StackPanel>
+        <StackPanel Margin="20">
+            <TextBlock x:Name="TextBlock_Question" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock x:Name="TextBlock_Countdown" Margin="0,8,0,0" Foreground="{DynamicResource SolidColorBrush_Muted}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Border Style="{StaticResource Style_Border_Footer_Dialog}">
+            <WrapPanel HorizontalAlignment="Right">
+                <Button x:Name="Button_Remove" MinWidth="80" Margin="0,0,8,0" Style="{StaticResource Style_Button_Primary}" Content="_Remove" IsCancel="True" IsDefault="True" Click="Button_Remove_Click" />
+                <Button x:Name="Button_Keep" MinWidth="80" Content="_Keep" Click="Button_Keep_Click" />
+            </WrapPanel>
+        </Border>
     </StackPanel>
 </Window>

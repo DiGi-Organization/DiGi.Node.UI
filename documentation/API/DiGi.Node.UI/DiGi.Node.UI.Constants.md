@@ -692,6 +692,19 @@ public static class ResourceName
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → ResourceName
 ### Fields
 
+<a name='DiGi.Node.UI.Constants.ResourceName.HighContrast'></a>
+
+## ResourceName\.HighContrast Field
+
+The address of the palette for a contrast theme of Windows\.
+
+```csharp
+public const string HighContrast = "/DiGi.Node.UI;component/Themes/HighContrast.xaml";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Node.UI.Constants.ResourceName.Icon'></a>
 
 ## ResourceName\.Icon Field

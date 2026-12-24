@@ -4,12 +4,24 @@
         Title="About this machine's data"
         Width="760"
         Height="620"
+        Style="{DynamicResource Style_Window}"
         WindowStartupLocation="CenterScreen">
-    <DockPanel Margin="16">
-        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap" Text="What DiGi Node collects, who can see it and how long it is kept. The periods are the defaults." />
-        <Button x:Name="Button_Close" DockPanel.Dock="Bottom" Margin="0,8,0,0" Padding="16,3" HorizontalAlignment="Right" Content="Close" IsCancel="True" />
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/DiGi.Node.UI;component/Themes/DiGi.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Style_Border_Footer}">
+            <Button x:Name="Button_Close" MinWidth="80" HorizontalAlignment="Right" Content="Close" IsCancel="True" />
+        </Border>
+        <TextBlock DockPanel.Dock="Top" Margin="16,16,16,12" TextWrapping="Wrap" Text="What DiGi Node collects, who can see it and how long it is kept. The periods are the defaults." />
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <Grid x:Name="Grid_Data" />
+            <Border Margin="16,0,16,16" BorderBrush="{DynamicResource SolidColorBrush_BorderCard}" BorderThickness="1">
+                <Grid x:Name="Grid_Data" />
+            </Border>
         </ScrollViewer>
     </DockPanel>
 </Window>

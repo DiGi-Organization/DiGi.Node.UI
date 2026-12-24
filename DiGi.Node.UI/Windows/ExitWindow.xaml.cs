@@ -15,6 +15,7 @@ namespace DiGi.Node.UI.Windows
         public ExitWindow(bool isAnyLost = false)
         {
             InitializeComponent();
+            this.ApplyHighContrast();
 
             TextBlock_Lost.Visibility = isAnyLost ? Visibility.Visible : Visibility.Collapsed;
         }

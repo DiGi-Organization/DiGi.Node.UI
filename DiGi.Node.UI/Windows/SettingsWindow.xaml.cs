@@ -34,6 +34,7 @@ namespace DiGi.Node.UI.Windows
         public SettingsWindow(NodeSettingOptions? nodeSettingOptions, bool hasBattery, Func<IReadOnlyDictionary<string, string?>, List<string>>? func_Save)
         {
             InitializeComponent();
+            this.ApplyHighContrast();
 
             this.func_Save = func_Save;
             MaxHeight = SystemParameters.WorkArea.Height;
@@ -104,7 +105,7 @@ namespace DiGi.Node.UI.Windows
                     AddRow(stackPanel_Section, key, label, note, nodeSettingDefinitions.GetValueOrDefault(key), nodeSettingOptions_Current, nodeSettingOptions_Default);
                 }
 
-                StackPanel_Settings.Children.Add(new GroupBox() { Header = title, Padding = new Thickness(8), Margin = new Thickness(0, 0, 0, 12), Content = stackPanel_Section });
+                StackPanel_Settings.Children.Add(new GroupBox() { Header = title, Content = stackPanel_Section });
             }
 
             if (controls[nameof(NodeSettingOptions.OnlyWhenIdle)] is CheckBox checkBox_OnlyWhenIdle)
@@ -183,10 +184,20 @@ namespace DiGi.Node.UI.Windows
                 description = "1 to 100 characters; default: the Windows name";
             }
 
-            StackPanel stackPanel = new() { Margin = new Thickness(0, 4, 0, 4) };
+            // The line above a row belongs to it, so that a hidden row takes its line along.
+            StackPanel stackPanel = new();
+            if (stackPanel_Section.Children.Count > 0)
+            {
+                Border border_Line = new() { Margin = new Thickness(0, 8, 0, 6) };
+                border_Line.SetResourceReference(StyleProperty, "Style_Border_Line");
+                stackPanel.Children.Add(border_Line);
+            }
+
             DockPanel dockPanel = new();
 
-            Button button = new() { Content = "Reset to default", Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            // Segoe Fluent Icons: Undo. It can be clicked only while the value is not the default.
+            Button button = new() { Tag = "\uE7A7", ToolTip = "Reset to default", Margin = new Thickness(4, 0, -6, 0), VerticalAlignment = VerticalAlignment.Center };
+            button.SetResourceReference(StyleProperty, "Style_Button_Icon");
             AutomationProperties.SetName(button, "Reset " + label + " to default");
             DockPanel.SetDock(button, Dock.Right);
             dockPanel.Children.Add(button);
@@ -199,31 +210,29 @@ namespace DiGi.Node.UI.Windows
             }
             else
             {
-                TextBox textBox = new() { Padding = new Thickness(2), MaxLength = isNumber ? 6 : 100, VerticalContentAlignment = VerticalAlignment.Center };
+                TextBox textBox = new() { Width = isNumber ? 72 : 240, MaxLength = isNumber ? 6 : 100, VerticalAlignment = VerticalAlignment.Center };
                 if (isNumber)
                 {
-                    textBox.Width = 80;
-                    textBox.HorizontalAlignment = HorizontalAlignment.Left;
-                    TextBlock textBlock_Unit = new() { Text = nodeSettingDefinition!.Unit, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-                    StackPanel stackPanel_Value = new() { Orientation = Orientation.Horizontal };
-                    stackPanel_Value.Children.Add(textBox);
-                    stackPanel_Value.Children.Add(textBlock_Unit);
-                    dockPanel.Children.Add(stackPanel_Value);
-                }
-                else
-                {
-                    dockPanel.Children.Add(textBox);
+                    // One width for every unit, so that the boxes stand in one column.
+                    TextBlock textBlock_Unit = new() { Text = nodeSettingDefinition!.Unit, Width = 52, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+                    textBlock_Unit.SetResourceReference(TextBlock.ForegroundProperty, "SolidColorBrush_Muted");
+                    DockPanel.SetDock(textBlock_Unit, Dock.Right);
+                    dockPanel.Children.Add(textBlock_Unit);
                 }
 
+                DockPanel.SetDock(textBox, Dock.Right);
+                dockPanel.Children.Add(textBox);
+                dockPanel.Children.Add(new Label() { Content = new TextBlock() { Text = label, TextWrapping = TextWrapping.Wrap }, Target = textBox, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center });
+
                 control = textBox;
-                stackPanel.Children.Add(new Label() { Content = new TextBlock() { Text = label, TextWrapping = TextWrapping.Wrap }, Target = textBox, Padding = new Thickness(0, 0, 0, 2) });
             }
 
             AutomationProperties.SetName(control, label);
             stackPanel.Children.Add(dockPanel);
 
-            TextBlock textBlock_Description = new() { Text = note is null ? description : description + ". " + note, TextWrapping = TextWrapping.Wrap };
-            textBlock_Description.SetResourceReference(TextBlock.ForegroundProperty, System.Windows.SystemColors.GrayTextBrushKey);
+            // Under the words of a switch, not under its box.
+            TextBlock textBlock_Description = new() { Text = note is null ? description : description + ". " + note, Margin = new Thickness(isSwitch ? 26 : 0, 0, 0, 0) };
+            textBlock_Description.SetResourceReference(StyleProperty, "Style_TextBlock_Muted");
             stackPanel.Children.Add(textBlock_Description);
 
             stackPanel_Section.Children.Add(stackPanel);
@@ -232,7 +241,29 @@ namespace DiGi.Node.UI.Windows
             initials[key] = Value(control);
             controls[key] = control;
 
-            button.Click += (s, e) => Apply(control, value_Default);
+            button.Click += (s, e) =>
+            {
+                Apply(control, value_Default);
+
+                // The button is of no use now and gives up the focus.
+                control.Focus();
+            };
+
+            RefreshReset();
+            if (control is CheckBox checkBox)
+            {
+                checkBox.Checked += (s, e) => RefreshReset();
+                checkBox.Unchecked += (s, e) => RefreshReset();
+            }
+            else if (control is TextBox textBox)
+            {
+                textBox.TextChanged += (s, e) => RefreshReset();
+            }
+
+            void RefreshReset()
+            {
+                button.IsEnabled = !string.Equals(Value(control), value_Default, StringComparison.OrdinalIgnoreCase);
+            }
 
             RegisterName("Panel_" + key, stackPanel);
             RegisterName((isSwitch ? "CheckBox_" : "TextBox_") + key, control);

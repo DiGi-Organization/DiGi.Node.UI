@@ -31,6 +31,7 @@ namespace DiGi.Node.UI.Windows
         public ProblemReportWindow(string? text, string? address, string? subject, Func<string, bool>? func_Copy = null, Func<Uri, bool>? func_Open = null)
         {
             InitializeComponent();
+            this.ApplyHighContrast();
 
             this.address = address;
             uri = Query.MailUri(address, subject);

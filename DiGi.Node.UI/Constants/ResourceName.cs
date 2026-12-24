@@ -9,5 +9,10 @@ namespace DiGi.Node.UI.Constants
         /// The pack address of the tray and application icon.
         /// </summary>
         public const string Icon = "pack://application:,,,/DiGi.Node.UI;component/Resources/DiGi.Node.ico";
+
+        /// <summary>
+        /// The address of the palette for a contrast theme of Windows.
+        /// </summary>
+        public const string HighContrast = "/DiGi.Node.UI;component/Themes/HighContrast.xaml";
     }
 }

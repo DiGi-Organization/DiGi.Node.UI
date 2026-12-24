@@ -4,19 +4,33 @@
         Title="Report a problem with DiGi Node"
         Width="640"
         Height="520"
+        Style="{DynamicResource Style_Window}"
         WindowStartupLocation="CenterScreen">
-    <DockPanel Margin="16">
-        <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Text="These are the diagnostics of this computer. Read them and remove what you do not want to send. Nothing is sent by DiGi Node: it copies the text and opens your e-mail program, and you paste the text and send it." />
-        <TextBlock DockPanel.Dock="Top" Margin="0,8,0,8" FontWeight="SemiBold" TextWrapping="Wrap" Text="Diagnostics can show machine and script names. Send them only by e-mail, never in a public issue." />
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/DiGi.Node.UI;component/Themes/DiGi.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Style_Border_Footer}">
+            <StackPanel>
+                <Border Style="{StaticResource Style_Border_Banner_Information}" Visibility="{Binding Visibility, ElementName=TextBlock_Result}">
+                    <TextBlock x:Name="TextBlock_Result" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+                </Border>
+                <WrapPanel HorizontalAlignment="Right">
+                    <Button x:Name="Button_Send" Margin="0,0,8,0" Style="{StaticResource Style_Button_Primary}" Click="Button_Send_Click" />
+                    <Button x:Name="Button_Close" MinWidth="80" Content="Close" IsCancel="True" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
 
-        <StackPanel DockPanel.Dock="Bottom">
-            <TextBlock x:Name="TextBlock_Result" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
-            <WrapPanel Margin="0,8,0,0" HorizontalAlignment="Right">
-                <Button x:Name="Button_Send" Margin="0,0,8,0" Padding="16,3" Click="Button_Send_Click" />
-                <Button x:Name="Button_Close" Padding="16,3" Content="Close" IsCancel="True" />
-            </WrapPanel>
-        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Margin="16,16,16,12" TextWrapping="Wrap" Text="These are the diagnostics of this computer. Read them and remove what you do not want to send. Nothing is sent by DiGi Node: it copies the text and opens your e-mail program, and you paste the text and send it." />
+        <Border DockPanel.Dock="Top" Margin="16,0,16,12" Style="{StaticResource Style_Border_Banner}">
+            <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="Diagnostics can show machine and script names. Send them only by e-mail, never in a public issue." />
+        </Border>
 
-        <TextBox x:Name="TextBox_Text" AcceptsReturn="True" FontFamily="Consolas" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Diagnostics" />
+        <TextBox x:Name="TextBox_Text" Margin="16,0,16,16" Padding="4" VerticalContentAlignment="Stretch" AcceptsReturn="True" FontFamily="{StaticResource FontFamily_Mono}" FontSize="12" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Diagnostics" />
     </DockPanel>
 </Window>

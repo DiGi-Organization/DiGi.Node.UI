@@ -673,6 +673,27 @@ public static class Modify
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Modify
 ### Methods
 
+<a name='DiGi.Node.UI.Modify.ApplyHighContrast(thisSystem.Windows.FrameworkElement)'></a>
+
+## Modify\.ApplyHighContrast\(this FrameworkElement\) Method
+
+Replaces the DiGi palette of a window by the colours of the contrast theme of Windows\. It does nothing while no contrast theme is on\.
+
+```csharp
+public static bool ApplyHighContrast(this System.Windows.FrameworkElement? frameworkElement);
+```
+#### Parameters
+
+<a name='DiGi.Node.UI.Modify.ApplyHighContrast(thisSystem.Windows.FrameworkElement).frameworkElement'></a>
+
+`frameworkElement` [System\.Windows\.FrameworkElement](https://learn.microsoft.com/en-us/dotnet/api/system.windows.frameworkelement 'System\.Windows\.FrameworkElement')
+
+The window whose resources hold the theme of DiGi Node, after its markup was read; null is ignored\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+true when the palette was replaced\.
+
 <a name='DiGi.Node.UI.Modify.DeleteSandboxProfiles(string)'></a>
 
 ## Modify\.DeleteSandboxProfiles\(string\) Method

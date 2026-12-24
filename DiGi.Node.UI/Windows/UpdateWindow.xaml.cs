@@ -15,6 +15,7 @@ namespace DiGi.Node.UI.Windows
         public UpdateWindow(string? version)
         {
             InitializeComponent();
+            this.ApplyHighContrast();
 
             TextBlock_Question.Text = "A job is running. Cancel it and update to " + version + " now, or update when it finishes?";
         }
