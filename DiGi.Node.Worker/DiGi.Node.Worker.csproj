@@ -11,6 +11,12 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <!-- Local time in a job is UTC. The time zone of the machine is in the registry, which LPAC hides, so DateTime.Now would
+       throw there; and a result must not depend on the machine it was made on (DiGi-Organization/DiGi.Node#14). -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.TimeZoneInfo.Invariant" Value="true" />
+  </ItemGroup>
+
   <!-- Nothing else on purpose: whatever the worker brought along would pin the version every package gets. -->
   <ItemGroup>
     <Reference Include="DiGi.Node.Runtime">
